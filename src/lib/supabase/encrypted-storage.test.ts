@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
-import { randomBytes as mockRandomBytes } from 'node:crypto';
 
 import { encryptedStorage } from './encrypted-storage';
 
@@ -15,7 +14,8 @@ jest.mock('expo-secure-store', () => {
 });
 
 jest.mock('expo-crypto', () => ({
-  getRandomBytes: (size: number) => new Uint8Array(mockRandomBytes(size)),
+  getRandomBytes: (size: number) =>
+    Uint8Array.from({ length: size }, () => Math.floor(Math.random() * 256)),
 }));
 
 const SESSION = JSON.stringify({ access_token: 'jeton-secret', user: { id: '42' } });
