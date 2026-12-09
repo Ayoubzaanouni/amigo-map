@@ -1,56 +1,144 @@
-# Welcome to your Expo app 👋
+# Amigo (`amigo-map`)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+[![CI](https://github.com/Ayoubzaanouni/amigo-map/actions/workflows/ci.yml/badge.svg)](https://github.com/Ayoubzaanouni/amigo-map/actions/workflows/ci.yml)
 
-## Get started
+Application mobile **Android et iOS** pour garder le contact avec des amis dispersés dans différentes villes et différents pays : savoir où chacun habite, les voir sur une carte, partager sa position (de façon permanente ou temporaire), organiser des sorties et en discuter.
 
-1. Install dependencies
+> La confidentialité est le principe directeur : profil privé et localisation non partagée par défaut, autorisations explicites, niveau de précision choisi par chaque utilisateur.
 
-   ```bash
-   npm install
-   ```
+## Sommaire
 
-2. Start the app
+- [Fonctionnalités](#fonctionnalités)
+- [Stack technique](#stack-technique)
+- [Architecture](#architecture)
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+- [Variables d'environnement](#variables-denvironnement)
+- [Lancer le backend](#lancer-le-backend)
+- [Lancer l'application (Android / iOS)](#lancer-lapplication)
+- [Tests](#tests)
+- [CI/CD](#cicd)
+- [Compilation et déploiement](#compilation-et-déploiement)
+- [Feuille de route](#feuille-de-route)
 
-   ```bash
-   npx expo start
-   ```
+## Fonctionnalités
 
-In the output, you'll find options to open the app in a
+| Fonctionnalité                                                    | Statut  |
+| ----------------------------------------------------------------- | ------- |
+| Comptes (email/mot de passe, Google, Apple), profils, avatar      | Phase 1 |
+| Suppression de compte et export des données (RGPD)                | Phase 1 |
+| Groupes d'amis, invitations, rôles                                | Phase 2 |
+| Carte des amis (ville ou adresse précise, selon autorisation)     | Phase 3 |
+| Partage de position temporaire en temps réel                      | Phase 4 |
+| Sorties : création, invitations, réponses, rappels, notifications | Phase 5 |
+| Chat associé à chaque sortie                                      | Phase 6 |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Stack technique
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Couche         | Technologies                                                                    |
+| -------------- | ------------------------------------------------------------------------------- |
+| Mobile         | Expo SDK 58, React Native 0.88, TypeScript strict, Expo Router                  |
+| État & données | TanStack Query, Zustand, React Hook Form, Zod                                   |
+| Backend        | Supabase : PostgreSQL + RLS, Auth, Realtime, Storage, Edge Functions (Deno)     |
+| Carte          | MapLibre React Native, tuiles OpenFreeMap, géocodage Photon/Nominatim via proxy |
+| Notifications  | expo-notifications + Expo Push Service (FCM / APNs)                             |
+| Qualité        | ESLint, Prettier, Jest + Testing Library, pgTAP                                 |
+| CI/CD          | GitHub Actions, EAS Build (optionnel)                                           |
 
-## Get a fresh project
+Justification des choix : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-When you're ready, run:
+## Architecture
+
+Organisation par fonctionnalités (`src/features/*`) avec des couches internes (composants → hooks → services / repositories). Les écrans n'accèdent jamais directement à la base de données. Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · modèle de données : [docs/DATABASE.md](docs/DATABASE.md) · sécurité : [docs/SECURITY.md](docs/SECURITY.md).
+
+## Prérequis
+
+| Outil                    | Version                | Usage                                 |
+| ------------------------ | ---------------------- | ------------------------------------- |
+| Node.js                  | 24 LTS (voir `.nvmrc`) | Outillage JS                          |
+| npm                      | ≥ 11                   | Dépendances                           |
+| Docker                   | récent                 | Supabase local                        |
+| Android Studio + JDK 17  | —                      | Lancer sur émulateur/appareil Android |
+| Xcode (macOS uniquement) | —                      | Lancer sur simulateur iOS             |
+
+Sans Android Studio ni Xcode, vous pouvez installer l'APK produit par la CI (voir [CI/CD](#cicd)).
+
+## Installation
 
 ```bash
-npm run reset-project
+git clone https://github.com/Ayoubzaanouni/amigo-map.git
+cd amigo-map
+nvm use            # Node 24
+npm ci
+cp .env.example .env.local
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Variables d'environnement
 
-### Other setup steps
+Fichier `.env.local` (non versionné). Seules les variables `EXPO_PUBLIC_*` sont embarquées dans l'application.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Variable                        | Description                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `APP_ENV`                       | `development` (défaut) ou `production` : change l'identifiant et le nom de l'app |
+| `EXPO_PUBLIC_SUPABASE_URL`      | URL de l'API Supabase                                                            |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clé publique `anon` (sécurisée par la RLS)                                       |
 
-## Learn more
+**Ne jamais** placer la clé `service_role` dans l'application.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Lancer le backend
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx supabase start      # démarre PostgreSQL, Auth, Storage… dans Docker
+npx supabase status     # affiche l'URL et la clé anon à copier dans .env.local
+npx supabase db reset   # rejoue les migrations et les données de démo
+```
 
-## Join the community
+Interfaces locales : Studio http://127.0.0.1:54323 · e-mails de test (Mailpit) http://127.0.0.1:54324.
 
-Join our community of developers creating universal apps.
+## Lancer l'application
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+L'application utilise des modules natifs (carte, localisation en arrière-plan) : elle nécessite un **development build**, Expo Go ne suffit pas.
+
+```bash
+npm run android   # compile et installe sur émulateur/appareil Android
+npm run ios       # macOS uniquement : compile et lance le simulateur iOS
+npm start         # relance seulement le serveur Metro si l'app est déjà installée
+```
+
+Sur un téléphone physique avec Supabase local, remplacez `127.0.0.1` par l'adresse IP de votre ordinateur dans `EXPO_PUBLIC_SUPABASE_URL`.
+
+## Tests
+
+```bash
+npm run typecheck      # TypeScript
+npm run lint           # ESLint
+npm run format:check   # Prettier
+npm test               # Jest (unitaires, services, composants)
+npx supabase test db   # pgTAP : règles RLS et fonctions SQL
+```
+
+## CI/CD
+
+| Déclencheur      | Workflow               | Actions                                                                               |
+| ---------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| Pull Request     | `ci.yml`               | Types, lint, format, tests, export du bundle Android/iOS, tests base de données       |
+| Merge sur `main` | `ci.yml` + `build.yml` | Vérifications + build Android (APK) + build iOS simulateur, artefacts téléchargeables |
+| Tag `vX.Y.Z`     | `release.yml`          | Release GitHub avec APK/AAB                                                           |
+
+Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Compilation et déploiement
+
+Les **builds automatisés** (gratuits, sur GitHub Actions) sont distincts de la **publication sur les stores**, qui exige un compte Google Play (25 $ une fois) et un compte Apple Developer (99 $/an). Procédures complètes : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Feuille de route
+
+Développement en 7 phases, chacune suivie par une milestone GitHub : fondations → groupes → cartographie → localisation temps réel → sorties → chat → qualité et livraison.
+
+## Contribuer
+
+Voir [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE)

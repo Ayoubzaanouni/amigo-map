@@ -1,0 +1,40 @@
+# Sécurité et confidentialité
+
+La confidentialité est au cœur d'Amigo : l'application manipule des adresses et des positions GPS.
+
+## Principes
+
+1. **Privé par défaut** : profil `private`, aucune localisation partagée, aucune notification intrusive.
+2. **Autorisation explicite** : partager un groupe avec quelqu'un ne donne **jamais** accès à sa position. Seule une autorisation (`location_grants`) ou un partage temporaire (`location_shares`) le permet.
+3. **Moindre précision** : une personne autorisée au niveau « ville » ne reçoit jamais les coordonnées exactes, même indirectement.
+4. **Le serveur décide** : toutes les règles sont appliquées dans PostgreSQL (RLS, contraintes, fonctions). L'application mobile n'est jamais considérée comme fiable.
+5. **Révocation et expiration immédiates** : vérifiées à chaque requête (`expires_at > now()`), sans dépendre d'une tâche planifiée.
+
+## Mesures
+
+| Domaine                | Mesure                                                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentification       | Supabase Auth (email + mot de passe, Google, Apple), JWT courts rafraîchis automatiquement                                                   |
+| Session sur l'appareil | Chiffrée : clé AES-256 dans le trousseau sécurisé (Keychain / Android Keystore via `expo-secure-store`), données chiffrées dans AsyncStorage |
+| Autorisations          | RLS sur **toutes** les tables `public`, testée par pgTAP en CI                                                                               |
+| Validation             | Zod côté client ; contraintes `CHECK`, types et fonctions SQL côté serveur                                                                   |
+| Secrets                | Seule la clé `anon` est embarquée. `service_role` et clés tierces : secrets des Edge Functions et GitHub Secrets                             |
+| Coordonnées GPS        | Jamais journalisées ; pas d'historique des positions temps réel                                                                              |
+| Conversations          | Lecture/écriture réservées aux membres (`is_conversation_member`)                                                                            |
+| Fichiers               | Buckets Storage avec politiques par dossier utilisateur et taille/type limités                                                               |
+| Services externes      | Géocodage via proxy serveur (le fournisseur ne voit pas l'identité de l'utilisateur)                                                         |
+
+## RGPD
+
+| Droit               | Mise en œuvre                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| Information         | Écran de confidentialité expliquant ce qui est partagé et avec qui                         |
+| Accès / portabilité | Export JSON de toutes ses données (Edge Function `export-data`)                            |
+| Rectification       | Édition du profil et de la localisation à tout moment                                      |
+| Effacement          | Suppression du compte (Edge Function `delete-account`) : suppression en cascade + fichiers |
+| Minimisation        | Pas d'historique de positions, rétentions limitées (voir `DATABASE.md`)                    |
+| Consentement        | Permissions de localisation demandées au moment de l'usage, avec explication               |
+
+## Signaler une vulnérabilité
+
+Ne créez pas d'issue publique. Utilisez l'onglet **Security → Report a vulnerability** du dépôt GitHub.

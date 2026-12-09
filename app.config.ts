@@ -1,0 +1,65 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+/**
+ * Configuration Expo dynamique.
+ *
+ * L'environnement est choisi par la variable APP_ENV :
+ *  - development (défaut) : identifiants suffixés `.dev`, nom « Amigo Dev »,
+ *    installable à côté de la version de production sur le même téléphone.
+ *  - production : identifiants définitifs publiés sur les stores.
+ *
+ * Les valeurs publiques (URL Supabase, clé anon…) sont lues dans `src/lib/env.ts`
+ * via les variables `EXPO_PUBLIC_*`. Aucune clé secrète ne doit apparaître ici.
+ */
+type AppEnv = 'development' | 'production';
+
+const APP_ENV: AppEnv = process.env.APP_ENV === 'production' ? 'production' : 'development';
+const IS_PROD = APP_ENV === 'production';
+
+const BUNDLE_ID = IS_PROD ? 'com.amigomap.app' : 'com.amigomap.app.dev';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: IS_PROD ? 'Amigo' : 'Amigo Dev',
+  slug: 'amigo-map',
+  // La version applicative est la source unique de vérité (voir docs/DEPLOYMENT.md).
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: IS_PROD ? 'amigomap' : 'amigomap-dev',
+  userInterfaceStyle: 'automatic',
+  platforms: ['ios', 'android'],
+  ios: {
+    icon: './assets/expo.icon',
+    bundleIdentifier: BUNDLE_ID,
+    supportsTablet: true,
+  },
+  android: {
+    package: BUNDLE_ID,
+    adaptiveIcon: {
+      backgroundColor: '#E6F4FE',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#208AEF',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 76,
+      },
+    ],
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+  extra: {
+    appEnv: APP_ENV,
+  },
+});

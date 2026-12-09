@@ -1,0 +1,142 @@
+# Architecture
+
+Ce document décrit l'architecture technique d'**Amigo** (dépôt `amigo-map`) et les raisons des choix effectués. Il doit être lu en premier par tout développeur qui reprend le projet.
+
+## 1. Vue d'ensemble
+
+```
+┌──────────────────────────── Application mobile (Expo / React Native) ───────────────────────────┐
+│  src/app (routes Expo Router)                                                                    │
+│      │  compose                                                                                  │
+│      ▼                                                                                           │
+│  src/features/<feature>/components  ──▶  hooks (TanStack Query / Zustand)                        │
+│                                              │                                                   │
+│                                              ├──▶ services   (règles métier pures, testées)      │
+│                                              └──▶ repositories (interface + impl. Supabase)      │
+│                                                        │                                         │
+│  src/lib/supabase (client unique, session chiffrée) ◀──┘                                         │
+└────────────────────────────────────────────┬─────────────────────────────────────────────────────┘
+                                             │ HTTPS (clé anon + JWT utilisateur)
+┌────────────────────────────────────────────▼──────────────── Supabase ───────────────────────────┐
+│  Auth (email, Google, Apple) · PostgreSQL + RLS · Realtime · Storage · Edge Functions (Deno)     │
+│  Fonctions SQL (RPC) transactionnelles pour les opérations multi-tables                          │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+                 │ Edge Functions uniquement                              │
+                 ▼                                                        ▼
+       Géocodage (Photon / Nominatim)                         Expo Push Service → FCM / APNs
+```
+
+## 2. Choix technologiques
+
+| Domaine         | Choix                                                          | Pourquoi                                                                                                                                |
+| --------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Mobile          | Expo SDK 58, React Native, TypeScript strict                   | Une base de code Android + iOS, builds reproductibles (Continuous Native Generation), modules natifs possibles via _development builds_ |
+| Navigation      | Expo Router (`src/app`), `NativeTabs`                          | Routage par fichiers, liens profonds natifs, onglets natifs                                                                             |
+| Données serveur | TanStack Query                                                 | Cache, invalidation, états de chargement/erreur homogènes                                                                               |
+| État global     | Zustand                                                        | Simple, sans boilerplate ; réservé à l'état client (session, préférences UI)                                                            |
+| Formulaires     | React Hook Form + Zod                                          | Validation typée, schémas partagés entre formulaires et services                                                                        |
+| Backend         | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions) | Open source, auto-hébergeable, modèle relationnel adapté, sécurité ligne à ligne (RLS) testable en SQL                                  |
+| Carte           | MapLibre React Native + tuiles OpenFreeMap                     | Open source, sans clé ni quota ; fournisseur de tuiles interchangeable par configuration                                                |
+| Géocodage       | Photon (repli Nominatim) via Edge Function proxy               | Respect des politiques d'usage (cache, débit), fournisseur interchangeable                                                              |
+| Notifications   | expo-notifications + Expo Push Service                         | Gratuit, une seule API pour FCM et APNs                                                                                                 |
+| Tests           | Jest (jest-expo) + Testing Library, pgTAP, Deno test           | Chaque couche testée avec l'outil natif de sa plateforme                                                                                |
+
+### Pourquoi Supabase plutôt que Firebase ?
+
+Les données du projet sont fortement relationnelles (groupes ↔ membres ↔ invitations ↔ partages de position). Les règles de confidentialité de la localisation (« ville » vs « précis », autorisations explicites, expiration) s'expriment directement en SQL dans des politiques RLS et se testent automatiquement avec pgTAP. Supabase est open source et peut être auto-hébergé si le plan gratuit ne suffit plus.
+
+### Pourquoi MapLibre + OpenFreeMap ?
+
+`react-native-maps` repose sur Google Maps sous Android (clé et quotas), Mapbox est payant au-delà de son quota. MapLibre est un fork open source de Mapbox GL. Le style de carte est une simple URL (`EXPO_PUBLIC_MAP_STYLE_URL`) : passer d'OpenFreeMap à MapTiler, Stadia ou un serveur auto-hébergé ne demande aucune modification de code. **Les serveurs de tuiles `tile.openstreetmap.org` ne sont jamais utilisés.**
+
+## 3. Organisation du code
+
+```
+src/
+├─ app/                 Routes Expo Router uniquement (aucune logique métier)
+│  ├─ (auth)/           Écrans publics : connexion, inscription, mot de passe
+│  ├─ (tabs)/           Navigation principale : carte, groupes, sorties, messages, profil
+│  └─ _layout.tsx       Providers + garde d'authentification
+├─ features/<feature>/  Une fonctionnalité = un dossier autonome
+│  ├─ components/       Composants propres à la feature
+│  ├─ hooks/            Hooks React (requêtes TanStack Query, mutations)
+│  ├─ services/         Règles métier pures (sans React, sans réseau) → tests unitaires
+│  ├─ repositories/     Accès aux données : interface + implémentation Supabase
+│  ├─ schemas/          Schémas Zod (formulaires, validation des réponses)
+│  ├─ types.ts          Types de domaine
+│  └─ index.ts          API publique de la feature (seul point d'import depuis l'extérieur)
+├─ components/ui/       Design system réutilisable
+├─ lib/                 Client Supabase, QueryClient, stockage sécurisé, logger
+├─ store/               Stores Zustand globaux
+├─ theme/               Tokens de design, thèmes clair/sombre
+├─ errors/              AppError + traduction centralisée des erreurs
+├─ hooks/ utils/ constants/ types/
+supabase/
+├─ migrations/          SQL versionné (un fichier horodaté par évolution)
+├─ functions/           Edge Functions Deno (+ _shared/)
+├─ tests/               Tests pgTAP (RLS, fonctions SQL)
+└─ seed.sql             Données de démonstration
+```
+
+### Règles de dépendance
+
+1. Un écran (`src/app`) importe des features via leur `index.ts`, et le design system.
+2. **Aucun écran ni composant n'importe `@supabase/supabase-js`** — règle ESLint `no-restricted-imports`.
+3. Une feature n'importe pas les fichiers internes d'une autre feature (uniquement son `index.ts`).
+4. Les services sont des fonctions pures : ils ne connaissent ni React ni Supabase.
+5. Les repositories exposent une **interface TypeScript** ; l'implémentation Supabase est injectée par défaut et remplaçable par un faux dans les tests.
+
+## 4. Design pattern retenu : feature slices + Repository
+
+```ts
+// features/groups/repositories/groups-repository.ts
+export interface GroupsRepository {
+  listMine(): Promise<Group[]>;
+  create(input: CreateGroupInput): Promise<Group>;
+}
+export const groupsRepository: GroupsRepository = createSupabaseGroupsRepository(supabase);
+
+// features/groups/hooks/use-groups.ts
+export function useMyGroups() {
+  return useQuery({ queryKey: groupKeys.mine(), queryFn: () => groupsRepository.listMine() });
+}
+```
+
+- Les opérations qui touchent plusieurs tables (créer un groupe + membre propriétaire + conversation ; créer une sortie + invitations + chat) sont des **fonctions PostgreSQL (RPC)** exécutées dans une transaction. Elles revérifient l'autorisation côté serveur.
+- Les **Edge Functions** ne sont utilisées que lorsqu'un secret ou un service externe est nécessaire : géocodage, envoi de push, suppression de compte, export des données.
+
+## 5. Gestion des erreurs
+
+- Toute erreur technique est convertie en `AppError` (`code`, `userMessage` en français, `cause`) par `toAppError()` dans `src/errors`.
+- Les composants affichent `userMessage` via `ErrorState` ; le détail technique part dans le logger (jamais de coordonnées GPS dans les logs).
+
+## 6. Environnements
+
+|                   | development                                    | production                    |
+| ----------------- | ---------------------------------------------- | ----------------------------- |
+| `APP_ENV`         | `development`                                  | `production`                  |
+| Identifiant d'app | `com.amigomap.app.dev`                         | `com.amigomap.app`            |
+| Nom affiché       | Amigo Dev                                      | Amigo                         |
+| Supabase          | local (Docker) ou projet cloud `amigo-map-dev` | projet cloud `amigo-map-prod` |
+
+Seules les variables `EXPO_PUBLIC_*` sont embarquées dans l'application. La clé `anon` de Supabase est publique par conception : la sécurité repose sur la RLS. La clé `service_role` n'est utilisée que dans les Edge Functions et les secrets GitHub.
+
+## 7. Points techniques délicats
+
+### Précision de la localisation
+
+La table `locations` n'est lisible que par son propriétaire. Les autres utilisateurs passent par la fonction `get_visible_locations()` qui calcule le niveau d'accès (`none` / `city` / `precise`) et renvoie `NULL` pour les colonnes précises si l'accès n'est que « ville ». Les coordonnées « ville » sont le centroïde fourni par le géocodeur, **jamais** un arrondi des coordonnées précises.
+
+### Géolocalisation en arrière-plan
+
+`expo-location` + `expo-task-manager`. Par défaut, le partage temps réel fonctionne au premier plan. L'arrière-plan est optionnel (permission « Toujours » sur iOS, service de premier plan avec notification persistante sur Android). Les systèmes peuvent suspendre l'application : l'interface affiche toujours l'heure de la dernière mise à jour et ne promet pas de suivi continu. Réglages économes : précision « Balanced », filtre de distance ~50 m, intervalle ~30 s.
+
+### Temps réel
+
+Supabase Realtime (`postgres_changes`, filtré par la RLS) pour les messages et les positions. Si la charge augmente, migration prévue vers les canaux _Broadcast_ privés (autorisation via RLS sur `realtime.messages`).
+
+## 8. Évolutivité
+
+- Supabase peut être auto-hébergé (docker-compose) ou passé en offre payante sans changer de code.
+- Fournisseurs de tuiles et de géocodage interchangeables par configuration / interface.
+- Les features sont indépendantes : une nouvelle fonctionnalité = un nouveau dossier `src/features/*` + migrations.
