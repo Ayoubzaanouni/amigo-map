@@ -186,3 +186,25 @@ useAuthListener → useSessionStore (Zustand) → garde Stack.Protected du layou
 | Stockage           | `avatars/<user_id>/<uuid>.jpg` : nouveau nom à chaque changement (pas de problème de cache), ancien fichier supprimé ; si l'enregistrement échoue, le fichier envoyé est supprimé  |
 | Navigation         | L'onglet Profil est une pile : `profile/index` (consultation) → `profile/edit` (édition)                                                                                           |
 | Ville de résidence | Ajoutée en phase 3 avec le géocodage et la table `locations` (jamais dans `profiles`)                                                                                              |
+
+## 12. Edge Functions
+
+```
+supabase/functions/
+├─ deno.json              import map partagée (versions épinglées) + règles lint/fmt Deno
+├─ _shared/               http.ts (réponses JSON, jeton Bearer), supabase.ts (clients admin / utilisateur)
+├─ delete-account/        handler.ts (logique testable) · index.ts (branchement Supabase) · handler.test.ts
+└─ export-data/           idem
+```
+
+- **Logique séparée de l'infrastructure** : `handler.ts` reçoit ses dépendances (récupération de l'utilisateur, accès Storage…) ; `index.ts` les fournit. Les tests Deno injectent des faux.
+- **Double vérification de l'identité** : la passerelle (`verify_jwt`) puis la fonction (`auth.getUser(token)`).
+- **Moindre privilège** : `export-data` lit avec le client de l'utilisateur (RLS appliquée) ; seule `delete-account` utilise `service_role`, pour supprimer l'utilisateur et ses fichiers.
+- **Évolution** : chaque phase ajoute ses données à `export-data/index.ts` (`collect`) et ses buckets à `USER_FILE_BUCKETS`.
+
+## 13. Données personnelles (RGPD)
+
+| Droit               | Parcours dans l'app                             | Implémentation                                                                                                                                                    |
+| ------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accès / portabilité | Profil → Données et confidentialité → Exporter  | `export-data` → fichier JSON partagé via la feuille système, supprimé du cache ensuite                                                                            |
+| Effacement          | Profil → Données et confidentialité → Supprimer | confirmation native, `delete-account` (phrase `DELETE_MY_ACCOUNT` exigée) → fichiers Storage supprimés → `auth.users` supprimé → cascade SQL → déconnexion locale |

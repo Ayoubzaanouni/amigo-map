@@ -465,6 +465,13 @@
     // },
   },
 
+  // Edge Functions du projet. verify_jwt : la passerelle refuse les appels sans
+  // jeton valide ; chaque fonction revérifie en plus l'utilisateur.
+  "functions": {
+    "delete-account": { "verify_jwt": true, "import_map": "./functions/deno.json" },
+    "export-data": { "verify_jwt": true, "import_map": "./functions/deno.json" }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

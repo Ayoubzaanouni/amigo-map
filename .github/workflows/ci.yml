@@ -49,6 +49,22 @@ jobs:
       - name: Export du bundle
         run: npx expo export --platform android --platform ios --output-dir dist
 
+  edge-functions:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno check */index.ts
+      - run: deno test --allow-env
+
   database:
     name: Tests base de données (RLS)
     runs-on: ubuntu-latest

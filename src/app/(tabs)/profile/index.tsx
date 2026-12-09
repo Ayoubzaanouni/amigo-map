@@ -64,6 +64,9 @@ export default function ProfileScreen() {
               <AppText variant="caption" color="textMuted">
                 Votre localisation n’est jamais partagée sans votre autorisation explicite.
               </AppText>
+              <Link href="/profile/privacy" asChild>
+                <Button variant="ghost" label="Données et confidentialité" icon="lock" />
+              </Link>
             </Card>
           </>
         )}

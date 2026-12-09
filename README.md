@@ -123,6 +123,7 @@ npm run lint           # ESLint
 npm run format:check   # Prettier
 npm test               # Jest (unitaires, services, composants)
 npx supabase test db   # pgTAP : règles RLS et fonctions SQL
+(cd supabase/functions && npx deno@2 test --allow-env)   # Edge Functions
 ```
 
 ## CI/CD

@@ -23,7 +23,7 @@
 npx supabase login
 npx supabase link --project-ref <ref-du-projet>
 npx supabase db push            # applique les migrations
-npx supabase functions deploy   # déploie les Edge Functions
+npx supabase functions deploy   # déploie toutes les Edge Functions (delete-account, export-data…)
 ```
 
 ## Secrets GitHub
@@ -56,3 +56,19 @@ Nécessite le compte Apple Developer (99 $/an).
 2. Supabase → **Authentication → Providers → Apple** : activer, renseigner `com.amigomap.app` (et `com.amigomap.app.dev`) dans « Client IDs ».
 
 Le bouton n'apparaît que sur les appareils iOS compatibles.
+
+## Edge Functions
+
+Les fonctions utilisent uniquement les variables fournies automatiquement par Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) : aucun secret à configurer pour la phase 1.
+
+```bash
+npx supabase functions deploy delete-account
+npx supabase functions deploy export-data
+```
+
+Tests locaux (Deno via npx, aucune installation globale) :
+
+```bash
+cd supabase/functions
+npx deno@2 test --allow-env
+```
