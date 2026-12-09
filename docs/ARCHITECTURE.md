@@ -155,3 +155,24 @@ Tous les écrans sont construits avec les composants de `src/components/ui` et l
 | `EmptyState`, `ErrorState`, `LoadingState`                                     | États vides (qui guident l'utilisateur), d'erreur (avec « Réessayer ») et de chargement                                                        |
 
 Règles : aucune couleur codée en dur dans un écran ; une nouvelle icône s'ajoute au catalogue `ICONS` (SF Symbol iOS + Material Symbol Android) ; un `EmptyState` n'affiche un bouton que s'il déclenche une action réelle.
+
+## 10. Authentification
+
+```
+Écran (src/app/(auth)/*) → hooks use-auth-actions (mutations TanStack Query)
+                         → AuthRepository (Supabase Auth) ─┬─ e-mail / mot de passe
+                                                           ├─ Google : SDK natif → ID token → signInWithIdToken
+                                                           └─ Apple  : feuille native + nonce SHA-256 → signInWithIdToken
+useAuthListener → useSessionStore (Zustand) → garde Stack.Protected du layout racine
+```
+
+| Sujet                     | Choix                                                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Garde de navigation       | `Stack.Protected` : `(tabs)` si connecté, `(auth)` sinon ; `auth/callback` et `reset-password` toujours accessibles (cibles des liens e-mail)                                 |
+| Flux des liens e-mail     | **PKCE** : le lien redirige vers `amigomap[-dev]://…?code=…`, l'app échange le code (`exchangeCodeForSession`). Le lien doit être ouvert sur l'appareil qui a fait la demande |
+| Stockage de session       | `encryptedStorage` : clé AES-256 aléatoire dans SecureStore, session chiffrée (AES-CTR) dans AsyncStorage                                                                     |
+| Rafraîchissement du jeton | Uniquement au premier plan (`startAutoRefresh` / `stopAutoRefresh` sur `AppState`)                                                                                            |
+| Déconnexion               | Locale à l'appareil ; vide tout le cache TanStack Query                                                                                                                       |
+| Inscription               | Pseudo + nom transmis en métadonnées, lus par le trigger SQL qui crée le profil ; même message de succès que l'adresse soit libre ou non (anti-énumération)                   |
+| Connexion sociale         | Boutons affichés uniquement si le fournisseur est configuré (Google) ou disponible (Apple, iOS)                                                                               |
+| Erreurs                   | `toAppError` traduit les codes Supabase Auth/PostgREST en messages français ; une annulation par l'utilisateur n'affiche rien                                                 |

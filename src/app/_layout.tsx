@@ -1,38 +1,73 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
+import { ErrorState, Screen } from '@/components/ui';
+import { useAuthListener, useSessionStore } from '@/features/auth';
+import { envResult } from '@/lib/env';
+import { createQueryClient, registerAppFocusManager } from '@/lib/query-client';
 import { usePreferencesStore } from '@/store/preferences-store';
 import { useStoreHydrated } from '@/store/use-store-hydrated';
 import { AppThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+/**
+ * Navigation racine protégée par la session :
+ * - connecté : onglets de l'application ;
+ * - déconnecté : écrans d'authentification ;
+ * - toujours accessibles : cibles des liens reçus par e-mail.
+ */
 function RootNavigator() {
   const theme = useTheme();
+  useAuthListener();
+  const status = useSessionStore((s) => s.status);
+
+  useEffect(() => {
+    if (status !== 'loading') {
+      SplashScreen.hideAsync();
+    }
+  }, [status]);
+
+  if (status === 'loading') {
+    return null;
+  }
+
   return (
     <>
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
+        <Stack.Protected guard={status === 'signedIn'}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === 'signedOut'}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="reset-password" />
       </Stack>
     </>
   );
 }
 
-/**
- * Layout racine : providers globaux. L'écran de démarrage reste affiché tant que
- * les préférences locales (thème) ne sont pas chargées.
- */
+function ConfigurationError({ message }: { message: string }) {
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
+  return (
+    <Screen scroll={false} edges={['top', 'bottom']}>
+      <ErrorState message={`Configuration manquante. ${message}`} />
+    </Screen>
+  );
+}
+
 export default function RootLayout() {
   const preferencesReady = useStoreHydrated(usePreferencesStore);
+  const [queryClient] = useState(createQueryClient);
 
-  useEffect(() => {
-    if (preferencesReady) {
-      SplashScreen.hideAsync();
-    }
-  }, [preferencesReady]);
+  useEffect(() => registerAppFocusManager(), []);
 
   if (!preferencesReady) {
     return null;
@@ -40,7 +75,13 @@ export default function RootLayout() {
 
   return (
     <AppThemeProvider>
-      <RootNavigator />
+      {envResult.ok ? (
+        <QueryClientProvider client={queryClient}>
+          <RootNavigator />
+        </QueryClientProvider>
+      ) : (
+        <ConfigurationError message={envResult.error} />
+      )}
     </AppThemeProvider>
   );
 }
