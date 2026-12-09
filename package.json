@@ -79,7 +79,7 @@
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/supabase/"
+      "<rootDir>/supabase/"
     ],
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}",
