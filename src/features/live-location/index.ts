@@ -1,0 +1,24 @@
+// API publique de la feature « live-location » (partage de position en direct).
+export { DURATION_OPTIONS } from './constants';
+export {
+  liveKeys,
+  useActiveShares,
+  useLivePositions,
+  useStartShare,
+  useStopShare,
+  useTrackingSync,
+} from './hooks/use-live-location';
+export {
+  requestBackgroundPermission,
+  startTracking,
+  stopTracking,
+} from './services/location-tracking';
+export { formatShareEnd, isStale, toggleRecipient } from './services/share-time';
+export { useTrackingStore } from './tracking-store';
+export type {
+  ActiveShare,
+  LivePosition,
+  ShareDuration,
+  StartShareInput,
+  TrackingMode,
+} from './types';

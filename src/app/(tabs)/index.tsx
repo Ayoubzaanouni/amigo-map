@@ -17,13 +17,22 @@ import {
 import { toAppError } from '@/errors';
 import { useMyGroups } from '@/features/groups';
 import {
+  formatShareEnd,
+  isStale,
+  useActiveShares,
+  useLivePositions,
+  useTrackingSync,
+} from '@/features/live-location';
+import {
   boundsOf,
   filterLocations,
+  formatElapsed,
   formatPlace,
   markerColors,
   PlaceSearch,
   useMyLocation,
   useVisibleLocations,
+  type VisibleLocation,
 } from '@/features/locations';
 import {
   AmigoMap,
@@ -49,6 +58,10 @@ export default function MapScreen() {
   const groups = useMyGroups();
   const myLocation = useMyLocation();
   const locations = useVisibleLocations(groupId);
+  const live = useLivePositions();
+  const shares = useActiveShares();
+  // Reprend / arrête le suivi GPS selon mes partages actifs.
+  useTrackingSync();
 
   // Arrivée depuis « Carte du groupe » : applique le filtre demandé (ajustement
   // d'état pendant le rendu, recommandé par React plutôt qu'un effet).
@@ -68,8 +81,38 @@ export default function MapScreen() {
     () => Object.fromEntries((groups.data ?? []).map((g) => [g.id, g.name])),
     [groups.data],
   );
-  const visible = useMemo(() => locations.data ?? [], [locations.data]);
+  const liveByUser = useMemo(
+    () => new Map((live.data ?? []).map((p) => [p.userId, p])),
+    [live.data],
+  );
+  const visible = useMemo<VisibleLocation[]>(() => {
+    const base = locations.data ?? [];
+    // Personnes visibles uniquement grâce à un partage en direct (sans accès à leur ville).
+    const liveOnly: VisibleLocation[] = groupId
+      ? []
+      : (live.data ?? [])
+          .filter((p) => !base.some((l) => l.userId === p.userId))
+          .map((p) => ({
+            userId: p.userId,
+            username: p.username,
+            displayName: p.displayName,
+            avatarUrl: p.avatarUrl,
+            isMe: false,
+            precision: 'precise',
+            city: 'Position en direct',
+            region: null,
+            country: '',
+            countryCode: null,
+            lat: p.lat,
+            lng: p.lng,
+            addressLine: null,
+            updatedAt: p.recordedAt,
+            sharedGroupIds: [],
+          }));
+    return [...base, ...liveOnly];
+  }, [locations.data, live.data, groupId]);
   const selected = visible.find((l) => l.userId === selectedId) ?? null;
+  const selectedLive = selectedId ? liveByUser.get(selectedId) : undefined;
   const others = visible.filter((l) => !l.isMe);
 
   // Cadre la carte sur les personnes visibles à chaque changement de filtre.
@@ -80,24 +123,28 @@ export default function MapScreen() {
     }
   }, [visible]);
 
-  const points = visible.map((l) => ({
-    id: l.userId,
-    lat: l.lat,
-    lng: l.lng,
-    render: (isSelected: boolean) => (
-      <FriendMarker
-        name={l.displayName}
-        avatarUrl={l.avatarUrl}
-        colors={
-          l.isMe
-            ? [theme.colors.text]
-            : markerColors(l.sharedGroupIds, groupColors, theme.colors.primary)
-        }
-        precise={l.precision === 'precise'}
-        selected={isSelected}
-      />
-    ),
-  }));
+  const points = visible.map((l) => {
+    const lp = liveByUser.get(l.userId);
+    return {
+      id: l.userId,
+      lat: lp?.lat ?? l.lat,
+      lng: lp?.lng ?? l.lng,
+      render: (isSelected: boolean) => (
+        <FriendMarker
+          live={Boolean(lp)}
+          name={l.displayName}
+          avatarUrl={l.avatarUrl}
+          colors={
+            l.isMe
+              ? [theme.colors.text]
+              : markerColors(l.sharedGroupIds, groupColors, theme.colors.primary)
+          }
+          precise={l.precision === 'precise'}
+          selected={isSelected}
+        />
+      ),
+    };
+  });
 
   const focus = (userId: string, lat: number, lng: number) => {
     setSelectedId(userId);
@@ -213,6 +260,31 @@ export default function MapScreen() {
         {locations.isError ? (
           <InlineMessage tone="error" message={toAppError(locations.error).userMessage} />
         ) : null}
+        {(shares.data ?? []).length > 0 ? (
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+            <Icon name="liveLocation" color="success" />
+            <AppText style={{ flex: 1 }}>
+              Vous partagez votre position en direct{' '}
+              {formatShareEnd(shares.data?.[0]?.expiresAt ?? null)}
+            </AppText>
+            <Button
+              variant="ghost"
+              label="Gérer"
+              fullWidth={false}
+              onPress={() => router.push('/live-share')}
+            />
+          </Card>
+        ) : !selected ? (
+          <View style={{ alignItems: 'flex-end' }}>
+            <Button
+              variant="secondary"
+              icon="liveLocation"
+              label="Position en direct"
+              fullWidth={false}
+              onPress={() => router.push('/live-share')}
+            />
+          </View>
+        ) : null}
         {myLocation.data === null ? (
           <Card>
             <AppText variant="bodyStrong">Indiquez votre ville</AppText>
@@ -233,6 +305,11 @@ export default function MapScreen() {
               .map((id) => groupNames[id])
               .filter((n): n is string => Boolean(n))}
             onClose={() => setSelectedId(null)}
+            liveInfo={
+              selectedLive
+                ? `Position en direct · mise à jour ${formatElapsed(selectedLive.recordedAt)}${isStale(selectedLive.recordedAt) ? ' (peut-être ancienne : l’app de votre ami est sans doute en veille)' : ''} · ${formatShareEnd(selectedLive.expiresAt)}`
+                : null
+            }
           />
         ) : !locations.isPending && others.length === 0 && myLocation.data ? (
           <Card>

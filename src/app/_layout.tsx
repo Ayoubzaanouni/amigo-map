@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 import { ErrorState, Screen } from '@/components/ui';
 import { useAuthListener, useSessionStore } from '@/features/auth';
+// Définit la tâche de localisation en arrière-plan au démarrage (obligatoire).
+import '@/features/live-location/services/location-tracking';
 import { envResult } from '@/lib/env';
 import { createQueryClient, registerAppFocusManager } from '@/lib/query-client';
 import { usePreferencesStore } from '@/store/preferences-store';
@@ -42,6 +44,7 @@ function RootNavigator() {
         <Stack.Protected guard={status === 'signedIn'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="location" />
+          <Stack.Screen name="live-share" options={{ headerShown: true, presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />

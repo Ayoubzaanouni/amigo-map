@@ -249,6 +249,48 @@ export type Database = {
           },
         ];
       };
+      live_positions: {
+        Row: {
+          accuracy_m: number | null;
+          heading: number | null;
+          lat: number;
+          lng: number;
+          recorded_at: string;
+          speed: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracy_m?: number | null;
+          heading?: number | null;
+          lat: number;
+          lng: number;
+          recorded_at: string;
+          speed?: number | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          accuracy_m?: number | null;
+          heading?: number | null;
+          lat?: number;
+          lng?: number;
+          recorded_at?: string;
+          speed?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'live_positions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       location_grants: {
         Row: {
           created_at: string;
@@ -295,6 +337,80 @@ export type Database = {
             columns: ['owner_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      location_share_recipients: {
+        Row: {
+          recipient_id: string;
+          share_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          recipient_id: string;
+          share_id: string;
+        };
+        Update: {
+          recipient_id?: string;
+          share_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_share_recipients_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'location_share_recipients_share_id_fkey';
+            columns: ['share_id'];
+            isOneToOne: false;
+            referencedRelation: 'location_shares';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      location_shares: {
+        Row: {
+          expires_at: string | null;
+          id: string;
+          owner_id: string;
+          source_group_id: string | null;
+          started_at: string;
+          stopped_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          expires_at?: string | null;
+          id?: string;
+          owner_id: string;
+          source_group_id?: string | null;
+          started_at?: string;
+          stopped_at?: string | null;
+        };
+        Update: {
+          expires_at?: string | null;
+          id?: string;
+          owner_id?: string;
+          source_group_id?: string | null;
+          started_at?: string;
+          stopped_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_shares_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'location_shares_source_group_id_fkey';
+            columns: ['source_group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
             referencedColumns: ['id'];
           },
         ];
@@ -398,6 +514,7 @@ export type Database = {
       are_connected: { Args: { user_a: string; user_b: string }; Returns: boolean };
       are_friends: { Args: { user_a: string; user_b: string }; Returns: boolean };
       can_manage_group_folder: { Args: { p_folder: string }; Returns: boolean };
+      can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       create_group: {
         Args: { p_color?: string; p_description?: string; p_name: string };
@@ -414,6 +531,20 @@ export type Database = {
         }[];
       };
       geocode_rate_hit: { Args: { p_limit?: number; p_user_id: string }; Returns: boolean };
+      get_visible_live_positions: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          accuracy_m: number;
+          avatar_path: string;
+          display_name: string;
+          expires_at: string;
+          lat: number;
+          lng: number;
+          recorded_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       get_visible_locations: {
         Args: { p_group_id?: string };
         Returns: {
@@ -463,6 +594,18 @@ export type Database = {
           id: string;
           invitee_id: string;
           username: string;
+        }[];
+      };
+      list_my_active_shares: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          expires_at: string;
+          group_name: string;
+          id: string;
+          recipient_count: number;
+          recipient_names: string[];
+          source_group_id: string;
+          started_at: string;
         }[];
       };
       list_my_friendships: {
@@ -517,6 +660,7 @@ export type Database = {
         }[];
       };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
+      purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       remove_friendship: { Args: { p_other: string }; Returns: undefined };
       remove_group_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
       respond_friend_request: {
@@ -539,9 +683,25 @@ export type Database = {
         };
         Returns: undefined;
       };
+      start_location_share: {
+        Args: { p_duration_minutes?: number; p_group_id?: string; p_recipient_ids?: string[] };
+        Returns: string;
+      };
+      stop_location_share: { Args: { p_share_id: string }; Returns: undefined };
       transfer_group_ownership: {
         Args: { p_group_id: string; p_new_owner: string };
         Returns: undefined;
+      };
+      update_live_position: {
+        Args: {
+          p_accuracy_m?: number;
+          p_heading?: number;
+          p_lat: number;
+          p_lng: number;
+          p_recorded_at?: string;
+          p_speed?: number;
+        };
+        Returns: boolean;
       };
     };
     Enums: {
