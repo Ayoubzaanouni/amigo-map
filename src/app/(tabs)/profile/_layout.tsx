@@ -15,6 +15,7 @@ export default function ProfileStackLayout() {
       }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="edit" options={{ title: 'Modifier le profil' }} />
+      <Stack.Screen name="privacy" options={{ title: 'Données et confidentialité' }} />
     </Stack>
   );
 }

@@ -8,3 +8,4 @@ supabase/.branches
 package-lock.json
 
 supabase/config.jsonc
+supabase/functions
