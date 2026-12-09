@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ import { ErrorState, Screen } from '@/components/ui';
 import { useAuthListener, useSessionStore } from '@/features/auth';
 // Définit la tâche de localisation en arrière-plan au démarrage (obligatoire).
 import '@/features/live-location/services/location-tracking';
+import { usePendingInviteStore } from '@/features/invites';
 import { usePushNotificationsSetup } from '@/features/notifications';
 import { envResult } from '@/lib/env';
 import { createQueryClient, registerAppFocusManager } from '@/lib/query-client';
@@ -35,6 +36,16 @@ function RootNavigator() {
     }
   }, [status]);
 
+  // Invitation ouverte avant la connexion : on la rouvre dès que l'utilisateur est connecté.
+  const pendingInvite = usePendingInviteStore((s) => s.token);
+  const clearPendingInvite = usePendingInviteStore((s) => s.setToken);
+  useEffect(() => {
+    if (status === 'signedIn' && pendingInvite) {
+      clearPendingInvite(null);
+      router.push({ pathname: '/invite/[token]', params: { token: pendingInvite } });
+    }
+  }, [status, pendingInvite, clearPendingInvite]);
+
   if (status === 'loading') {
     return null;
   }
@@ -48,12 +59,14 @@ function RootNavigator() {
           <Stack.Screen name="location" />
           <Stack.Screen name="live-share" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="notifications" options={{ headerShown: true }} />
+          <Stack.Screen name="scan" options={{ headerShown: true, presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" />
         <Stack.Screen name="reset-password" />
+        <Stack.Screen name="invite/[token]" />
       </Stack>
     </>
   );

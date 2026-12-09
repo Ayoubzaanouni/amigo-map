@@ -307,3 +307,22 @@ send_message (RPC, membres) ─▶ messages ──Realtime (RLS)──▶ écran
 | Suppression  | Un message supprimé par son auteur reste affiché « Message supprimé », sans contenu. La suppression d'un compte efface ses messages et ses photos. La suppression d'une sortie efface la conversation |
 | Conservation | La conversation reste accessible après la sortie, jusqu'à la suppression volontaire de la sortie par l'organisateur                                                                                   |
 | Sourdine     | Par conversation : aucune notification, les non-lus restent comptés                                                                                                                                   |
+
+## 19. Invitations par QR code et par lien
+
+```
+InviteSheet ── create_invite_link(friend | group | event) ──▶ jeton aléatoire 128 bits (7 jours, réutilisé, révocable)
+   │  QR code (react-native-svg) + lien amigomap://invite/<jeton> (Partager, Copier)
+   ▼
+Scanner (expo-camera) ou ouverture du lien ──▶ écran invite/[token]
+   ├─ déconnecté : jeton mémorisé → reprise automatique après connexion
+   └─ get_invite (aperçu, aucun effet) → bouton « Accepter » → accept_invite
+          friend : amitié acceptée · group : membre · event : invité (réponse à donner) + conversation
+```
+
+| Sujet           | Choix                                                                                                                                                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Qui peut créer  | Lien ami : soi-même. Groupe : administrateurs. Sortie : organisateur, si la sortie est prévue                                                                                                                                             |
+| Sécurité        | Jeton non devinable, table sans accès direct, aperçu explicite avant acceptation, « Nouveau lien » révoque l'ancien                                                                                                                       |
+| Confidentialité | Rejoindre un groupe ne partage jamais SA localisation. On voit celle des membres qui ont autorisé ce groupe                                                                                                                               |
+| Lien            | Schéma de l'app (`amigomap://`). Sans domaine web, un lien collé dans certaines messageries n'est pas cliquable : le QR code reste la voie la plus fiable. Évolution possible : une page web de redirection (Universal Links / App Links) |

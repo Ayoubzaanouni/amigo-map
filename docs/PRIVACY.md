@@ -30,6 +30,7 @@ Amigo ne contient **aucune publicité**, **aucun traceur publicitaire** et ne **
 - Le partage en direct est temporaire : de 15 minutes à 24 heures, ou jusqu'à ce que vous l'arrêtiez. Il s'arrête automatiquement à son terme.
 - **Aucun historique** de vos positions n'est conservé : seule la dernière position d'un partage en cours est stockée, puis effacée à la fin du partage.
 - L'accès à la position en arrière-plan n'est demandé que si vous souhaitez que le partage continue application fermée.
+- L'appareil photo sert uniquement à scanner les QR codes d'invitation : aucune image n'est enregistrée.
 - Les photos que vous envoyez sont **débarrassées de leurs métadonnées**, dont la position GPS de prise de vue.
 
 ## 3. Hébergement et sous-traitants

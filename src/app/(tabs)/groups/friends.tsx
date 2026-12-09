@@ -1,3 +1,5 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -22,6 +24,7 @@ import {
   useSendFriendRequest,
   type Friendship,
 } from '@/features/friends';
+import { InviteSheet } from '@/features/invites';
 import { useTheme } from '@/theme';
 import { confirm } from '@/utils/confirm';
 
@@ -34,6 +37,7 @@ export default function FriendsScreen() {
   const errorMessage = [send, respond, remove]
     .map((m) => getActionErrorMessage(m.error))
     .find(Boolean);
+  const [qrVisible, setQrVisible] = useState(false);
 
   const all = friendships.data ?? [];
   const incoming = all.filter((f) => f.direction === 'incoming');
@@ -62,7 +66,21 @@ export default function FriendsScreen() {
           <InlineMessage tone="success" message="Vous êtes maintenant amis." />
         ) : null}
 
-        <SectionHeader title="Ajouter un ami" />
+        <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+          <View style={{ flex: 1 }}>
+            <Button icon="personAdd" label="Mon QR code ami" onPress={() => setQrVisible(true)} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button
+              variant="secondary"
+              icon="camera"
+              label="Scanner"
+              onPress={() => router.push('/scan')}
+            />
+          </View>
+        </View>
+
+        <SectionHeader title="Ajouter par pseudo" />
         <PersonSearch
           excludeUserIds={knownIds}
           renderAction={(p) => (
@@ -162,6 +180,7 @@ export default function FriendsScreen() {
           </>
         )}
       </View>
+      <InviteSheet visible={qrVisible} onClose={() => setQrVisible(false)} kind="friend" />
     </Screen>
   );
 }

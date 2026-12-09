@@ -36,9 +36,18 @@ export default function GroupsScreen() {
     <Screen
       title="Groupes"
       headerRight={
-        <Link href="/groups/friends" asChild>
-          <Button variant="ghost" icon="personAdd" label="Amis" fullWidth={false} />
-        </Link>
+        <View style={{ flexDirection: 'row' }}>
+          <Button
+            variant="ghost"
+            icon="camera"
+            label="Scanner"
+            fullWidth={false}
+            onPress={() => router.push('/scan')}
+          />
+          <Link href="/groups/friends" asChild>
+            <Button variant="ghost" icon="personAdd" label="Amis" fullWidth={false} />
+          </Link>
+        </View>
       }>
       <View style={{ gap: theme.spacing.lg }}>
         {invitations.data && invitations.data.length > 0 ? (
