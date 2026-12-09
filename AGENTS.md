@@ -39,3 +39,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Conventions du projet amigo-map
+
+Lire d'abord `docs/ARCHITECTURE.md` et `docs/CONTRIBUTING.md`.
+
+- Architecture par features : `src/features/<feature>/{components,hooks,services,repositories,schemas}`.
+- Aucun import de `@supabase/supabase-js` hors `src/lib/supabase` et `repositories/` (règle ESLint).
+- Logique métier dans `services/` (fonctions pures + tests Jest).
+- Toute table : migration SQL dans `supabase/migrations/` + RLS + tests pgTAP dans `supabase/tests/`.
+- Textes UI en français, code en anglais, fichiers en kebab-case.
+- Avant de terminer : `npm run typecheck && npm run lint && npm run format:check && npm test`.

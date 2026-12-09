@@ -1,0 +1,50 @@
+# Intégration continue : exécutée sur chaque Pull Request et chaque push sur main.
+# Les jobs portent des noms stables : ils sont utilisés par la protection de branche.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Qualité (types, lint, format, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Vérification TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Formatage Prettier
+        run: npm run format:check
+      - name: Tests unitaires
+        run: npm run test:ci
+
+  bundle:
+    name: Compilation du bundle JS (Android + iOS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Vérification des dépendances Expo
+        run: npx expo install --check
+      - name: Export du bundle
+        run: npx expo export --platform android --platform ios --output-dir dist

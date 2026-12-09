@@ -1,0 +1,73 @@
+# Base de données
+
+PostgreSQL (Supabase). Toutes les évolutions passent par des **migrations SQL versionnées** dans `supabase/migrations/`. Ce document décrit le modèle cible ; la colonne « Phase » indique quand chaque table est introduite.
+
+## Conventions
+
+- Clés primaires `uuid` (`gen_random_uuid()`), horodatages `timestamptz` (`created_at`, `updated_at` maintenu par trigger).
+- Noms de tables au pluriel en `snake_case`, énumérations PostgreSQL pour les statuts.
+- **RLS activée sur toutes les tables du schéma `public`**, sans exception.
+- Les utilisateurs sont ceux de `auth.users` (géré par Supabase Auth) ; les données applicatives sont dans `profiles`.
+- Opérations multi-tables : fonctions SQL (`security definer`, `search_path` fixé) appelées en RPC.
+
+## Modèle
+
+| Table                       | Phase | Colonnes clés                                                                                                                                                                                                   | Contraintes / suppression                                                            |
+| --------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `profiles`                  | 1     | `id` PK → `auth.users`, `username` (unique, insensible à la casse), `display_name`, `first_name`, `last_name`, `bio` (≤ 160), `avatar_path`, `profile_visibility` (`private` par défaut / `friends` / `groups`) | CASCADE à la suppression du compte ; créé automatiquement à l'inscription (trigger)  |
+| `friendships`               | 2     | `user_a`, `user_b` (CHECK `user_a < user_b`), `requested_by`, `status` (`pending`/`accepted`/`blocked`)                                                                                                         | UNIQUE(`user_a`,`user_b`), CASCADE                                                   |
+| `groups`                    | 2     | `name`, `description`, `avatar_path`, `color`, `created_by`                                                                                                                                                     | `created_by` SET NULL                                                                |
+| `group_members`             | 2     | PK(`group_id`,`user_id`), `role` (`owner`/`admin`/`member`)                                                                                                                                                     | CASCADE ; au moins un `owner` garanti                                                |
+| `group_invitations`         | 2     | `group_id`, `inviter_id`, `invitee_id`, `status`, `expires_at`                                                                                                                                                  | index unique partiel (`group_id`,`invitee_id`) WHERE `status = 'pending'`            |
+| `locations`                 | 3     | `user_id` PK, `city`, `country_code`, `city_lat/lng`, `address_line`, `street_number`, `street`, `postal_code`, `precise_lat/lng`                                                                               | RLS : propriétaire uniquement ; lecture par les autres via `get_visible_locations()` |
+| `location_grants`           | 3     | `owner_id`, `grantee_user_id` **ou** `grantee_group_id`, `precision` (`city`/`precise`)                                                                                                                         | CHECK exactement une cible ; révocation = suppression                                |
+| `location_shares`           | 4     | `owner_id`, `source_group_id`, `starts_at`, `expires_at` (NULL = jusqu'à arrêt manuel), `stopped_at`                                                                                                            |                                                                                      |
+| `location_share_recipients` | 4     | PK(`share_id`,`recipient_id`)                                                                                                                                                                                   | CASCADE                                                                              |
+| `live_positions`            | 4     | `user_id` PK, `lat`, `lng`, `accuracy_m`, `heading`, `speed`, `recorded_at`                                                                                                                                     | dernière position uniquement, aucun historique                                       |
+| `events`                    | 5     | `organizer_id`, `title`, `description`, `place_name`, `address`, `lat/lng`, `starts_at`, `ends_at`, `group_id`, `extra_info`, `status`                                                                          | CASCADE organisateur                                                                 |
+| `event_invitations`         | 5     | PK(`event_id`,`invitee_id`), `status` (`pending`/`accepted`/`declined`/`maybe`), `responded_at`                                                                                                                 | CASCADE                                                                              |
+| `conversations`             | 6     | `type` (`event`/`group`/`direct`), `event_id` (unique), `group_id`, `last_message_at`                                                                                                                           | CASCADE depuis l'événement                                                           |
+| `conversation_members`      | 6     | PK(`conversation_id`,`user_id`), `last_read_at`, `muted`                                                                                                                                                        | CASCADE                                                                              |
+| `messages`                  | 6     | `conversation_id`, `sender_id`, `kind`, `body` (≤ 4000), `image_path`, `created_at`, `deleted_at`                                                                                                               | index (`conversation_id`, `created_at DESC`) ; `sender_id` SET NULL                  |
+| `notifications`             | 5     | `user_id`, `type`, `payload` (jsonb), `read_at`                                                                                                                                                                 | rétention 90 jours                                                                   |
+| `notification_preferences`  | 5     | PK(`user_id`,`type`), `push_enabled`                                                                                                                                                                            | CASCADE                                                                              |
+| `devices`                   | 5     | `user_id`, `expo_push_token` (unique), `platform`, `app_version`, `last_seen_at`                                                                                                                                | CASCADE                                                                              |
+| `geocode_cache`             | 3     | `query_hash` PK, `provider`, `result` (jsonb)                                                                                                                                                                   | accès `service_role` uniquement ; rétention 30 jours                                 |
+
+## Fonctions d'aide aux politiques RLS
+
+`security definer`, `stable`, `search_path = ''` :
+
+- `is_group_member(group_id)`, `is_group_admin(group_id)`
+- `is_conversation_member(conversation_id)`
+- `are_friends(a, b)`
+- `location_access_level(owner_id) → none | city | precise`
+
+## Stockage de fichiers (Supabase Storage)
+
+| Bucket         | Phase | Règles                                                                                                                          |
+| -------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `avatars`      | 1     | public en lecture (URL non devinable), écriture uniquement dans `{user_id}/…` par son propriétaire, 2 Mo max, images uniquement |
+| `group-images` | 2     | lecture membres du groupe, écriture admins                                                                                      |
+| `chat-images`  | 6     | lecture membres de la conversation uniquement                                                                                   |
+
+## Conservation des données
+
+| Donnée              | Durée                                               |
+| ------------------- | --------------------------------------------------- |
+| Position temps réel | supprimée à la fin du partage                       |
+| Partages expirés    | purgés après 30 jours                               |
+| Notifications       | 90 jours                                            |
+| Cache de géocodage  | 30 jours                                            |
+| Messages            | tant que la conversation existe                     |
+| Compte supprimé     | suppression immédiate en cascade + fichiers Storage |
+
+## Commandes utiles
+
+```bash
+npx supabase start                  # démarre la stack locale (Docker)
+npx supabase migration new <nom>    # crée une migration vide horodatée
+npx supabase db reset               # rejoue migrations + seed
+npx supabase test db                # exécute les tests pgTAP
+npm run db:types                    # régénère src/types/database.ts
+```
