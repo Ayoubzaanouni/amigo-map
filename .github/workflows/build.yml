@@ -7,6 +7,16 @@ name: Builds natifs
 on:
   push:
     branches: [main]
+  # Sur les PR qui touchent au natif (dépendances, configuration), pour détecter
+  # une casse de compilation avant le merge.
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - app.config.ts
+      - eas.json
+      - assets/**
+      - .github/workflows/build.yml
   workflow_dispatch:
 
 concurrency:
