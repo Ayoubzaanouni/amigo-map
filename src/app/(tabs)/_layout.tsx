@@ -1,0 +1,49 @@
+import { NativeTabs } from 'expo-router/native-tabs';
+
+import { useTheme } from '@/theme';
+
+/** Navigation principale : Carte, Groupes, Sorties, Messages, Profil. */
+export default function TabsLayout() {
+  const theme = useTheme();
+
+  return (
+    <NativeTabs
+      backgroundColor={theme.colors.surface}
+      indicatorColor={theme.colors.primaryMuted}
+      tintColor={theme.colors.primary}
+      labelStyle={{ selected: { color: theme.colors.primary } }}>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Carte</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'map', selected: 'map.fill' }} md="map" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="groups">
+        <NativeTabs.Trigger.Label>Groupes</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.3', selected: 'person.3.fill' }}
+          md="groups"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="events">
+        <NativeTabs.Trigger.Label>Sorties</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="messages">
+        <NativeTabs.Trigger.Label>Messages</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{
+            default: 'bubble.left.and.bubble.right',
+            selected: 'bubble.left.and.bubble.right.fill',
+          }}
+          md="forum"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="profile">
+        <NativeTabs.Trigger.Label>Profil</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
+          md="person"
+        />
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}
