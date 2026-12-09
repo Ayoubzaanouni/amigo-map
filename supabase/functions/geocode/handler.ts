@@ -68,6 +68,7 @@ export function createGeocodeHandler(deps: GeocodeDeps) {
       return json({ error: 'rate_limited' }, 429);
     }
 
+    const failures: { provider: string; error: string }[] = [];
     for (const provider of deps.providers) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), deps.timeoutMs);
@@ -76,11 +77,14 @@ export function createGeocodeHandler(deps: GeocodeDeps) {
         await deps.cachePut(key, provider.name, results);
         return json({ results, cached: false });
       } catch (error) {
-        console.warn('geocode provider failed', { provider: provider.name, error: String(error) });
+        const message = error instanceof Error ? error.message : String(error);
+        failures.push({ provider: provider.name, error: message.slice(0, 120) });
+        console.warn('geocode provider failed', { provider: provider.name, error: message });
       } finally {
         clearTimeout(timer);
       }
     }
-    return json({ error: 'geocoder_unavailable' }, 503);
+    // Raisons techniques des fournisseurs (codes HTTP, délais) : aide au diagnostic.
+    return json({ error: 'geocoder_unavailable', failures }, 503);
   };
 }

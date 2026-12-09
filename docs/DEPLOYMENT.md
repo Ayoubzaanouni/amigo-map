@@ -193,3 +193,17 @@ npx deno@2 test --allow-env
    ```
 
 Sans ces étapes, l'app fonctionne avec le centre de notifications intégré (temps réel), sans push.
+
+## 11. Géocodage en production
+
+Les services publics **Photon** et **Nominatim** refusent (HTTP 403) les requêtes venant des adresses IP partagées des hébergeurs cloud, dont Supabase Edge Functions. Constaté le 9 décembre 2026.
+
+**Recommandé** : créer une clé gratuite [LocationIQ](https://locationiq.com) (données OpenStreetMap, 5 000 requêtes/jour) puis :
+
+```bash
+npx supabase secrets set GEOCODER_LOCATIONIQ_KEY=<clé> --project-ref <ref>
+```
+
+L'Edge Function `geocode` l'utilise alors en priorité, avec le cache de 30 jours et la limitation de débit.
+
+**Sans clé** : la fonction répond 503, et l'application bascule automatiquement sur une recherche Photon **directement depuis le téléphone** (`searchPhotonDirect`). La recherche fonctionne, mais sans cache serveur, et Photon voit l'adresse IP du téléphone (mentionné dans `docs/PRIVACY.md`).

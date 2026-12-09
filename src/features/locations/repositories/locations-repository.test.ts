@@ -4,6 +4,21 @@ import type { Place } from '../types';
 import { createLocationsRepository } from './locations-repository';
 
 jest.mock('@/lib/supabase/storage', () => ({ publicStorageUrl: () => null }));
+jest.mock('../services/photon-direct', () => ({
+  searchPhotonDirect: jest.fn().mockResolvedValue([
+    {
+      kind: 'city',
+      label: 'Lyon (secours)',
+      name: 'Lyon',
+      city: 'Lyon',
+      region: null,
+      country: 'France',
+      countryCode: 'FR',
+      lat: 45.76,
+      lng: 4.83,
+    },
+  ]),
+}));
 
 const lyon: Place = {
   kind: 'city',
@@ -98,5 +113,23 @@ describe('LocationsRepository', () => {
       name: 'geocode',
       opts: { method: 'POST', body: { lang: 'fr', kind: 'city', query: 'Lyon' } },
     });
+  });
+
+  it('bascule sur la recherche depuis le téléphone si le serveur n’a aucun géocodeur', async () => {
+    const { FunctionsHttpError } = jest.requireActual('@supabase/supabase-js');
+    const client = {
+      functions: {
+        invoke: () =>
+          Promise.resolve({
+            data: null,
+            error: new FunctionsHttpError(new Response(null, { status: 503 })),
+          }),
+      },
+    } as unknown as AppSupabaseClient;
+    const results = await createLocationsRepository(() => client).geocode({
+      kind: 'city',
+      query: 'Lyon',
+    });
+    expect(results[0]?.label).toBe('Lyon (secours)');
   });
 });

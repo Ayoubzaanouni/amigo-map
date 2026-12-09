@@ -164,12 +164,19 @@ export function normalizeNominatimPlace(
 export function createNominatimProvider(
   baseUrl: string,
   fetchFn: typeof fetch = fetch,
+  options: { name?: string; pathPrefix?: string; apiKey?: string } = {},
 ): GeocodingProvider {
   return {
-    name: 'nominatim',
+    name: options.name ?? 'nominatim',
     async search(request, signal) {
       const reverse = request.kind === 'reverse';
-      const url = new URL(reverse ? '/reverse' : '/search', baseUrl);
+      const url = new URL(
+        `${options.pathPrefix ?? ''}${reverse ? '/reverse' : '/search'}`,
+        baseUrl,
+      );
+      if (options.apiKey) {
+        url.searchParams.set('key', options.apiKey);
+      }
       url.searchParams.set('format', 'jsonv2');
       url.searchParams.set('addressdetails', '1');
       url.searchParams.set('accept-language', request.lang);
@@ -185,7 +192,7 @@ export function createNominatimProvider(
       }
       const response = await fetchFn(url, { headers: { 'User-Agent': USER_AGENT }, signal });
       if (!response.ok) {
-        throw new Error(`nominatim ${response.status}`);
+        throw new Error(`${options.name ?? 'nominatim'} ${response.status}`);
       }
       const body = (await response.json()) as NominatimPlace | NominatimPlace[];
       return (Array.isArray(body) ? body : [body])
@@ -193,4 +200,21 @@ export function createNominatimProvider(
         .filter((r): r is GeocodeResult => r !== null);
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// LocationIQ — données OpenStreetMap, API compatible Nominatim, offre gratuite
+// (5 000 requêtes/jour). Recommandé en production : les services publics
+// Photon et Nominatim refusent souvent les IP partagées des hébergeurs cloud.
+// ---------------------------------------------------------------------------
+export function createLocationIqProvider(
+  apiKey: string,
+  baseUrl = 'https://eu1.locationiq.com',
+  fetchFn: typeof fetch = fetch,
+): GeocodingProvider {
+  return createNominatimProvider(baseUrl, fetchFn, {
+    name: 'locationiq',
+    pathPrefix: '/v1',
+    apiKey,
+  });
 }

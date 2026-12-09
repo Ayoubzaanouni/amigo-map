@@ -2,7 +2,13 @@ import '@supabase/functions-js/edge-runtime.d.ts';
 
 import { createAdminClient, getUserIdFromToken } from '../_shared/supabase.ts';
 import { createGeocodeHandler } from './handler.ts';
-import { createNominatimProvider, createPhotonProvider, type GeocodeResult } from './providers.ts';
+import {
+  createLocationIqProvider,
+  createNominatimProvider,
+  createPhotonProvider,
+  type GeocodeResult,
+  type GeocodingProvider,
+} from './providers.ts';
 
 const admin = createAdminClient();
 const CACHE_TTL_MS = 30 * 24 * 3600 * 1000;

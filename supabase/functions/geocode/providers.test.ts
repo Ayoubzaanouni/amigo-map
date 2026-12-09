@@ -1,6 +1,10 @@
 import { assertEquals } from '@std/assert';
 
-import { normalizeNominatimPlace, normalizePhotonFeature } from './providers.ts';
+import {
+  createLocationIqProvider,
+  normalizeNominatimPlace,
+  normalizePhotonFeature,
+} from './providers.ts';
 
 Deno.test('Photon : une ville garde le centre fourni par le géocodeur', () => {
   const r = normalizePhotonFeature(
@@ -65,4 +69,29 @@ Deno.test('Nominatim : normalisation d’une ville', () => {
   assertEquals(r?.city, 'Lisboa');
   assertEquals(r?.countryCode, 'PT');
   assertEquals(r?.lat, 38.72);
+});
+
+Deno.test('LocationIQ : appelle l’API compatible Nominatim avec la clé', async () => {
+  let called = '';
+  const fakeFetch = ((input: URL) => {
+    called = input.toString();
+    return Promise.resolve(
+      new Response(
+        JSON.stringify([{
+          lat: '41.38',
+          lon: '2.17',
+          addresstype: 'city',
+          name: 'Barcelona',
+          address: { city: 'Barcelona', country: 'Spain', country_code: 'es' },
+        }]),
+      ),
+    );
+  }) as unknown as typeof fetch;
+  const results = await createLocationIqProvider('KEY', 'https://eu1.locationiq.com', fakeFetch)
+    .search(
+      { kind: 'city', query: 'Barcelona', lang: 'fr' },
+      new AbortController().signal,
+    );
+  assertEquals(results[0]?.city, 'Barcelona');
+  assertEquals(called.startsWith('https://eu1.locationiq.com/v1/search?key=KEY'), true);
 });
