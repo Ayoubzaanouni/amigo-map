@@ -96,3 +96,22 @@ insert into public.location_grants (owner_id, grantee_user_id, grantee_group_id,
   ('11111111-1111-4111-8111-111111111111', null, 'aaaaaaaa-0000-4000-8000-000000000001', 'city'),
   ('22222222-2222-4222-8222-222222222222', null, 'aaaaaaaa-0000-4000-8000-000000000002', 'city'),
   ('33333333-3333-4333-8333-333333333333', '11111111-1111-4111-8111-111111111111', null, 'city');
+
+-- -----------------------------------------------------------------------------
+-- Phase 5 : sortie de démonstration et configuration push LOCALE.
+-- -----------------------------------------------------------------------------
+insert into public.events (id, organizer_id, group_id, title, description, place_name, address, lat, lng, starts_at, extra_info) values
+  ('eeeeeeee-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0000-4000-8000-000000000001',
+   'Dîner au Marais', 'On teste le nouveau resto !', 'Chez Janou', '2 Rue Roger Verlomme, 75003 Paris', 48.8556, 2.3656,
+   date_trunc('hour', now()) + interval '3 days 20 hours', 'Réservation au nom d’Alice');
+
+insert into public.event_invitations (event_id, invitee_id, status, responded_at) values
+  ('eeeeeeee-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 'accepted', now()),
+  ('eeeeeeee-0000-4000-8000-000000000001', '33333333-3333-4333-8333-333333333333', 'maybe', now());
+
+-- Push local : l'Edge Function est jointe via la passerelle du réseau Docker.
+-- (En production : URL du projet et secret généré, voir docs/DEPLOYMENT.md.)
+insert into private.app_config (key, value) values
+  ('functions_url', 'http://supabase_kong_amigo-map:8000/functions/v1'),
+  ('push_webhook_secret', 'local-dev-push-secret')
+on conflict (key) do update set value = excluded.value;

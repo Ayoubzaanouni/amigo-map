@@ -76,6 +76,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         isAndroidForegroundServiceEnabled: true,
       },
     ],
+    ['expo-notifications', { color: '#208AEF' }],
+    '@react-native-community/datetimepicker',
     ...googleSignInPlugin,
     [
       'expo-image-picker',
@@ -101,5 +103,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     appEnv: APP_ENV,
+    // Identifiant EAS (créé par `eas init`) : requis pour les notifications push.
+    ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
   },
 });

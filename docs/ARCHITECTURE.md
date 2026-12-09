@@ -266,3 +266,25 @@ Carte des destinataires : marqueur « EN DIRECT », heure de dernière mise à j
 | Arrière-plan  | Optionnel. Android : service de premier plan avec notification. iOS : indicateur de localisation. Le système peut suspendre l'app : on affiche « peut-être ancienne » au-delà de 5 min sans mise à jour |
 | Reprise       | `useTrackingSync` relance le suivi au premier plan si un partage est actif après un redémarrage, et l'arrête quand tout a expiré                                                                        |
 | Temps réel    | Supabase Realtime sur `live_positions`, la RLS s'appliquant aux abonnés. Rafraîchissement de secours toutes les 30 s. Évolution possible : canaux Broadcast privés si la charge augmente                |
+
+## 17. Sorties et notifications (phase 5)
+
+```
+Écran Sorties ── create_event / update_event / cancel_event / respond_to_event (RPC)
+                      │ triggers SQL
+                      ▼
+               notifications (1 ligne par destinataire) ──Realtime──▶ cloche + centre de notifications
+                      │ trigger → pg_net (asynchrone, si private.app_config est renseignée)
+                      ▼
+               Edge Function send-push (secret partagé) → préférences → appareils → Expo Push API → FCM / APNs
+pg_cron (chaque minute) : rappels la veille et 1 h avant, fins de partages expirés, rétention 90 jours
+```
+
+| Sujet                    | Choix                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Destinataires            | `AudiencePicker` (feature `audience`), partagé avec le partage de position : des personnes (amis, certains membres d'un groupe) ou tout un groupe |
+| Réponses                 | J'accepte / Peut-être / Je refuse. L'organisateur voit les compteurs et la liste des participants par statut                                      |
+| Modification             | Lieu, horaire, informations. Les invités (hors refus) sont notifiés de ce qui a changé et les rappels sont réarmés si l'horaire change            |
+| Notifications push       | Jeton Expo enregistré à la connexion (`register_device`). Sans projet EAS (`EAS_PROJECT_ID`), seules les notifications dans l'app fonctionnent    |
+| Toucher une notification | `routeForNotification(data)` ouvre la sortie, le groupe, la conversation ou la carte                                                              |
+| Préférences              | Un interrupteur par type (10 types) : coupe le push, la notification reste dans l'app                                                             |

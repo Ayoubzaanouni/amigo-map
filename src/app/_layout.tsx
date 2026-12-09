@@ -8,6 +8,7 @@ import { ErrorState, Screen } from '@/components/ui';
 import { useAuthListener, useSessionStore } from '@/features/auth';
 // Définit la tâche de localisation en arrière-plan au démarrage (obligatoire).
 import '@/features/live-location/services/location-tracking';
+import { usePushNotificationsSetup } from '@/features/notifications';
 import { envResult } from '@/lib/env';
 import { createQueryClient, registerAppFocusManager } from '@/lib/query-client';
 import { usePreferencesStore } from '@/store/preferences-store';
@@ -25,6 +26,7 @@ SplashScreen.preventAutoHideAsync();
 function RootNavigator() {
   const theme = useTheme();
   useAuthListener();
+  usePushNotificationsSetup();
   const status = useSessionStore((s) => s.status);
 
   useEffect(() => {
@@ -45,6 +47,7 @@ function RootNavigator() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="location" />
           <Stack.Screen name="live-share" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="notifications" options={{ headerShown: true }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />

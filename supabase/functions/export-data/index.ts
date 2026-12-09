@@ -32,6 +32,16 @@ Deno.serve(
       const groupInvitations = await rpc('list_my_group_invitations');
       const locationGrants = await rpc('list_my_location_grants');
       const activeLocationShares = await rpc('list_my_active_shares');
+      const select = async (table: string, column = 'user_id') => {
+        const { data, error } = await client.from(table).select('*').eq(column, userId);
+        if (error) throw error;
+        return data ?? [];
+      };
+      const eventsOrganized = await select('events', 'organizer_id');
+      const eventInvitations = await select('event_invitations', 'invitee_id');
+      const notifications = await select('notifications');
+      const notificationPreferences = await select('notification_preferences');
+      const devices = await select('devices');
       const { data: location, error: locationError } = await client
         .from('locations')
         .select('*')
@@ -60,6 +70,11 @@ Deno.serve(
         location,
         location_grants: locationGrants,
         active_location_shares: activeLocationShares,
+        events_organized: eventsOrganized,
+        event_invitations: eventInvitations,
+        notifications,
+        notification_preferences: notificationPreferences,
+        devices,
         files,
       };
     },

@@ -136,3 +136,16 @@ Tests : `supabase/tests/004_locations.test.sql` (26 assertions). Ils couvrent : 
 | `purge_expired_location_data` + job `pg_cron` toutes les 5 min        | Ménage uniquement : la sécurité ne dépend pas de ce job                                                                      |
 
 Tests : `005_live_location.test.sql` (22 assertions), 111 au total.
+
+## Phase 5 : sorties et notifications (implémenté)
+
+| Objet                                                                                                 | Rôle                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `events`, `event_invitations`                                                                         | Sortie et réponses (`pending`, `accepted`, `declined`, `maybe`). RLS : organisateur et invités                                                                                             |
+| `create_event`, `update_event`, `invite_to_event`, `respond_to_event`, `cancel_event`, `delete_event` | Écritures contrôlées : invités = amis ou co-membres, sortie dans le futur, fin après début, coordonnées complètes                                                                          |
+| `list_my_events(past)`, `get_event`, `list_event_participants`                                        | Lectures enrichies (statut, compteurs, organisateur, groupe)                                                                                                                               |
+| `notifications`, `notification_preferences`, `devices`                                                | Notifications par utilisateur (RLS : les siennes), préférences push par type, jetons Expo (`register_device` transfère un jeton entre comptes)                                             |
+| Schéma `private`                                                                                      | Non exposé par l'API. Contient `app_config` (URL des fonctions + secret push, propres à chaque environnement), `notify()`, les triggers de notification et `run_scheduled_notifications()` |
+| Jobs `pg_cron`                                                                                        | `scheduled-notifications` (chaque minute) et `purge-expired-location-data` (toutes les 5 min)                                                                                              |
+
+Tests : `006_events_notifications.test.sql` (29 assertions), 140 au total.

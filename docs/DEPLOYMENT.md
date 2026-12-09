@@ -172,3 +172,24 @@ npx deno@2 test --allow-env
 ### Limites du plan gratuit Supabase
 
 2 projets actifs (dev + prod), 500 Mo de base de données, 1 Go de stockage, ~50 000 utilisateurs actifs mensuels, **mise en pause après 7 jours d'inactivité** (réactivation manuelle depuis le tableau de bord). Vérifier les valeurs à jour sur https://supabase.com/pricing.
+
+## 10. Notifications push
+
+1. **Projet EAS** (gratuit) : `npx eas-cli@latest init`, puis définir `EAS_PROJECT_ID` dans les variables de build (GitHub Secret `EAS_PROJECT_ID` et variables EAS).
+2. **Android** : créer un projet Firebase, télécharger `google-services.json`, puis importer la clé de compte de service FCM V1 dans EAS (`eas credentials` → Android → FCM V1).
+3. **iOS** : compte Apple Developer requis ; EAS génère la clé APNs (`eas credentials` → iOS → Push Notifications).
+4. **Supabase** (pour chaque projet) :
+   ```bash
+   npx supabase secrets set PUSH_WEBHOOK_SECRET=$(openssl rand -hex 32) --project-ref <ref>
+   # optionnel, renforce la sécurité des envois :
+   npx supabase secrets set EXPO_ACCESS_TOKEN=<jeton expo.dev> --project-ref <ref>
+   ```
+   Puis dans l'éditeur SQL du projet :
+   ```sql
+   insert into private.app_config (key, value) values
+     ('functions_url', 'https://<ref>.supabase.co/functions/v1'),
+     ('push_webhook_secret', '<la même valeur que PUSH_WEBHOOK_SECRET>')
+   on conflict (key) do update set value = excluded.value;
+   ```
+
+Sans ces étapes, l'app fonctionne avec le centre de notifications intégré (temps réel), sans push.
