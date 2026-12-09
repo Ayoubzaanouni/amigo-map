@@ -1,16 +1,22 @@
 import Constants from 'expo-constants';
+import { Link } from 'expo-router';
 import { View } from 'react-native';
 
 import {
   AppText,
   Button,
   Card,
+  ErrorState,
+  Icon,
   InlineMessage,
+  LoadingState,
   Screen,
   SegmentedControl,
   type SegmentedOption,
 } from '@/components/ui';
 import { getActionErrorMessage, useSessionStore, useSignOut } from '@/features/auth';
+import { ProfileHeader, useMyProfile } from '@/features/profile';
+import { toAppError } from '@/errors';
 import { usePreferencesStore, type ThemePreference } from '@/store/preferences-store';
 import { useTheme } from '@/theme';
 
@@ -22,6 +28,7 @@ const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
 
 export default function ProfileScreen() {
   const theme = useTheme();
+  const profile = useMyProfile();
   const email = useSessionStore((s) => s.session?.email);
   const themePreference = usePreferencesStore((s) => s.themePreference);
   const setThemePreference = usePreferencesStore((s) => s.setThemePreference);
@@ -29,8 +36,38 @@ export default function ProfileScreen() {
   const signOutError = getActionErrorMessage(signOut.error);
 
   return (
-    <Screen title="Profil">
+    <Screen>
       <View style={{ gap: theme.spacing.lg }}>
+        {profile.isPending ? (
+          <LoadingState label="Chargement du profil…" />
+        ) : profile.isError ? (
+          <ErrorState
+            message={toAppError(profile.error).userMessage}
+            onRetry={() => profile.refetch()}
+          />
+        ) : (
+          <>
+            <ProfileHeader profile={profile.data} />
+            <Link href="/profile/edit" asChild>
+              <Button variant="secondary" icon="edit" label="Modifier le profil" />
+            </Link>
+            <Card>
+              <AppText variant="heading">Confidentialité</AppText>
+              <View style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center' }}>
+                <Icon name={profile.data.visibility === 'private' ? 'lock' : 'eye'} size={18} />
+                <AppText style={{ flex: 1 }}>
+                  {profile.data.visibility === 'private'
+                    ? 'Profil privé : seules vos relations voient votre profil complet.'
+                    : 'Profil public : tout utilisateur connecté voit votre profil.'}
+                </AppText>
+              </View>
+              <AppText variant="caption" color="textMuted">
+                Votre localisation n’est jamais partagée sans votre autorisation explicite.
+              </AppText>
+            </Card>
+          </>
+        )}
+
         <Card>
           <AppText variant="heading">Compte</AppText>
           {email ? <AppText color="textMuted">{email}</AppText> : null}
@@ -43,6 +80,7 @@ export default function ProfileScreen() {
             onPress={() => signOut.mutate()}
           />
         </Card>
+
         <Card>
           <AppText variant="heading">Apparence</AppText>
           <SegmentedControl
@@ -52,6 +90,7 @@ export default function ProfileScreen() {
             onChange={setThemePreference}
           />
         </Card>
+
         <AppText variant="caption" color="textMuted" align="center">
           Amigo v{Constants.expoConfig?.version ?? '—'}
         </AppText>

@@ -176,3 +176,13 @@ useAuthListener → useSessionStore (Zustand) → garde Stack.Protected du layou
 | Inscription               | Pseudo + nom transmis en métadonnées, lus par le trigger SQL qui crée le profil ; même message de succès que l'adresse soit libre ou non (anti-énumération)                   |
 | Connexion sociale         | Boutons affichés uniquement si le fournisseur est configuré (Google) ou disponible (Apple, iOS)                                                                               |
 | Erreurs                   | `toAppError` traduit les codes Supabase Auth/PostgREST en messages français ; une annulation par l'utilisateur n'affiche rien                                                 |
+
+## 11. Profil
+
+| Sujet              | Choix                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lecture / écriture | `ProfileRepository` (`src/features/profile`) ; cache TanStack Query `['profiles', userId]` mis à jour directement après chaque modification                                        |
+| Photo de profil    | Sélecteur système (aucune permission requise), recadrage carré, redimensionnement 512 px, **réencodage JPEG qui supprime les métadonnées EXIF (dont la position GPS de la photo)** |
+| Stockage           | `avatars/<user_id>/<uuid>.jpg` : nouveau nom à chaque changement (pas de problème de cache), ancien fichier supprimé ; si l'enregistrement échoue, le fichier envoyé est supprimé  |
+| Navigation         | L'onglet Profil est une pile : `profile/index` (consultation) → `profile/edit` (édition)                                                                                           |
+| Ville de résidence | Ajoutée en phase 3 avec le géocodage et la table `locations` (jamais dans `profiles`)                                                                                              |

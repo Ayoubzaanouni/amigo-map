@@ -1,0 +1,20 @@
+import { Stack } from 'expo-router';
+
+import { useTheme } from '@/theme';
+
+export default function ProfileStackLayout() {
+  const theme = useTheme();
+  return (
+    <Stack
+      screenOptions={{
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+        headerStyle: { backgroundColor: theme.colors.background },
+        headerTintColor: theme.colors.primary,
+        headerTitleStyle: { color: theme.colors.text },
+      }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="edit" options={{ title: 'Modifier le profil' }} />
+    </Stack>
+  );
+}
