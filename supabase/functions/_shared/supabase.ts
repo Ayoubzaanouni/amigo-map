@@ -33,5 +33,35 @@ export async function getUserIdFromToken(accessToken: string): Promise<string | 
   return error || !data.user ? null : data.user.id;
 }
 
-/** Buckets Storage contenant des fichiers rangés par dossier utilisateur (`<user_id>/…`). */
-export const USER_FILE_BUCKETS = ['avatars'] as const;
+/** Buckets Storage contenant des fichiers appartenant à l'utilisateur. */
+export const USER_FILE_BUCKETS = ['avatars', 'chat-images'] as const;
+
+/**
+ * Chemins des fichiers d'un utilisateur dans un bucket :
+ *  - avatars : « <user_id>/… »
+ *  - chat-images : « <conversation_id>/<user_id>/… » pour chacune de ses conversations
+ */
+export async function listUserStoragePaths(
+  client: SupabaseClient,
+  bucket: string,
+  userId: string,
+): Promise<string[]> {
+  const folders: string[] = [];
+  if (bucket === 'chat-images') {
+    const { data, error } = await client
+      .from('conversation_members')
+      .select('conversation_id')
+      .eq('user_id', userId);
+    if (error) throw error;
+    folders.push(...(data ?? []).map((row) => `${row.conversation_id}/${userId}`));
+  } else {
+    folders.push(userId);
+  }
+  const paths: string[] = [];
+  for (const folder of folders) {
+    const { data, error } = await client.storage.from(bucket).list(folder, { limit: 1000 });
+    if (error) throw error;
+    paths.push(...(data ?? []).map((file) => `${folder}/${file.name}`));
+  }
+  return paths;
+}

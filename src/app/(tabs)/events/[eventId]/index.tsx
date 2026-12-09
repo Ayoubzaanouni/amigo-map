@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import { toAppError } from '@/errors';
 import { getActionErrorMessage } from '@/features/auth';
+import { useEventConversation } from '@/features/chat';
 import {
   formatEventWhen,
   RSVP_TONES,
@@ -49,6 +50,7 @@ export default function EventDetailScreen() {
   const respond = useRespondToEvent(eventId);
   const cancel = useCancelEvent();
   const remove = useDeleteEvent();
+  const conversation = useEventConversation(eventId);
   const error = [respond, cancel, remove].map((m) => getActionErrorMessage(m.error)).find(Boolean);
 
   if (event.isPending) return <LoadingState />;
@@ -129,6 +131,19 @@ export default function EventDetailScreen() {
               </View>
             ) : null}
           </Card>
+        ) : null}
+
+        {conversation.data ? (
+          <Button
+            icon="messages"
+            label="Discussion de la sortie"
+            onPress={() =>
+              router.push({
+                pathname: '/messages/[conversationId]',
+                params: { conversationId: conversation.data! },
+              })
+            }
+          />
         ) : null}
 
         {e.description ? <AppText>{e.description}</AppText> : null}

@@ -47,3 +47,25 @@ export async function prepareSquareImage(uri: string): Promise<PreparedImage> {
   const bytes = await new File(saved.uri).arrayBuffer();
   return { bytes, contentType: 'image/jpeg' };
 }
+
+/** Largeur maximale des photos partagées (chat) : bonne qualité, ~150-400 Ko. */
+export const PHOTO_MAX_WIDTH = 1280;
+
+/** Ouvre la galerie sans recadrage (photos de conversation). */
+export async function pickPhoto(): Promise<string | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+  if (result.canceled) {
+    return null;
+  }
+  return result.assets[0]?.uri ?? null;
+}
+
+/** Redimensionne (proportions conservées) et réencode en JPEG sans métadonnées. */
+export async function preparePhoto(uri: string): Promise<PreparedImage> {
+  const context = ImageManipulator.manipulate(uri);
+  context.resize({ width: PHOTO_MAX_WIDTH });
+  const image = await context.renderAsync();
+  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.75 });
+  const bytes = await new File(saved.uri).arrayBuffer();
+  return { bytes, contentType: 'image/jpeg' };
+}

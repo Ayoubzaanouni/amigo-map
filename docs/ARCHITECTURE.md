@@ -288,3 +288,22 @@ pg_cron (chaque minute) : rappels la veille et 1 h avant, fins de partages expir
 | Notifications push       | Jeton Expo enregistré à la connexion (`register_device`). Sans projet EAS (`EAS_PROJECT_ID`), seules les notifications dans l'app fonctionnent    |
 | Toucher une notification | `routeForNotification(data)` ouvre la sortie, le groupe, la conversation ou la carte                                                              |
 | Préférences              | Un interrupteur par type (10 types) : coupe le push, la notification reste dans l'app                                                             |
+
+## 18. Chat des sorties (phase 6)
+
+```
+create_event ──trigger──▶ conversations (1 par sortie) + organisateur membre
+invite_to_event ─trigger─▶ invité ajouté comme membre
+respond_to_event / changement / annulation ─trigger─▶ message système dans la conversation
+send_message (RPC, membres) ─▶ messages ──Realtime (RLS)──▶ écran de conversation + liste + badge
+                                    └──trigger──▶ notification (sauf sourdine, 1 non lue max par conversation)
+```
+
+| Sujet        | Choix                                                                                                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Liste        | `useInfiniteQuery` : pages de 50 messages, `FlatList` inversée, séparateurs de jour, regroupement par auteur                                                                                          |
+| Temps réel   | Abonnement `postgres_changes` filtré par conversation, puis invalidation et marquage comme lu. La liste des conversations s'actualise elle aussi en temps réel                                        |
+| Photos       | Bucket **privé** `chat-images/<conversation>/<auteur>/<uuid>.jpg`, URL signées d'une heure, 1280 px maximum, sans EXIF                                                                                |
+| Suppression  | Un message supprimé par son auteur reste affiché « Message supprimé », sans contenu. La suppression d'un compte efface ses messages et ses photos. La suppression d'une sortie efface la conversation |
+| Conservation | La conversation reste accessible après la sortie, jusqu'à la suppression volontaire de la sortie par l'organisateur                                                                                   |
+| Sourdine     | Par conversation : aucune notification, les non-lus restent comptés                                                                                                                                   |

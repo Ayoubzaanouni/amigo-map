@@ -149,3 +149,15 @@ Tests : `005_live_location.test.sql` (22 assertions), 111 au total.
 | Jobs `pg_cron`                                                                                        | `scheduled-notifications` (chaque minute) et `purge-expired-location-data` (toutes les 5 min)                                                                                              |
 
 Tests : `006_events_notifications.test.sql` (29 assertions), 140 au total.
+
+## Phase 6 : chat (implémenté)
+
+| Objet                                                                                                          | Rôle                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversations`                                                                                                | Une par sortie (`event_id` unique, suppression en cascade), titre synchronisé avec la sortie                                                                           |
+| `conversation_members`                                                                                         | Ajoutés par triggers (organisateur, invités). L'utilisateur peut modifier `last_read_at` et `muted`                                                                    |
+| `messages`                                                                                                     | `text`, `image` ou `system`. Lecture réservée aux membres (RLS, aussi appliquée par Realtime). Aucune écriture directe : uniquement `send_message` et `delete_message` |
+| `list_my_conversations`, `list_messages(before, limit)`, `list_conversation_members`, `mark_conversation_read` | Lectures enrichies : non-lus (hors messages système), auteur, réponse à la sortie                                                                                      |
+| Bucket `chat-images`                                                                                           | Privé. Lecture par les membres, écriture dans son sous-dossier `<conversation>/<user>/`                                                                                |
+
+Tests : `007_chat.test.sql` (22 assertions), 162 au total.

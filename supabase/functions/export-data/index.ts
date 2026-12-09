@@ -1,6 +1,11 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 
-import { createUserClient, getUserIdFromToken, USER_FILE_BUCKETS } from '../_shared/supabase.ts';
+import {
+  createUserClient,
+  getUserIdFromToken,
+  listUserStoragePaths,
+  USER_FILE_BUCKETS,
+} from '../_shared/supabase.ts';
 import { createExportDataHandler } from './handler.ts';
 
 Deno.serve(
@@ -42,6 +47,7 @@ Deno.serve(
       const notifications = await select('notifications');
       const notificationPreferences = await select('notification_preferences');
       const devices = await select('devices');
+      const messagesSent = await select('messages', 'sender_id');
       const { data: location, error: locationError } = await client
         .from('locations')
         .select('*')
@@ -51,9 +57,7 @@ Deno.serve(
 
       const files: Record<string, string[]> = {};
       for (const bucket of USER_FILE_BUCKETS) {
-        const { data, error } = await client.storage.from(bucket).list(userId);
-        if (error) throw error;
-        files[bucket] = (data ?? []).map((f) => `${userId}/${f.name}`);
+        files[bucket] = await listUserStoragePaths(client, bucket, userId);
       }
 
       return {
@@ -75,6 +79,7 @@ Deno.serve(
         notifications,
         notification_preferences: notificationPreferences,
         devices,
+        messages_sent: messagesSent,
         files,
       };
     },
