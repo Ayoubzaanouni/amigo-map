@@ -24,6 +24,15 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Fichiers               | Buckets Storage avec politiques par dossier utilisateur et taille/type limités                                                               |
 | Services externes      | Géocodage via proxy serveur (le fournisseur ne voit pas l'identité de l'utilisateur)                                                         |
 
+## Compromis documentés
+
+| Sujet               | Choix                                                                                            | Justification                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Avatars             | Bucket en lecture publique, fichiers nommés par UUID aléatoire                                   | Mise en cache des images, pas d'URL signée à renouveler. L'URL n'est connue que de ceux qui lisent `avatar_path`. À revoir si un besoin d'avatars strictement privés apparaît. |
+| Pseudos             | Disponibilité vérifiable sans compte, recherche par pseudo exact pour les utilisateurs connectés | Nécessaire à l'inscription et aux invitations ; seule l'identité minimale est exposée, jamais la bio ni la localisation.                                                       |
+| Confirmation e-mail | Obligatoire                                                                                      | Empêche l'usurpation d'adresse ; en local, les e-mails arrivent dans Mailpit.                                                                                                  |
+| Mots de passe       | 8 caractères minimum, lettres et chiffres                                                        | Politique Supabase Auth (`config.jsonc`), revérifiée côté client par Zod.                                                                                                      |
+
 ## RGPD
 
 | Droit               | Mise en œuvre                                                                              |
