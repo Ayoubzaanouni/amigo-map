@@ -1,4 +1,5 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 
 import {
@@ -32,6 +33,7 @@ import {
   type RsvpStatus,
 } from '@/features/events';
 import { directionsUrl } from '@/features/locations';
+import { InviteSheet } from '@/features/invites';
 import { useTheme } from '@/theme';
 import { confirm } from '@/utils/confirm';
 
@@ -51,6 +53,7 @@ export default function EventDetailScreen() {
   const cancel = useCancelEvent();
   const remove = useDeleteEvent();
   const conversation = useEventConversation(eventId);
+  const [qrVisible, setQrVisible] = useState(false);
   const error = [respond, cancel, remove].map((m) => getActionErrorMessage(m.error)).find(Boolean);
 
   if (event.isPending) return <LoadingState />;
@@ -184,6 +187,14 @@ export default function EventDetailScreen() {
             ) : undefined
           }
         />
+        {isOrganizer && !e.cancelled ? (
+          <Button
+            variant="secondary"
+            icon="send"
+            label="QR code / lien d’invitation"
+            onPress={() => setQrVisible(true)}
+          />
+        ) : null}
         <Card>
           {sorted.map((p) => (
             <ListItem
@@ -244,6 +255,13 @@ export default function EventDetailScreen() {
           </View>
         ) : null}
       </View>
+      <InviteSheet
+        visible={qrVisible}
+        onClose={() => setQrVisible(false)}
+        kind="event"
+        targetId={eventId}
+        name={e.title}
+      />
     </Screen>
   );
 }

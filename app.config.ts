@@ -77,13 +77,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     ['expo-notifications', { color: '#208AEF' }],
     '@react-native-community/datetimepicker',
+    [
+      'expo-camera',
+      {
+        cameraPermission:
+          'Amigo utilise l’appareil photo uniquement pour scanner un QR code d’invitation.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
     ...googleSignInPlugin,
     [
       'expo-image-picker',
       {
         photosPermission:
           'Amigo accède à vos photos uniquement pour choisir votre photo de profil.',
-        cameraPermission: false,
+        cameraPermission:
+          'Amigo utilise l’appareil photo uniquement pour scanner un QR code d’invitation.',
         microphonePermission: false,
       },
     ],

@@ -480,6 +480,65 @@ export type Database = {
           },
         ];
       };
+      invite_links: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          event_id: string | null;
+          expires_at: string;
+          group_id: string | null;
+          kind: Database['public']['Enums']['invite_kind'];
+          revoked_at: string | null;
+          token: string;
+          use_count: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          event_id?: string | null;
+          expires_at?: string;
+          group_id?: string | null;
+          kind: Database['public']['Enums']['invite_kind'];
+          revoked_at?: string | null;
+          token: string;
+          use_count?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          event_id?: string | null;
+          expires_at?: string;
+          group_id?: string | null;
+          kind?: Database['public']['Enums']['invite_kind'];
+          revoked_at?: string | null;
+          token?: string;
+          use_count?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invite_links_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invite_links_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invite_links_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       live_positions: {
         Row: {
           accuracy_m: number | null;
@@ -863,6 +922,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_invite: { Args: { p_token: string }; Returns: Json };
       are_connected: { Args: { user_a: string; user_b: string }; Returns: boolean };
       are_friends: { Args: { user_a: string; user_b: string }; Returns: boolean };
       can_access_chat_folder: { Args: { p_folder: string }; Returns: boolean };
@@ -890,6 +950,13 @@ export type Database = {
       create_group: {
         Args: { p_color?: string; p_description?: string; p_name: string };
         Returns: string;
+      };
+      create_invite_link: {
+        Args: { p_kind: Database['public']['Enums']['invite_kind']; p_target_id?: string };
+        Returns: {
+          expires_at: string;
+          token: string;
+        }[];
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
@@ -925,6 +992,25 @@ export type Database = {
           starts_at: string;
           status: Database['public']['Enums']['event_status'];
           title: string;
+        }[];
+      };
+      get_invite: {
+        Args: { p_token: string };
+        Returns: {
+          event_id: string;
+          event_place: string;
+          event_starts_at: string;
+          event_title: string;
+          group_avatar_path: string;
+          group_color: string;
+          group_id: string;
+          group_member_count: number;
+          group_name: string;
+          inviter_avatar_path: string;
+          inviter_id: string;
+          inviter_name: string;
+          kind: Database['public']['Enums']['invite_kind'];
+          status: string;
         }[];
       };
       get_visible_live_positions: {
@@ -1127,6 +1213,19 @@ export type Database = {
           name: string;
         }[];
       };
+      list_my_invite_links: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          event_id: string;
+          expires_at: string;
+          group_id: string;
+          kind: Database['public']['Enums']['invite_kind'];
+          revoked_at: string;
+          token: string;
+          use_count: number;
+        }[];
+      };
       list_my_location_grants: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1162,6 +1261,7 @@ export type Database = {
         Args: { p_accept: boolean; p_invitation_id: string };
         Returns: undefined;
       };
+      revoke_invite_link: { Args: { p_token: string }; Returns: undefined };
       send_friend_request: {
         Args: { p_target: string };
         Returns: Database['public']['Enums']['friendship_status'];
@@ -1231,6 +1331,7 @@ export type Database = {
       friendship_status: 'pending' | 'accepted';
       group_role: 'owner' | 'admin' | 'member';
       invitation_status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+      invite_kind: 'friend' | 'group' | 'event';
       location_precision: 'city' | 'precise';
       message_kind: 'text' | 'image' | 'system';
       notification_type:
@@ -1365,6 +1466,7 @@ export const Constants = {
       friendship_status: ['pending', 'accepted'],
       group_role: ['owner', 'admin', 'member'],
       invitation_status: ['pending', 'accepted', 'declined', 'cancelled'],
+      invite_kind: ['friend', 'group', 'event'],
       location_precision: ['city', 'precise'],
       message_kind: ['text', 'image', 'system'],
       notification_type: [

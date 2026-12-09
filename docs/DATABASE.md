@@ -161,3 +161,12 @@ Tests : `006_events_notifications.test.sql` (29 assertions), 140 au total.
 | Bucket `chat-images`                                                                                           | Privé. Lecture par les membres, écriture dans son sous-dossier `<conversation>/<user>/`                                                                                |
 
 Tests : `007_chat.test.sql` (22 assertions), 162 au total.
+
+## Invitations par lien (implémenté)
+
+| Objet                                                                                             | Rôle                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invite_links`                                                                                    | Jeton (clé primaire, base64url de 22 caractères), type `friend`/`group`/`event`, cible, expiration (7 jours), révocation, compteur. RLS active **sans aucun accès direct** |
+| `create_invite_link`, `revoke_invite_link`, `get_invite`, `accept_invite`, `list_my_invite_links` | Création contrôlée (rôles), aperçu (`valid`, `expired`, `revoked`, `own`, `already`), acceptation transactionnelle                                                         |
+
+Tests : `008_invite_links.test.sql` (24 assertions), 186 au total.

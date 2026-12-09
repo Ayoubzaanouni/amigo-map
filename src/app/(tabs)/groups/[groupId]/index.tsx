@@ -41,6 +41,7 @@ import {
   useTransferGroupOwnership,
   type GroupMember,
 } from '@/features/groups';
+import { InviteSheet } from '@/features/invites';
 import { useTheme } from '@/theme';
 import { confirm } from '@/utils/confirm';
 
@@ -53,6 +54,7 @@ export default function GroupDetailScreen() {
   const myRole = group.data?.myRole;
   const pending = useGroupPendingInvitations(groupId, canInvite(myRole));
   const [selected, setSelected] = useState<GroupMember | null>(null);
+  const [qrVisible, setQrVisible] = useState(false);
 
   const leave = useLeaveGroup();
   const deleteGroup = useDeleteGroup();
@@ -216,6 +218,15 @@ export default function GroupDetailScreen() {
           ) : null}
         </View>
 
+        {canInvite(myRole) ? (
+          <Button
+            variant="secondary"
+            icon="send"
+            label="QR code / lien d’invitation"
+            onPress={() => setQrVisible(true)}
+          />
+        ) : null}
+
         {errorMessage ? <InlineMessage tone="error" message={errorMessage} /> : null}
 
         <SectionHeader title={`Membres (${members.data?.length ?? current.memberCount})`} />
@@ -292,6 +303,13 @@ export default function GroupDetailScreen() {
         ) : null}
       </View>
 
+      <InviteSheet
+        visible={qrVisible}
+        onClose={() => setQrVisible(false)}
+        kind="group"
+        targetId={groupId}
+        name={current.name}
+      />
       <ActionSheet
         visible={selected !== null}
         title={selected?.displayName}
