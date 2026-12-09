@@ -48,3 +48,23 @@ jobs:
         run: npx expo install --check
       - name: Export du bundle
         run: npx expo export --platform android --platform ios --output-dir dist
+
+  database:
+    name: Tests base de données (RLS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Démarrage de Supabase (services nécessaires aux tests)
+        run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit
+      - name: Tests pgTAP (RLS, contraintes, fonctions)
+        run: npx supabase test db
+      - name: Types TypeScript à jour avec le schéma
+        run: |
+          npx supabase gen types --lang typescript > /tmp/database.ts
+          npx prettier --stdin-filepath src/types/database.ts < /tmp/database.ts > /tmp/database.formatted.ts
+          diff -u src/types/database.ts /tmp/database.formatted.ts || (echo "::error::src/types/database.ts est obsolète : lancez npm run db:types" && exit 1)

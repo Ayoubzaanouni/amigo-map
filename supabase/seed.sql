@@ -1,0 +1,53 @@
+-- =============================================================================
+-- Données de démonstration (environnement LOCAL uniquement : `supabase db reset`).
+-- Ne jamais exécuter en production.
+--
+-- Comptes (mot de passe commun : Amigo-demo-2026) :
+--   alice@example.com   — Alice Martin   (Paris)      profil public
+--   bruno@example.com   — Bruno Silva    (Lisbonne)   profil privé
+--   chloe@example.com   — Chloé Dubois   (Montréal)   profil privé
+--   david@example.com   — David Haddad   (Barcelone)  profil privé
+-- Les villes seront utilisées à partir de la phase 3 (localisation).
+-- =============================================================================
+
+do $$
+declare
+  demo record;
+begin
+  for demo in
+    select *
+    from (values
+      ('11111111-1111-4111-8111-111111111111'::uuid, 'alice@example.com', 'alice', 'Alice Martin'),
+      ('22222222-2222-4222-8222-222222222222'::uuid, 'bruno@example.com', 'bruno', 'Bruno Silva'),
+      ('33333333-3333-4333-8333-333333333333'::uuid, 'chloe@example.com', 'chloe', 'Chloé Dubois'),
+      ('44444444-4444-4444-8444-444444444444'::uuid, 'david@example.com', 'david', 'David Haddad')
+    ) as t(id, email, username, display_name)
+  loop
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, email_change, email_change_token_new, recovery_token
+    ) values (
+      '00000000-0000-0000-0000-000000000000', demo.id, 'authenticated', 'authenticated', demo.email,
+      extensions.crypt('Amigo-demo-2026', extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}',
+      jsonb_build_object('username', demo.username, 'display_name', demo.display_name),
+      now(), now(), '', '', '', ''
+    );
+
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (
+      gen_random_uuid(), demo.id, demo.id::text,
+      jsonb_build_object('sub', demo.id::text, 'email', demo.email, 'email_verified', true),
+      'email', now(), now(), now()
+    );
+  end loop;
+end;
+$$;
+
+update public.profiles set
+  first_name = split_part(display_name, ' ', 1),
+  last_name = split_part(display_name, ' ', 2);
+
+update public.profiles set profile_visibility = 'public', bio = 'Toujours partante pour un resto !'
+where username = 'alice';
