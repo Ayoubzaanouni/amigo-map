@@ -41,13 +41,14 @@ import {
   GroupFilter,
   type AmigoMapHandle,
 } from '@/features/map';
+import { NotificationBell } from '@/features/notifications';
 import { bottomTabInset, useTheme } from '@/theme';
 
 type SearchMode = 'friend' | 'city';
 
 export default function MapScreen() {
   const theme = useTheme();
-  const params = useLocalSearchParams<{ groupId?: string }>();
+  const params = useLocalSearchParams<{ groupId?: string; focusLat?: string; focusLng?: string }>();
   const [groupId, setGroupId] = useState<string | null>(params.groupId ?? null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -115,6 +116,15 @@ export default function MapScreen() {
   const selectedLive = selectedId ? liveByUser.get(selectedId) : undefined;
   const others = visible.filter((l) => !l.isMe);
 
+  // Centrage demandé par un autre écran (ex. lieu d'une sortie).
+  useEffect(() => {
+    const lat = Number(params.focusLat);
+    const lng = Number(params.focusLng);
+    if (params.focusLat && params.focusLng && Number.isFinite(lat) && Number.isFinite(lng)) {
+      map.current?.flyTo(lat, lng, 15);
+    }
+  }, [params.focusLat, params.focusLng]);
+
   // Cadre la carte sur les personnes visibles à chaque changement de filtre.
   useEffect(() => {
     const bounds = boundsOf(visible);
@@ -174,6 +184,7 @@ export default function MapScreen() {
             <AppText color="textMuted" style={{ flex: 1 }}>
               Rechercher un ami ou une ville
             </AppText>
+            <NotificationBell />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Ma localisation et mes partages"

@@ -1,28 +1,23 @@
 import { Stack } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import {
   AppText,
-  Avatar,
   Badge,
   Button,
   Card,
   Icon,
   InlineMessage,
-  ListItem,
   Screen,
   SectionHeader,
-  SegmentedControl,
 } from '@/components/ui';
-import { getActionErrorMessage, useSessionStore } from '@/features/auth';
-import { useFriendships } from '@/features/friends';
-import { GroupAvatar, useGroupMembers, useMyGroups } from '@/features/groups';
+import { AudiencePicker, emptyAudience, isAudienceEmpty, type Audience } from '@/features/audience';
+import { getActionErrorMessage } from '@/features/auth';
 import {
   DURATION_OPTIONS,
   formatShareEnd,
   requestBackgroundPermission,
-  toggleRecipient,
   useActiveShares,
   useStartShare,
   useStopShare,
@@ -31,92 +26,23 @@ import {
 } from '@/features/live-location';
 import { useTheme } from '@/theme';
 
-type Target = 'people' | 'group';
-
-function Check({ checked }: { checked: boolean }) {
-  const theme = useTheme();
-  return (
-    <View
-      style={{
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        borderWidth: 2,
-        borderColor: checked ? theme.colors.primary : theme.colors.border,
-        backgroundColor: checked ? theme.colors.primary : 'transparent',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      {checked ? <Icon name="check" size={14} color="onPrimary" /> : null}
-    </View>
-  );
-}
-
-/** Membres d'un groupe sélectionnables (partage avec certains membres seulement). */
-function GroupMembersPicker({
-  groupId,
-  selected,
-  onToggle,
-  me,
-}: {
-  groupId: string;
-  selected: string[];
-  onToggle: (id: string) => void;
-  me: string | undefined;
-}) {
-  const members = useGroupMembers(groupId);
-  return (
-    <>
-      {(members.data ?? [])
-        .filter((m) => m.userId !== me)
-        .map((m) => (
-          <ListItem
-            key={m.userId}
-            title={m.displayName}
-            subtitle={`@${m.username}`}
-            leading={<Avatar name={m.displayName} uri={m.avatarUrl} size={36} />}
-            trailing={<Check checked={selected.includes(m.userId)} />}
-            onPress={() => onToggle(m.userId)}
-          />
-        ))}
-    </>
-  );
-}
-
 export default function LiveShareScreen() {
   const theme = useTheme();
-  const [target, setTarget] = useState<Target>('people');
-  const [recipients, setRecipients] = useState<string[]>([]);
-  const [groupId, setGroupId] = useState<string | null>(null);
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
+  const [audience, setAudience] = useState<Audience>(emptyAudience);
   const [duration, setDuration] = useState<ShareDuration>(60);
-  const friends = useFriendships();
-  const groups = useMyGroups();
   const shares = useActiveShares();
   const start = useStartShare();
   const stop = useStopShare();
   const tracking = useTrackingStore();
   const [backgroundAsked, setBackgroundAsked] = useState(false);
   const error = getActionErrorMessage(start.error) ?? getActionErrorMessage(stop.error);
-  const me = useSessionStore((s) => s.session?.userId);
-
-  const acceptedFriends = useMemo(
-    () => (friends.data ?? []).filter((f) => f.status === 'accepted'),
-    [friends.data],
-  );
-  const canStart = target === 'people' ? recipients.length > 0 : groupId !== null;
 
   const onStart = () =>
     start.mutate(
-      target === 'people'
-        ? { recipientIds: recipients, groupId: null, duration }
-        : { recipientIds: [], groupId, duration },
-      {
-        onSuccess: () => {
-          setRecipients([]);
-          setGroupId(null);
-        },
-      },
+      audience.mode === 'people'
+        ? { recipientIds: audience.recipientIds, groupId: null, duration }
+        : { recipientIds: [], groupId: audience.groupId, duration },
+      { onSuccess: () => setAudience(emptyAudience) },
     );
 
   return (
@@ -173,77 +99,7 @@ export default function LiveShareScreen() {
         ) : null}
 
         <SectionHeader title="Nouveau partage" />
-        <SegmentedControl
-          accessibilityLabel="Avec qui partager"
-          options={[
-            { value: 'people', label: 'Des personnes' },
-            { value: 'group', label: 'Un groupe entier' },
-          ]}
-          value={target}
-          onChange={setTarget}
-        />
-
-        {target === 'people' ? (
-          <Card>
-            {acceptedFriends.length > 0 ? (
-              <AppText variant="label" color="textMuted">
-                Amis
-              </AppText>
-            ) : null}
-            {acceptedFriends.map((f) => (
-              <ListItem
-                key={f.userId}
-                title={f.displayName}
-                subtitle={`@${f.username}`}
-                leading={<Avatar name={f.displayName} uri={f.avatarUrl} size={36} />}
-                trailing={<Check checked={recipients.includes(f.userId)} />}
-                onPress={() => setRecipients((r) => toggleRecipient(r, f.userId))}
-              />
-            ))}
-            {(groups.data ?? []).map((g) => (
-              <View key={g.id}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setExpandedGroup((v) => (v === g.id ? null : g.id))}>
-                  <ListItem
-                    title={`Membres de ${g.name}`}
-                    subtitle="Choisir certains membres"
-                    leading={
-                      <GroupAvatar name={g.name} color={g.color} uri={g.avatarUrl} size={36} />
-                    }
-                    chevron
-                  />
-                </Pressable>
-                {expandedGroup === g.id ? (
-                  <GroupMembersPicker
-                    groupId={g.id}
-                    me={me}
-                    selected={recipients}
-                    onToggle={(id) => setRecipients((r) => toggleRecipient(r, id))}
-                  />
-                ) : null}
-              </View>
-            ))}
-            {acceptedFriends.length === 0 && (groups.data ?? []).length === 0 ? (
-              <AppText color="textMuted">
-                Ajoutez des amis ou rejoignez un groupe pour partager votre position.
-              </AppText>
-            ) : null}
-          </Card>
-        ) : (
-          <Card>
-            {(groups.data ?? []).map((g) => (
-              <ListItem
-                key={g.id}
-                title={g.name}
-                subtitle={`${g.memberCount} membres`}
-                leading={<GroupAvatar name={g.name} color={g.color} uri={g.avatarUrl} size={36} />}
-                trailing={<Check checked={groupId === g.id} />}
-                onPress={() => setGroupId(g.id)}
-              />
-            ))}
-          </Card>
-        )}
+        <AudiencePicker value={audience} onChange={setAudience} />
 
         <SectionHeader title="Durée" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
@@ -274,11 +130,11 @@ export default function LiveShareScreen() {
         <Button
           icon="liveLocation"
           label={
-            target === 'people'
-              ? `Partager avec ${recipients.length} personne${recipients.length > 1 ? 's' : ''}`
+            audience.mode === 'people'
+              ? `Partager avec ${audience.recipientIds.length} personne${audience.recipientIds.length > 1 ? 's' : ''}`
               : 'Partager avec le groupe'
           }
-          disabled={!canStart}
+          disabled={isAudienceEmpty(audience)}
           loading={start.isPending}
           onPress={onStart}
         />

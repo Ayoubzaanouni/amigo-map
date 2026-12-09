@@ -85,6 +85,13 @@ export default function ProfileScreen() {
         </Card>
 
         <Card>
+          <AppText variant="heading">Notifications</AppText>
+          <Link href="/profile/notifications" asChild>
+            <Button variant="secondary" icon="notifications" label="Choisir mes notifications" />
+          </Link>
+        </Card>
+
+        <Card>
           <AppText variant="heading">Apparence</AppText>
           <SegmentedControl
             accessibilityLabel="Thème de l'application"

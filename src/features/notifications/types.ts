@@ -1,0 +1,21 @@
+export type NotificationType =
+  | 'group_invitation'
+  | 'group_invitation_accepted'
+  | 'event_invitation'
+  | 'event_response'
+  | 'event_updated'
+  | 'event_cancelled'
+  | 'event_reminder'
+  | 'chat_message'
+  | 'location_share_started'
+  | 'location_share_ended';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+  readAt: string | null;
+  createdAt: string;
+}

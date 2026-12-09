@@ -1,0 +1,19 @@
+import { routeForNotification } from './notification-route';
+
+describe('routeForNotification', () => {
+  it.each([
+    [
+      { conversationId: 'c1', eventId: 'e1' },
+      { pathname: '/messages/[conversationId]', params: { conversationId: 'c1' } },
+    ],
+    [{ eventId: 'e1' }, { pathname: '/events/[eventId]', params: { eventId: 'e1' } }],
+    [{ groupId: 'g1', invitationId: 'i1' }, '/groups'],
+    [{ groupId: 'g1' }, { pathname: '/groups/[groupId]', params: { groupId: 'g1' } }],
+    [{ route: 'map' }, '/'],
+    [{}, null],
+    [null, null],
+    [{ eventId: 42 }, null],
+  ])('%p → %p', (data, expected) => {
+    expect(routeForNotification(data as Record<string, unknown> | null)).toEqual(expected);
+  });
+});

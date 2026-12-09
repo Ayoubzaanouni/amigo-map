@@ -23,6 +23,161 @@ export type Database = {
   };
   public: {
     Tables: {
+      devices: {
+        Row: {
+          app_version: string | null;
+          created_at: string;
+          expo_push_token: string;
+          id: string;
+          last_seen_at: string;
+          platform: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          app_version?: string | null;
+          created_at?: string;
+          expo_push_token: string;
+          id?: string;
+          last_seen_at?: string;
+          platform: string;
+          user_id: string;
+        };
+        Update: {
+          app_version?: string | null;
+          created_at?: string;
+          expo_push_token?: string;
+          id?: string;
+          last_seen_at?: string;
+          platform?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'devices_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      event_invitations: {
+        Row: {
+          event_id: string;
+          invited_at: string;
+          invitee_id: string;
+          responded_at: string | null;
+          status: Database['public']['Enums']['rsvp_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          event_id: string;
+          invited_at?: string;
+          invitee_id: string;
+          responded_at?: string | null;
+          status?: Database['public']['Enums']['rsvp_status'];
+        };
+        Update: {
+          event_id?: string;
+          invited_at?: string;
+          invitee_id?: string;
+          responded_at?: string | null;
+          status?: Database['public']['Enums']['rsvp_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_invitations_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_invitations_invitee_id_fkey';
+            columns: ['invitee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          address: string | null;
+          created_at: string;
+          description: string | null;
+          ends_at: string | null;
+          extra_info: string | null;
+          group_id: string | null;
+          id: string;
+          lat: number | null;
+          lng: number | null;
+          organizer_id: string;
+          place_name: string | null;
+          reminder_day_sent_at: string | null;
+          reminder_hour_sent_at: string | null;
+          starts_at: string;
+          status: Database['public']['Enums']['event_status'];
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          created_at?: string;
+          description?: string | null;
+          ends_at?: string | null;
+          extra_info?: string | null;
+          group_id?: string | null;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          organizer_id: string;
+          place_name?: string | null;
+          reminder_day_sent_at?: string | null;
+          reminder_hour_sent_at?: string | null;
+          starts_at: string;
+          status?: Database['public']['Enums']['event_status'];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string | null;
+          created_at?: string;
+          description?: string | null;
+          ends_at?: string | null;
+          extra_info?: string | null;
+          group_id?: string | null;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          organizer_id?: string;
+          place_name?: string | null;
+          reminder_day_sent_at?: string | null;
+          reminder_hour_sent_at?: string | null;
+          starts_at?: string;
+          status?: Database['public']['Enums']['event_status'];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'events_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'events_organizer_id_fkey';
+            columns: ['organizer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       friendships: {
         Row: {
           created_at: string;
@@ -374,6 +529,7 @@ export type Database = {
       };
       location_shares: {
         Row: {
+          end_notified_at: string | null;
           expires_at: string | null;
           id: string;
           owner_id: string;
@@ -383,6 +539,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          end_notified_at?: string | null;
           expires_at?: string | null;
           id?: string;
           owner_id: string;
@@ -391,6 +548,7 @@ export type Database = {
           stopped_at?: string | null;
         };
         Update: {
+          end_notified_at?: string | null;
           expires_at?: string | null;
           id?: string;
           owner_id?: string;
@@ -466,6 +624,75 @@ export type Database = {
           },
         ];
       };
+      notification_preferences: {
+        Row: {
+          push_enabled: boolean;
+          type: Database['public']['Enums']['notification_type'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          push_enabled?: boolean;
+          type: Database['public']['Enums']['notification_type'];
+          user_id: string;
+        };
+        Update: {
+          push_enabled?: boolean;
+          type?: Database['public']['Enums']['notification_type'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          body: string;
+          created_at: string;
+          data: NonNullable<Json>;
+          id: string;
+          read_at: string | null;
+          title: string;
+          type: Database['public']['Enums']['notification_type'];
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          read_at?: string | null;
+          title: string;
+          type: Database['public']['Enums']['notification_type'];
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: string;
+          read_at?: string | null;
+          title?: string;
+          type?: Database['public']['Enums']['notification_type'];
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -515,11 +742,30 @@ export type Database = {
       are_friends: { Args: { user_a: string; user_b: string }; Returns: boolean };
       can_manage_group_folder: { Args: { p_folder: string }; Returns: boolean };
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
+      cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      create_event: {
+        Args: {
+          p_address?: string;
+          p_description?: string;
+          p_ends_at?: string;
+          p_extra_info?: string;
+          p_group_id?: string;
+          p_invite_whole_group?: boolean;
+          p_invitee_ids?: string[];
+          p_lat?: number;
+          p_lng?: number;
+          p_place_name?: string;
+          p_starts_at: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       create_group: {
         Args: { p_color?: string; p_description?: string; p_name: string };
         Returns: string;
       };
+      delete_event: { Args: { p_event_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
       find_profile_by_username: {
         Args: { search_username: string };
@@ -531,6 +777,29 @@ export type Database = {
         }[];
       };
       geocode_rate_hit: { Args: { p_limit?: number; p_user_id: string }; Returns: boolean };
+      get_event: {
+        Args: { p_event_id: string };
+        Returns: {
+          address: string;
+          description: string;
+          ends_at: string;
+          extra_info: string;
+          group_color: string;
+          group_id: string;
+          group_name: string;
+          id: string;
+          lat: number;
+          lng: number;
+          my_status: string;
+          organizer_avatar_path: string;
+          organizer_id: string;
+          organizer_name: string;
+          place_name: string;
+          starts_at: string;
+          status: Database['public']['Enums']['event_status'];
+          title: string;
+        }[];
+      };
       get_visible_live_positions: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -569,11 +838,28 @@ export type Database = {
         Args: { p_group_id: string; p_user_id?: string };
         Returns: Database['public']['Enums']['group_role'];
       };
+      invite_to_event: {
+        Args: { p_event_id: string; p_invitee_ids?: string[]; p_whole_group_id?: string };
+        Returns: number;
+      };
       invite_to_group: { Args: { p_group_id: string; p_invitee: string }; Returns: string };
+      is_event_organizer: { Args: { p_event_id: string }; Returns: boolean };
+      is_event_participant: { Args: { p_event_id: string }; Returns: boolean };
       is_group_admin: { Args: { p_group_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
       leave_group: { Args: { p_group_id: string }; Returns: undefined };
+      list_event_participants: {
+        Args: { p_event_id: string };
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          responded_at: string;
+          status: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       list_group_members: {
         Args: { p_group_id: string };
         Returns: {
@@ -606,6 +892,31 @@ export type Database = {
           recipient_names: string[];
           source_group_id: string;
           started_at: string;
+        }[];
+      };
+      list_my_events: {
+        Args: { p_past?: boolean };
+        Returns: {
+          accepted_count: number;
+          address: string;
+          declined_count: number;
+          ends_at: string;
+          group_color: string;
+          group_id: string;
+          group_name: string;
+          id: string;
+          lat: number;
+          lng: number;
+          maybe_count: number;
+          my_status: string;
+          organizer_avatar_path: string;
+          organizer_id: string;
+          organizer_name: string;
+          pending_count: number;
+          place_name: string;
+          starts_at: string;
+          status: Database['public']['Enums']['event_status'];
+          title: string;
         }[];
       };
       list_my_friendships: {
@@ -660,11 +971,20 @@ export type Database = {
         }[];
       };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
+      mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
+      register_device: {
+        Args: { p_app_version?: string; p_platform: string; p_token: string };
+        Returns: undefined;
+      };
       remove_friendship: { Args: { p_other: string }; Returns: undefined };
       remove_group_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
       respond_friend_request: {
         Args: { p_accept: boolean; p_requester: string };
+        Returns: undefined;
+      };
+      respond_to_event: {
+        Args: { p_event_id: string; p_status: Database['public']['Enums']['rsvp_status'] };
         Returns: undefined;
       };
       respond_to_group_invitation: {
@@ -692,6 +1012,22 @@ export type Database = {
         Args: { p_group_id: string; p_new_owner: string };
         Returns: undefined;
       };
+      unregister_device: { Args: { p_token: string }; Returns: undefined };
+      update_event: {
+        Args: {
+          p_address?: string;
+          p_description?: string;
+          p_ends_at?: string;
+          p_event_id: string;
+          p_extra_info?: string;
+          p_lat?: number;
+          p_lng?: number;
+          p_place_name?: string;
+          p_starts_at: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
       update_live_position: {
         Args: {
           p_accuracy_m?: number;
@@ -703,13 +1039,36 @@ export type Database = {
         };
         Returns: boolean;
       };
+      validate_event_input: {
+        Args: {
+          p_ends_at: string;
+          p_lat: number;
+          p_lng: number;
+          p_starts_at: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
+      event_status: 'scheduled' | 'cancelled';
       friendship_status: 'pending' | 'accepted';
       group_role: 'owner' | 'admin' | 'member';
       invitation_status: 'pending' | 'accepted' | 'declined' | 'cancelled';
       location_precision: 'city' | 'precise';
+      notification_type:
+        | 'group_invitation'
+        | 'group_invitation_accepted'
+        | 'event_invitation'
+        | 'event_response'
+        | 'event_updated'
+        | 'event_cancelled'
+        | 'event_reminder'
+        | 'chat_message'
+        | 'location_share_started'
+        | 'location_share_ended';
       profile_visibility: 'private' | 'public';
+      rsvp_status: 'pending' | 'accepted' | 'declined' | 'maybe';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -824,11 +1183,25 @@ export const Constants = {
   },
   public: {
     Enums: {
+      event_status: ['scheduled', 'cancelled'],
       friendship_status: ['pending', 'accepted'],
       group_role: ['owner', 'admin', 'member'],
       invitation_status: ['pending', 'accepted', 'declined', 'cancelled'],
       location_precision: ['city', 'precise'],
+      notification_type: [
+        'group_invitation',
+        'group_invitation_accepted',
+        'event_invitation',
+        'event_response',
+        'event_updated',
+        'event_cancelled',
+        'event_reminder',
+        'chat_message',
+        'location_share_started',
+        'location_share_ended',
+      ],
       profile_visibility: ['private', 'public'],
+      rsvp_status: ['pending', 'accepted', 'declined', 'maybe'],
     },
   },
 } as const;

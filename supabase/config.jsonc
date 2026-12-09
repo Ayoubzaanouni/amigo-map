@@ -460,9 +460,11 @@
     // The Deno major version to use.
     "deno_version": 2,
 
-    // "secrets": {
-    //   "secret_key": "env(SECRET_VALUE)"
-    // },
+    // Secrets LOCAUX uniquement (valeurs factices). En production :
+    // `supabase secrets set PUSH_WEBHOOK_SECRET=…` (voir docs/DEPLOYMENT.md).
+    "secrets": {
+      "PUSH_WEBHOOK_SECRET": "local-dev-push-secret"
+    },
   },
 
   // Edge Functions du projet. verify_jwt : la passerelle refuse les appels sans
@@ -470,7 +472,9 @@
   "functions": {
     "delete-account": { "verify_jwt": true },
     "export-data": { "verify_jwt": true },
-    "geocode": { "verify_jwt": true }
+    "geocode": { "verify_jwt": true },
+    // Appelée par la base (pg_net) avec un secret partagé, pas par un utilisateur.
+    "send-push": { "verify_jwt": false }
   },
 
   "analytics": {
