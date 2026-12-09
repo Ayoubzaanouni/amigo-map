@@ -1,10 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useTotalUnread } from '@/features/chat';
 import { useTheme } from '@/theme';
 
 /** Navigation principale : Carte, Groupes, Sorties, Messages, Profil. */
 export default function TabsLayout() {
   const theme = useTheme();
+  const unread = useTotalUnread();
 
   return (
     <NativeTabs
@@ -29,6 +31,11 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="messages">
         <NativeTabs.Trigger.Label>Messages</NativeTabs.Trigger.Label>
+        {unread > 0 ? (
+          <NativeTabs.Trigger.Badge>
+            {unread > 99 ? '99+' : String(unread)}
+          </NativeTabs.Trigger.Badge>
+        ) : null}
         <NativeTabs.Trigger.Icon
           sf={{
             default: 'bubble.left.and.bubble.right',

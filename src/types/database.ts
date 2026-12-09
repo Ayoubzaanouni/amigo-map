@@ -23,6 +23,82 @@ export type Database = {
   };
   public: {
     Tables: {
+      conversation_members: {
+        Row: {
+          conversation_id: string;
+          joined_at: string;
+          last_read_at: string;
+          muted: boolean;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conversation_id: string;
+          joined_at?: string;
+          last_read_at?: string;
+          muted?: boolean;
+          user_id: string;
+        };
+        Update: {
+          conversation_id?: string;
+          joined_at?: string;
+          last_read_at?: string;
+          muted?: boolean;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversation_members_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversation_members_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      conversations: {
+        Row: {
+          created_at: string;
+          event_id: string | null;
+          id: string;
+          last_message_at: string | null;
+          title: string;
+          type: Database['public']['Enums']['conversation_type'];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          event_id?: string | null;
+          id?: string;
+          last_message_at?: string | null;
+          title: string;
+          type: Database['public']['Enums']['conversation_type'];
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string | null;
+          id?: string;
+          last_message_at?: string | null;
+          title?: string;
+          type?: Database['public']['Enums']['conversation_type'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'conversations_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: true;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       devices: {
         Row: {
           app_version: string | null;
@@ -624,6 +700,55 @@ export type Database = {
           },
         ];
       };
+      messages: {
+        Row: {
+          body: string | null;
+          conversation_id: string;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          image_path: string | null;
+          kind: Database['public']['Enums']['message_kind'];
+          sender_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          conversation_id: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          kind?: Database['public']['Enums']['message_kind'];
+          sender_id?: string | null;
+        };
+        Update: {
+          body?: string | null;
+          conversation_id?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          kind?: Database['public']['Enums']['message_kind'];
+          sender_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'messages_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'messages_sender_id_fkey';
+            columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notification_preferences: {
         Row: {
           push_enabled: boolean;
@@ -740,6 +865,7 @@ export type Database = {
     Functions: {
       are_connected: { Args: { user_a: string; user_b: string }; Returns: boolean };
       are_friends: { Args: { user_a: string; user_b: string }; Returns: boolean };
+      can_access_chat_folder: { Args: { p_folder: string }; Returns: boolean };
       can_manage_group_folder: { Args: { p_folder: string }; Returns: boolean };
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
@@ -767,6 +893,7 @@ export type Database = {
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
+      delete_message: { Args: { p_message_id: string }; Returns: undefined };
       find_profile_by_username: {
         Args: { search_username: string };
         Returns: {
@@ -843,12 +970,23 @@ export type Database = {
         Returns: number;
       };
       invite_to_group: { Args: { p_group_id: string; p_invitee: string }; Returns: string };
+      is_conversation_member: { Args: { p_conversation_id: string }; Returns: boolean };
       is_event_organizer: { Args: { p_event_id: string }; Returns: boolean };
       is_event_participant: { Args: { p_event_id: string }; Returns: boolean };
       is_group_admin: { Args: { p_group_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
       leave_group: { Args: { p_group_id: string }; Returns: undefined };
+      list_conversation_members: {
+        Args: { p_conversation_id: string };
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          event_status: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       list_event_participants: {
         Args: { p_event_id: string };
         Returns: {
@@ -882,6 +1020,20 @@ export type Database = {
           username: string;
         }[];
       };
+      list_messages: {
+        Args: { p_before?: string; p_conversation_id: string; p_limit?: number };
+        Returns: {
+          body: string;
+          created_at: string;
+          deleted_at: string;
+          id: string;
+          image_path: string;
+          kind: Database['public']['Enums']['message_kind'];
+          sender_avatar_path: string;
+          sender_id: string;
+          sender_name: string;
+        }[];
+      };
       list_my_active_shares: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -892,6 +1044,24 @@ export type Database = {
           recipient_names: string[];
           source_group_id: string;
           started_at: string;
+        }[];
+      };
+      list_my_conversations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          event_cancelled: boolean;
+          event_id: string;
+          event_starts_at: string;
+          id: string;
+          last_message_at: string;
+          last_message_body: string;
+          last_message_kind: Database['public']['Enums']['message_kind'];
+          last_sender_name: string;
+          member_count: number;
+          muted: boolean;
+          title: string;
+          type: Database['public']['Enums']['conversation_type'];
+          unread_count: number;
         }[];
       };
       list_my_events: {
@@ -972,6 +1142,7 @@ export type Database = {
       };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
+      mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       register_device: {
         Args: { p_app_version?: string; p_platform: string; p_token: string };
@@ -994,6 +1165,10 @@ export type Database = {
       send_friend_request: {
         Args: { p_target: string };
         Returns: Database['public']['Enums']['friendship_status'];
+      };
+      send_message: {
+        Args: { p_body?: string; p_conversation_id: string; p_image_path?: string };
+        Returns: string;
       };
       set_group_member_role: {
         Args: {
@@ -1051,11 +1226,13 @@ export type Database = {
       };
     };
     Enums: {
+      conversation_type: 'event' | 'group' | 'direct';
       event_status: 'scheduled' | 'cancelled';
       friendship_status: 'pending' | 'accepted';
       group_role: 'owner' | 'admin' | 'member';
       invitation_status: 'pending' | 'accepted' | 'declined' | 'cancelled';
       location_precision: 'city' | 'precise';
+      message_kind: 'text' | 'image' | 'system';
       notification_type:
         | 'group_invitation'
         | 'group_invitation_accepted'
@@ -1183,11 +1360,13 @@ export const Constants = {
   },
   public: {
     Enums: {
+      conversation_type: ['event', 'group', 'direct'],
       event_status: ['scheduled', 'cancelled'],
       friendship_status: ['pending', 'accepted'],
       group_role: ['owner', 'admin', 'member'],
       invitation_status: ['pending', 'accepted', 'declined', 'cancelled'],
       location_precision: ['city', 'precise'],
+      message_kind: ['text', 'image', 'system'],
       notification_type: [
         'group_invitation',
         'group_invitation_accepted',

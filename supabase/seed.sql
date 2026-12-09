@@ -115,3 +115,17 @@ insert into private.app_config (key, value) values
   ('functions_url', 'http://supabase_kong_amigo-map:8000/functions/v1'),
   ('push_webhook_secret', 'local-dev-push-secret')
 on conflict (key) do update set value = excluded.value;
+
+-- -----------------------------------------------------------------------------
+-- Phase 6 : messages de démonstration dans la conversation du dîner.
+-- (La conversation et ses membres sont créés par les triggers.)
+-- -----------------------------------------------------------------------------
+insert into public.messages (conversation_id, sender_id, body, created_at)
+select c.id, m.sender, m.body, now() - m.ago
+from public.conversations c
+cross join (values
+  ('11111111-1111-4111-8111-111111111111'::uuid, 'J’ai réservé pour 20 h, ça vous va ?', interval '2 hours'),
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'Parfait, j’arrive de la gare vers 19 h 45 !', interval '90 minutes'),
+  ('33333333-3333-4333-8333-333333333333'::uuid, 'Je confirme demain 🙂', interval '1 hour')
+) as m(sender, body, ago)
+where c.event_id = 'eeeeeeee-0000-4000-8000-000000000001';
