@@ -208,3 +208,11 @@ supabase/functions/
 | ------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Accès / portabilité | Profil → Données et confidentialité → Exporter  | `export-data` → fichier JSON partagé via la feuille système, supprimé du cache ensuite                                                                            |
 | Effacement          | Profil → Données et confidentialité → Supprimer | confirmation native, `delete-account` (phrase `DELETE_MY_ACCOUNT` exigée) → fichiers Storage supprimés → `auth.users` supprimé → cascade SQL → déconnexion locale |
+
+## 14. Groupes et amis (phase 2)
+
+- Features `friends` (amitiés, recherche par pseudo exact) et `groups` (groupes, membres, invitations, rôles).
+- `services/group-permissions.ts` reproduit les règles SQL pour n'afficher que les actions autorisées. Le serveur reste l'autorité, et ces règles sont testées des deux côtés : Jest et pgTAP.
+- Toute mutation de groupe invalide la clé `['groups']` (listes, membres, invitations) : interface toujours cohérente, au prix de quelques requêtes en plus.
+- `ActionSheet` (design system) remplace `Alert` pour les menus de plus de 3 actions (limite Android).
+- Le traitement des images carrées (sélection, 512 px, JPEG sans EXIF) est mutualisé dans `src/services/images.ts` (avatars et groupes).

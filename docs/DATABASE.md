@@ -84,3 +84,27 @@ npx supabase db reset               # rejoue migrations + seed
 npx supabase test db                # exécute les tests pgTAP
 npm run db:types                    # régénère src/types/database.ts
 ```
+
+## Phase 2 : amitiés et groupes (implémenté)
+
+**Lecture** par la RLS (`friendships` : les deux personnes ; `groups` : membres et invités ; `group_members` : membres ; `group_invitations` : invité et administrateurs). **Écriture** uniquement par fonctions SQL, qui revérifient les droits :
+
+| Fonction                                                                                                                   | Règle                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `send_friend_request(target)`                                                                                              | Crée une demande ; une demande croisée vaut acceptation                                                                  |
+| `respond_friend_request(requester, accept)` · `remove_friendship(other)`                                                   | Réponse / suppression / annulation                                                                                       |
+| `list_my_friendships()`                                                                                                    | Identité minimale de l'autre personne + sens (`incoming`, `outgoing`, `mutual`)                                          |
+| `create_group(name, description, color)`                                                                                   | Le créateur devient `owner`                                                                                              |
+| `invite_to_group(group, user)` · `cancel_group_invitation(id)`                                                             | Propriétaire et administrateurs ; une invitation en attente par personne, expiration 30 jours                            |
+| `respond_to_group_invitation(id, accept)`                                                                                  | L'invité uniquement                                                                                                      |
+| `set_group_member_role(group, user, role)`                                                                                 | Propriétaire et administrateurs promeuvent ; seul le propriétaire rétrograde un administrateur                           |
+| `remove_group_member(group, user)`                                                                                         | Administrateurs excluent des membres ; seul le propriétaire exclut un administrateur ; personne n'exclut le propriétaire |
+| `transfer_group_ownership(group, user)` · `delete_group(group)`                                                            | Propriétaire uniquement                                                                                                  |
+| `leave_group(group)`                                                                                                       | Tout membre                                                                                                              |
+| `list_my_groups()` · `list_group_members(group)` · `list_my_group_invitations()` · `list_group_pending_invitations(group)` | Listes enrichies (rôle, nombre de membres, nom de l'invitant…)                                                           |
+
+**Invariant** : le trigger `group_members_ensure_owner` garantit un propriétaire unique (index unique partiel) et toujours présent. Quand le propriétaire part ou que son compte est supprimé, la propriété passe au plus ancien administrateur, sinon au plus ancien membre. Le groupe est supprimé quand il n'a plus de membre.
+
+`are_connected` vaut désormais « amis » ou « membres d'un même groupe ». Elle rend le **profil** visible, **jamais la localisation**.
+
+Images : bucket public `group-images`, dossier `<group_id>/`, écriture réservée aux administrateurs. Elles sont supprimées par l'application avant `delete_group`.

@@ -4,7 +4,7 @@ import { AppError, toAppError } from '@/errors';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase/client';
 import type { Database } from '@/types/database';
 
-import { buildAvatarPath, type PreparedImage } from '../services/avatar';
+import { buildImagePath, type PreparedImage } from '@/services/images';
 import type { Profile, ProfileUpdate } from '../types';
 
 type ProfileRow = Pick<
@@ -107,7 +107,7 @@ export function createProfileRepository(getClient: () => AppSupabaseClient): Pro
 
     async replaceAvatar(userId, image) {
       const previous = await fetchRow(userId);
-      const path = buildAvatarPath(userId, Crypto.randomUUID());
+      const path = buildImagePath(userId, Crypto.randomUUID());
       const upload = await getClient()
         .storage.from(AVATAR_BUCKET)
         .upload(path, image.bytes, { contentType: image.contentType, upsert: false });

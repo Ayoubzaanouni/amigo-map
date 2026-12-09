@@ -51,3 +51,29 @@ update public.profiles set
 
 update public.profiles set profile_visibility = 'public', bio = 'Toujours partante pour un resto !'
 where username = 'alice';
+
+-- -----------------------------------------------------------------------------
+-- Phase 2 : amitiés et groupes de démonstration.
+--   alice ↔ bruno (amis), alice ↔ chloe (amis), david → alice (demande en attente)
+--   « Amis de Paris »       : alice (propriétaire), chloe (admin), bruno ; invitation en attente pour david
+--   « Amis internationaux » : bruno (propriétaire), alice, david
+-- -----------------------------------------------------------------------------
+insert into public.friendships (user_a, user_b, requested_by, status, responded_at) values
+  ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111', 'accepted', now()),
+  ('11111111-1111-4111-8111-111111111111', '33333333-3333-4333-8333-333333333333', '33333333-3333-4333-8333-333333333333', 'accepted', now()),
+  ('11111111-1111-4111-8111-111111111111', '44444444-4444-4444-8444-444444444444', '44444444-4444-4444-8444-444444444444', 'pending', null);
+
+insert into public.groups (id, name, description, color, created_by) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'Amis de Paris', 'Les sorties parisiennes', '#208AEF', '11111111-1111-4111-8111-111111111111'),
+  ('aaaaaaaa-0000-4000-8000-000000000002', 'Amis internationaux', 'Lisbonne, Barcelone, Montréal…', '#FF7A59', '22222222-2222-4222-8222-222222222222');
+
+insert into public.group_members (group_id, user_id, role) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'owner'),
+  ('aaaaaaaa-0000-4000-8000-000000000001', '33333333-3333-4333-8333-333333333333', 'admin'),
+  ('aaaaaaaa-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 'member'),
+  ('aaaaaaaa-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 'owner'),
+  ('aaaaaaaa-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'member'),
+  ('aaaaaaaa-0000-4000-8000-000000000002', '44444444-4444-4444-8444-444444444444', 'member');
+
+insert into public.group_invitations (group_id, inviter_id, invitee_id) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', '44444444-4444-4444-8444-444444444444');
