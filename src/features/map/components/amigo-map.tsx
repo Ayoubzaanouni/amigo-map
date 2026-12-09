@@ -3,7 +3,6 @@ import { forwardRef, useImperativeHandle, useRef, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { envResult } from '@/lib/env';
-import { useTheme } from '@/theme';
 
 export interface MapPoint {
   id: string;
@@ -27,20 +26,16 @@ export interface AmigoMapProps {
 const FALLBACK_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 /**
- * Carte MapLibre (open source) avec un style OpenFreeMap par défaut, adapté au
- * thème clair/sombre. Le fournisseur de tuiles se change par configuration.
+ * Carte MapLibre (open source) avec un style OpenFreeMap clair par défaut.
+ * Le fournisseur de tuiles se change par configuration.
  */
 export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function AmigoMap(
   { points, selectedId, onSelect, initialCenter },
   ref,
 ) {
-  const theme = useTheme();
   const camera = useRef<CameraRef>(null);
-  const style = envResult.ok
-    ? theme.scheme === 'dark'
-      ? envResult.env.mapStyleUrlDark
-      : envResult.env.mapStyleUrl
-    : FALLBACK_STYLE;
+  // Carte toujours claire, même en thème sombre : plus lisible (choix produit).
+  const style = envResult.ok ? envResult.env.mapStyleUrl : FALLBACK_STYLE;
 
   useImperativeHandle(ref, () => ({
     flyTo: (lat, lng, zoom = 10) =>

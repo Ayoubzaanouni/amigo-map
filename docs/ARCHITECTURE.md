@@ -222,7 +222,7 @@ supabase/functions/
 ```
 Écran Carte ── useVisibleLocations(groupe?) ──▶ RPC get_visible_locations (RLS + autorisations)
    │        └─ useMyGroups (couleurs, filtre)
-   ├─ AmigoMap (MapLibre + style OpenFreeMap clair/sombre, configurable)
+   ├─ AmigoMap (MapLibre + style OpenFreeMap toujours clair, configurable)
    │    └─ FriendMarker : photo + un anneau par groupe commun (pointillé = ville, plein = adresse)
    ├─ Recherche : un ami (filtre local) ou une ville (Edge Function geocode)
    └─ FriendCard : ville, pays, adresse si autorisée, groupes communs, itinéraire
