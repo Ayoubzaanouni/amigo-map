@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /**
  * Tokens de design : valeurs brutes partagées par les thèmes clair et sombre.
  * Les composants n'utilisent jamais ces valeurs directement pour les couleurs :
@@ -72,3 +74,9 @@ export const maxContentWidth = 640;
 
 /** Taille minimale d'une zone tactile (recommandations iOS/Android). */
 export const minTouchTarget = 44;
+
+/**
+ * Hauteur approximative de la barre d'onglets native, qui se superpose au
+ * contenu des écrans plein écran (carte). À ajouter à la marge basse.
+ */
+export const bottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;

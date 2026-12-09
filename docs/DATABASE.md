@@ -108,3 +108,18 @@ npm run db:types                    # régénère src/types/database.ts
 `are_connected` vaut désormais « amis » ou « membres d'un même groupe ». Elle rend le **profil** visible, **jamais la localisation**.
 
 Images : bucket public `group-images`, dossier `<group_id>/`, écriture réservée aux administrateurs. Elles sont supprimées par l'application avant `delete_group`.
+
+## Phase 3 : localisation et partage (implémenté)
+
+| Objet                                                        | Rôle                                                                                                                                                                                         |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locations`                                                  | Ville (centre géocodé) + adresse précise facultative. RLS : **propriétaire uniquement**, en lecture comme en écriture                                                                        |
+| `location_grants`                                            | Autorisation explicite vers une personne **ou** un groupe dont on est membre, niveau `city` ou `precise`. Révocation = suppression, effet immédiat                                           |
+| `location_access_level(owner, viewer)`                       | Maximum entre l'autorisation directe et celles des groupes dont **les deux** personnes sont membres. Quitter le groupe coupe l'accès                                                         |
+| `get_visible_locations(group?)`                              | Seule porte de lecture : renvoie les coordonnées précises uniquement au niveau `precise`, sinon le centre de la ville (adresse `NULL`). Renvoie aussi les groupes communs (couleurs, filtre) |
+| `list_my_location_grants()`                                  | Autorisations accordées, avec nom et visuel du bénéficiaire                                                                                                                                  |
+| `geocode_cache`, `geocode_rate_limits`, `geocode_rate_hit()` | Cache 30 jours et limite de 30 requêtes/min/utilisateur pour l'Edge Function `geocode`, accès `service_role` uniquement                                                                      |
+
+**Durcissement** : `anon` ne peut exécuter aucune fonction (privilèges par défaut de Supabase retirés), sauf `is_username_available`.
+
+Tests : `supabase/tests/004_locations.test.sql` (26 assertions). Ils couvrent : privé par défaut, même groupe sans autorisation, niveau ville sans aucune coordonnée précise, autorisation de groupe, maximum des autorisations, départ du groupe, révocation et visiteur non connecté.

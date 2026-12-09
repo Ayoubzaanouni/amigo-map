@@ -62,6 +62,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-secure-store',
     'expo-apple-authentication',
+    // Carte MapLibre (open source, sans clé).
+    '@maplibre/maplibre-react-native',
     ...googleSignInPlugin,
     [
       'expo-image-picker',

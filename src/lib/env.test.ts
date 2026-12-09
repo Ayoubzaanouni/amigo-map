@@ -16,6 +16,8 @@ describe('parseEnv', () => {
         supabaseKey: KEY,
         googleWebClientId: 'web-id',
         googleIosClientId: undefined,
+        mapStyleUrl: 'https://tiles.openfreemap.org/styles/liberty',
+        mapStyleUrlDark: 'https://tiles.openfreemap.org/styles/dark',
       },
     });
   });
