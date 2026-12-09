@@ -21,10 +21,9 @@ const envSchema = z.object({
   }),
   googleWebClientId: optionalString,
   googleIosClientId: optionalString,
-  // Styles de carte (MapLibre) : remplaçables sans toucher au code.
+  // Style de carte (MapLibre) : remplaçable sans toucher au code.
   // Par défaut : OpenFreeMap (gratuit, sans clé, sans quota). Jamais tile.openstreetmap.org.
   mapStyleUrl: z.url().default('https://tiles.openfreemap.org/styles/liberty'),
-  mapStyleUrlDark: z.url().default('https://tiles.openfreemap.org/styles/dark'),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -38,7 +37,6 @@ export function parseEnv(raw: Record<string, string | undefined>): EnvResult {
     googleWebClientId: raw.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
     googleIosClientId: raw.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     mapStyleUrl: raw.EXPO_PUBLIC_MAP_STYLE_URL || undefined,
-    mapStyleUrlDark: raw.EXPO_PUBLIC_MAP_STYLE_URL_DARK || undefined,
   });
   if (!result.success) {
     return { ok: false, error: result.error.issues.map((i) => i.message).join('\n') };
@@ -53,7 +51,6 @@ export const envResult = parseEnv({
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   EXPO_PUBLIC_MAP_STYLE_URL: process.env.EXPO_PUBLIC_MAP_STYLE_URL,
-  EXPO_PUBLIC_MAP_STYLE_URL_DARK: process.env.EXPO_PUBLIC_MAP_STYLE_URL_DARK,
 });
 
 /** Configuration validée. Lève une erreur explicite si elle est invalide. */

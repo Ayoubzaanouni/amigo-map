@@ -9,11 +9,22 @@ export default function TabsLayout() {
   const unread = useTotalUnread();
 
   return (
+    // Toutes les couleurs sont explicites : sinon les onglets non sélectionnés
+    // prennent celles du système (blanc en mode sombre) et deviennent
+    // invisibles quand l'app est en thème clair.
     <NativeTabs
       backgroundColor={theme.colors.surface}
       indicatorColor={theme.colors.primaryMuted}
       tintColor={theme.colors.primary}
-      labelStyle={{ selected: { color: theme.colors.primary } }}>
+      iconColor={{ default: theme.colors.textMuted, selected: theme.colors.primary }}
+      labelStyle={{
+        default: { color: theme.colors.textMuted },
+        selected: { color: theme.colors.primary, fontWeight: '600' },
+      }}
+      badgeBackgroundColor={theme.colors.danger}
+      blurEffect={
+        theme.scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'
+      }>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Carte</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'map', selected: 'map.fill' }} md="map" />

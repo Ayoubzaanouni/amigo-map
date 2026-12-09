@@ -10,6 +10,9 @@ export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light',
 interface PreferencesState {
   themePreference: ThemePreference;
   setThemePreference: (preference: ThemePreference) => void;
+  /** Astuces que l'utilisateur a choisi de masquer (clés stables). */
+  dismissedHints: string[];
+  dismissHint: (key: string) => void;
 }
 
 /**
@@ -22,6 +25,13 @@ export const usePreferencesStore = create<PreferencesState>()(
     (set) => ({
       themePreference: 'system',
       setThemePreference: (themePreference) => set({ themePreference }),
+      dismissedHints: [],
+      dismissHint: (key) =>
+        set((state) => ({
+          dismissedHints: state.dismissedHints.includes(key)
+            ? state.dismissedHints
+            : [...state.dismissedHints, key],
+        })),
     }),
     {
       name: 'amigo.preferences',

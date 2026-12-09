@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AppText,
   Avatar,
-  Button,
   Card,
   Icon,
   InlineMessage,
@@ -37,11 +36,14 @@ import {
 import {
   AmigoMap,
   FriendCard,
+  MapFab,
+  MapPill,
   FriendMarker,
   GroupFilter,
   type AmigoMapHandle,
 } from '@/features/map';
 import { NotificationBell } from '@/features/notifications';
+import { usePreferencesStore } from '@/store/preferences-store';
 import { bottomTabInset, useTheme } from '@/theme';
 
 type SearchMode = 'friend' | 'city';
@@ -57,6 +59,8 @@ export default function MapScreen() {
   const map = useRef<AmigoMapHandle>(null);
 
   const groups = useMyGroups();
+  const dismissedHints = usePreferencesStore((s) => s.dismissedHints);
+  const dismissHint = usePreferencesStore((s) => s.dismissHint);
   const myLocation = useMyLocation();
   const locations = useVisibleLocations(groupId);
   const live = useLivePositions();
@@ -271,43 +275,47 @@ export default function MapScreen() {
         {locations.isError ? (
           <InlineMessage tone="error" message={toAppError(locations.error).userMessage} />
         ) : null}
-        {(shares.data ?? []).length > 0 ? (
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-            <Icon name="liveLocation" color="success" />
-            <AppText style={{ flex: 1 }}>
-              Vous partagez votre position en direct{' '}
-              {formatShareEnd(shares.data?.[0]?.expiresAt ?? null)}
-            </AppText>
-            <Button
-              variant="ghost"
-              label="Gérer"
-              fullWidth={false}
-              onPress={() => router.push('/live-share')}
-            />
-          </Card>
-        ) : !selected ? (
-          <View style={{ alignItems: 'flex-end' }}>
-            <Button
-              variant="secondary"
+        {!selected ? (
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.sm }}>
+            <View style={{ flex: 1, gap: theme.spacing.xs }}>
+              {(shares.data ?? []).length > 0 ? (
+                <MapPill
+                  icon="liveLocation"
+                  iconColor="success"
+                  label={`En direct ${formatShareEnd(shares.data?.[0]?.expiresAt ?? null)}`}
+                  onPress={() => router.push('/live-share')}
+                />
+              ) : null}
+              {myLocation.data === null ? (
+                <MapPill
+                  icon="location"
+                  label="Indiquez votre ville"
+                  onPress={() => router.push('/location/city')}
+                />
+              ) : null}
+              {!locations.isPending &&
+              others.length === 0 &&
+              myLocation.data &&
+              !dismissedHints.includes('map-empty') ? (
+                <MapPill
+                  icon="info"
+                  label={
+                    groupId
+                      ? 'Personne de ce groupe ne vous partage sa ville'
+                      : 'Aucun ami ne vous partage encore sa ville'
+                  }
+                  onPress={() => router.push('/location')}
+                  onClose={() => dismissHint('map-empty')}
+                />
+              ) : null}
+            </View>
+            <MapFab
               icon="liveLocation"
-              label="Position en direct"
-              fullWidth={false}
+              label="Partager ma position en direct"
+              active={(shares.data ?? []).length > 0}
               onPress={() => router.push('/live-share')}
             />
           </View>
-        ) : null}
-        {myLocation.data === null ? (
-          <Card>
-            <AppText variant="bodyStrong">Indiquez votre ville</AppText>
-            <AppText color="textMuted">
-              Vos amis ne verront votre ville que si vous les y autorisez explicitement.
-            </AppText>
-            <Button
-              icon="location"
-              label="Définir ma ville"
-              onPress={() => router.push('/location/city')}
-            />
-          </Card>
         ) : null}
         {selected ? (
           <FriendCard
@@ -322,16 +330,6 @@ export default function MapScreen() {
                 : null
             }
           />
-        ) : !locations.isPending && others.length === 0 && myLocation.data ? (
-          <Card>
-            <AppText variant="bodyStrong">
-              Personne à afficher {groupId ? 'dans ce groupe' : ''}
-            </AppText>
-            <AppText color="textMuted">
-              Vos amis apparaissent ici lorsqu’ils partagent leur localisation avec vous. Partagez
-              la vôtre depuis « Ma localisation ».
-            </AppText>
-          </Card>
         ) : null}
       </View>
     </View>
