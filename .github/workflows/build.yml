@@ -1,0 +1,83 @@
+# Builds natifs automatisés (gratuits sur un dépôt public).
+# Produisent des binaires de TEST : APK Android installable et build iOS pour
+# simulateur. La publication sur les stores est un processus distinct
+# (voir docs/DEPLOYMENT.md).
+name: Builds natifs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  APP_ENV: development
+  # Sans ces secrets, l'app se compile et affiche « Configuration manquante ».
+  EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+  GOOGLE_IOS_URL_SCHEME: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
+
+jobs:
+  android:
+    name: Android (APK de test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: npm ci
+      - name: Génération du projet natif (Continuous Native Generation)
+        run: npx expo prebuild --platform android --clean --no-install
+      - name: Compilation de l'APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amigo-dev-android-${{ github.sha }}
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+  ios:
+    name: iOS (build simulateur)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Génération du projet natif (+ CocoaPods)
+        run: npx expo prebuild --platform ios --clean
+      - name: Compilation pour le simulateur (sans signature)
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -n 50
+          APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -n 1)
+          ditto -c -k --keepParent "$APP" amigo-dev-ios-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: amigo-dev-ios-simulator-${{ github.sha }}
+          path: amigo-dev-ios-simulator.zip
+          retention-days: 30

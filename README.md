@@ -128,13 +128,14 @@ npx supabase test db   # pgTAP : règles RLS et fonctions SQL
 
 ## CI/CD
 
-| Déclencheur      | Workflow               | Actions                                                                               |
-| ---------------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| Pull Request     | `ci.yml`               | Types, lint, format, tests, export du bundle Android/iOS, tests base de données       |
-| Merge sur `main` | `ci.yml` + `build.yml` | Vérifications + build Android (APK) + build iOS simulateur, artefacts téléchargeables |
-| Tag `vX.Y.Z`     | `release.yml`          | Release GitHub avec APK/AAB                                                           |
+| Déclencheur      | Workflow               | Actions                                                                                         |
+| ---------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| Pull Request     | `ci.yml`               | Types, lint, format, tests Jest, export du bundle, Edge Functions (Deno), tests base de données |
+| Merge sur `main` | `ci.yml` + `build.yml` | Vérifications + APK Android de test + build iOS simulateur (artefacts téléchargeables)          |
+| Tag `vX.Y.Z`     | `release.yml`          | Release GitHub avec APK et AAB                                                                  |
+| Manuel           | `eas-build.yml`        | Build signé EAS pour les stores                                                                 |
 
-Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+`main` est protégée : merge uniquement par Pull Request avec CI verte. Détails : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Compilation et déploiement
 
