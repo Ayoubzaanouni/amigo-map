@@ -140,3 +140,18 @@ Supabase Realtime (`postgres_changes`, filtré par la RLS) pour les messages et 
 - Supabase peut être auto-hébergé (docker-compose) ou passé en offre payante sans changer de code.
 - Fournisseurs de tuiles et de géocodage interchangeables par configuration / interface.
 - Les features sont indépendantes : une nouvelle fonctionnalité = un nouveau dossier `src/features/*` + migrations.
+
+## 9. Design system
+
+Tous les écrans sont construits avec les composants de `src/components/ui` et le thème de `src/theme` :
+
+| Élément                                                                        | Rôle                                                                                                                                           |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens.ts`                                                                    | Palette brute, espacements (grille de 4), rayons, typographie, taille tactile minimale (44 pt)                                                 |
+| `themes.ts`                                                                    | Couleurs **sémantiques** (`background`, `surface`, `text`, `primary`, `danger`…) pour les thèmes clair et sombre                               |
+| `AppThemeProvider` / `useTheme()`                                              | Thème effectif = préférence utilisateur (`system` / `light` / `dark`, persistée) + thème du système ; synchronise aussi le thème de navigation |
+| `AppText`, `Button`, `TextField`, `Card`, `Avatar`, `Icon`, `SegmentedControl` | Composants de base, accessibles (rôles, libellés, états)                                                                                       |
+| `Screen`                                                                       | Conteneur d'écran : zone sûre, clavier, largeur max sur tablette                                                                               |
+| `EmptyState`, `ErrorState`, `LoadingState`                                     | États vides (qui guident l'utilisateur), d'erreur (avec « Réessayer ») et de chargement                                                        |
+
+Règles : aucune couleur codée en dur dans un écran ; une nouvelle icône s'ajoute au catalogue `ICONS` (SF Symbol iOS + Material Symbol Android) ; un `EmptyState` n'affiche un bouton que s'il déclenche une action réelle.
