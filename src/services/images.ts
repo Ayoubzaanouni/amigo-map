@@ -4,24 +4,24 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { AppError } from '@/errors';
 
-/** Taille de l'avatar stocké : suffisante pour les écrans Retina, ~50-150 Ko. */
-export const AVATAR_SIZE = 512;
+/** Taille des images carrées stockées (avatars, groupes) : nette sur Retina, ~50-150 Ko. */
+export const SQUARE_IMAGE_SIZE = 512;
 
 export interface PreparedImage {
   bytes: ArrayBuffer;
   contentType: 'image/jpeg';
 }
 
-/** Chemin de stockage : dossier de l'utilisateur + nom aléatoire (URL non devinable). */
-export function buildAvatarPath(userId: string, fileId: string): string {
-  return `${userId}/${fileId}.jpg`;
+/** Chemin de stockage : dossier du propriétaire + nom aléatoire (URL non devinable). */
+export function buildImagePath(folder: string, fileId: string): string {
+  return `${folder}/${fileId}.jpg`;
 }
 
 /**
  * Ouvre la galerie (recadrage carré). Renvoie null si l'utilisateur annule.
  * Aucune permission n'est nécessaire : le sélecteur système est utilisé.
  */
-export async function pickAvatarImage(): Promise<string | null> {
+export async function pickSquareImage(): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: true,
@@ -39,9 +39,9 @@ export async function pickAvatarImage(): Promise<string | null> {
 }
 
 /** Redimensionne, compresse en JPEG (supprime au passage les métadonnées EXIF/GPS). */
-export async function prepareAvatarImage(uri: string): Promise<PreparedImage> {
+export async function prepareSquareImage(uri: string): Promise<PreparedImage> {
   const context = ImageManipulator.manipulate(uri);
-  context.resize({ width: AVATAR_SIZE, height: AVATAR_SIZE });
+  context.resize({ width: SQUARE_IMAGE_SIZE, height: SQUARE_IMAGE_SIZE });
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
   const bytes = await new File(saved.uri).arrayBuffer();

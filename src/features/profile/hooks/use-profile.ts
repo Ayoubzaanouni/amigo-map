@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCurrentUserId } from '@/features/auth';
 
 import { profileRepository } from '../repositories/profile-repository';
-import { pickAvatarImage, prepareAvatarImage } from '../services/avatar';
+import { pickSquareImage, prepareSquareImage } from '@/services/images';
 import type { Profile, ProfileUpdate } from '../types';
 
 export const profileKeys = {
@@ -43,11 +43,11 @@ export function useChangeAvatar() {
   const updateCache = useProfileCacheUpdater();
   return useMutation({
     mutationFn: async (): Promise<Profile | null> => {
-      const uri = await pickAvatarImage();
+      const uri = await pickSquareImage();
       if (!uri) {
         return null;
       }
-      const image = await prepareAvatarImage(uri);
+      const image = await prepareSquareImage(uri);
       return profileRepository.replaceAvatar(userId, image);
     },
     onSuccess: (profile) => profile && updateCache(profile),

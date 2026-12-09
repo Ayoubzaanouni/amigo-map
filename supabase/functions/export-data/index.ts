@@ -22,6 +22,15 @@ Deno.serve(
         .single();
       if (profileError) throw profileError;
 
+      const rpc = async (name: string) => {
+        const { data, error } = await client.rpc(name);
+        if (error) throw error;
+        return data ?? [];
+      };
+      const friendships = await rpc('list_my_friendships');
+      const groups = await rpc('list_my_groups');
+      const groupInvitations = await rpc('list_my_group_invitations');
+
       const files: Record<string, string[]> = {};
       for (const bucket of USER_FILE_BUCKETS) {
         const { data, error } = await client.storage.from(bucket).list(userId);
@@ -37,6 +46,9 @@ Deno.serve(
           providers: auth.user.app_metadata?.providers ?? [],
         },
         profile,
+        friendships,
+        groups,
+        group_invitations: groupInvitations,
         files,
       };
     },
