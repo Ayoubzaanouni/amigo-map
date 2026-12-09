@@ -469,7 +469,8 @@
   // jeton valide ; chaque fonction revérifie en plus l'utilisateur.
   "functions": {
     "delete-account": { "verify_jwt": true },
-    "export-data": { "verify_jwt": true }
+    "export-data": { "verify_jwt": true },
+    "geocode": { "verify_jwt": true }
   },
 
   "analytics": {

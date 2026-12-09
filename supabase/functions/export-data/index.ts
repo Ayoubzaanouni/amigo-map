@@ -30,6 +30,13 @@ Deno.serve(
       const friendships = await rpc('list_my_friendships');
       const groups = await rpc('list_my_groups');
       const groupInvitations = await rpc('list_my_group_invitations');
+      const locationGrants = await rpc('list_my_location_grants');
+      const { data: location, error: locationError } = await client
+        .from('locations')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (locationError) throw locationError;
 
       const files: Record<string, string[]> = {};
       for (const bucket of USER_FILE_BUCKETS) {
@@ -49,6 +56,8 @@ Deno.serve(
         friendships,
         groups,
         group_invitations: groupInvitations,
+        location,
+        location_grants: locationGrants,
         files,
       };
     },

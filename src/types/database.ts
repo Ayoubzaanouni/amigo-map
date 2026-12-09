@@ -73,6 +73,47 @@ export type Database = {
           },
         ];
       };
+      geocode_cache: {
+        Row: {
+          cache_key: string;
+          created_at: string;
+          provider: string;
+          results: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          cache_key: string;
+          created_at?: string;
+          provider: string;
+          results: NonNullable<Json>;
+        };
+        Update: {
+          cache_key?: string;
+          created_at?: string;
+          provider?: string;
+          results?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      geocode_rate_limits: {
+        Row: {
+          request_count: number;
+          user_id: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          request_count?: number;
+          user_id: string;
+          window_start?: string;
+        };
+        Update: {
+          request_count?: number;
+          user_id?: string;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       group_invitations: {
         Row: {
           created_at: string;
@@ -208,6 +249,107 @@ export type Database = {
           },
         ];
       };
+      location_grants: {
+        Row: {
+          created_at: string;
+          grantee_group_id: string | null;
+          grantee_user_id: string | null;
+          id: string;
+          owner_id: string;
+          precision_level: Database['public']['Enums']['location_precision'];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          grantee_group_id?: string | null;
+          grantee_user_id?: string | null;
+          id?: string;
+          owner_id: string;
+          precision_level?: Database['public']['Enums']['location_precision'];
+        };
+        Update: {
+          created_at?: string;
+          grantee_group_id?: string | null;
+          grantee_user_id?: string | null;
+          id?: string;
+          owner_id?: string;
+          precision_level?: Database['public']['Enums']['location_precision'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_grants_grantee_group_id_fkey';
+            columns: ['grantee_group_id'];
+            isOneToOne: false;
+            referencedRelation: 'groups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'location_grants_grantee_user_id_fkey';
+            columns: ['grantee_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'location_grants_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      locations: {
+        Row: {
+          address_line: string | null;
+          city: string;
+          city_lat: number;
+          city_lng: number;
+          country: string;
+          country_code: string | null;
+          precise_lat: number | null;
+          precise_lng: number | null;
+          region: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address_line?: string | null;
+          city: string;
+          city_lat: number;
+          city_lng: number;
+          country: string;
+          country_code?: string | null;
+          precise_lat?: number | null;
+          precise_lng?: number | null;
+          region?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          address_line?: string | null;
+          city?: string;
+          city_lat?: number;
+          city_lng?: number;
+          country?: string;
+          country_code?: string | null;
+          precise_lat?: number | null;
+          precise_lng?: number | null;
+          region?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'locations_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -268,6 +410,27 @@ export type Database = {
           avatar_path: string;
           display_name: string;
           id: string;
+          username: string;
+        }[];
+      };
+      geocode_rate_hit: { Args: { p_limit?: number; p_user_id: string }; Returns: boolean };
+      get_visible_locations: {
+        Args: { p_group_id?: string };
+        Returns: {
+          address_line: string;
+          avatar_path: string;
+          city: string;
+          country: string;
+          country_code: string;
+          display_name: string;
+          is_me: boolean;
+          lat: number;
+          lng: number;
+          precision_level: Database['public']['Enums']['location_precision'];
+          region: string;
+          shared_group_ids: string[];
+          updated_at: string;
+          user_id: string;
           username: string;
         }[];
       };
@@ -340,6 +503,20 @@ export type Database = {
           name: string;
         }[];
       };
+      list_my_location_grants: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          color: string;
+          created_at: string;
+          grantee_group_id: string;
+          grantee_user_id: string;
+          id: string;
+          label: string;
+          precision_level: Database['public']['Enums']['location_precision'];
+        }[];
+      };
+      location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       remove_friendship: { Args: { p_other: string }; Returns: undefined };
       remove_group_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
       respond_friend_request: {
@@ -371,6 +548,7 @@ export type Database = {
       friendship_status: 'pending' | 'accepted';
       group_role: 'owner' | 'admin' | 'member';
       invitation_status: 'pending' | 'accepted' | 'declined' | 'cancelled';
+      location_precision: 'city' | 'precise';
       profile_visibility: 'private' | 'public';
     };
     CompositeTypes: {
@@ -489,6 +667,7 @@ export const Constants = {
       friendship_status: ['pending', 'accepted'],
       group_role: ['owner', 'admin', 'member'],
       invitation_status: ['pending', 'accepted', 'declined', 'cancelled'],
+      location_precision: ['city', 'precise'],
       profile_visibility: ['private', 'public'],
     },
   },

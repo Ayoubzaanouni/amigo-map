@@ -216,3 +216,24 @@ supabase/functions/
 - Toute mutation de groupe invalide la clé `['groups']` (listes, membres, invitations) : interface toujours cohérente, au prix de quelques requêtes en plus.
 - `ActionSheet` (design system) remplace `Alert` pour les menus de plus de 3 actions (limite Android).
 - Le traitement des images carrées (sélection, 512 px, JPEG sans EXIF) est mutualisé dans `src/services/images.ts` (avatars et groupes).
+
+## 15. Carte et localisation (phase 3)
+
+```
+Écran Carte ── useVisibleLocations(groupe?) ──▶ RPC get_visible_locations (RLS + autorisations)
+   │        └─ useMyGroups (couleurs, filtre)
+   ├─ AmigoMap (MapLibre + style OpenFreeMap clair/sombre, configurable)
+   │    └─ FriendMarker : photo + un anneau par groupe commun (pointillé = ville, plein = adresse)
+   ├─ Recherche : un ami (filtre local) ou une ville (Edge Function geocode)
+   └─ FriendCard : ville, pays, adresse si autorisée, groupes communs, itinéraire
+
+Ma localisation (/location) : ville (obligatoire) → adresse précise (facultative) → autorisations
+```
+
+| Sujet           | Choix                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tuiles          | `EXPO_PUBLIC_MAP_STYLE_URL` / `_DARK`. Défaut : OpenFreeMap `liberty` / `dark` (gratuit, sans clé). **Jamais** `tile.openstreetmap.org`                                                                                                                                               |
+| Géocodage       | Edge Function `geocode` : authentification, cache 30 jours, 30 requêtes/min/utilisateur, User-Agent identifiable, délai max de 8 s. Photon, puis Nominatim en secours (`GEOCODER_PHOTON_URL`, `GEOCODER_NOMINATIM_URL`). Côté app : saisie temporisée de 600 ms, 3 caractères minimum |
+| Confidentialité | Les coordonnées « ville » viennent du géocodage de la ville, jamais de l'adresse. Changer de ville efface l'adresse précise                                                                                                                                                           |
+| Multi-groupes   | Un anneau de couleur par groupe commun (3 maximum) + pastille indiquant le nombre de groupes                                                                                                                                                                                          |
+| Itinéraire      | Uniquement pour une adresse précise autorisée : Plans (iOS) ou `geo:` (Android)                                                                                                                                                                                                       |

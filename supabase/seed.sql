@@ -77,3 +77,22 @@ insert into public.group_members (group_id, user_id, role) values
 
 insert into public.group_invitations (group_id, inviter_id, invitee_id) values
   ('aaaaaaaa-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', '44444444-4444-4444-8444-444444444444');
+
+-- -----------------------------------------------------------------------------
+-- Phase 3 : lieux de résidence et autorisations de démonstration.
+--   alice : Paris (adresse précise)  → précis pour bruno, ville pour « Amis de Paris »
+--   bruno : Lisbonne                 → ville pour « Amis internationaux »
+--   chloe : Montréal                 → ville pour alice
+--   david : Barcelone (adresse)      → aucun partage (démontre le privé par défaut)
+-- -----------------------------------------------------------------------------
+insert into public.locations (user_id, city, region, country, country_code, city_lat, city_lng, address_line, precise_lat, precise_lng) values
+  ('11111111-1111-4111-8111-111111111111', 'Paris', 'Île-de-France', 'France', 'FR', 48.8566, 2.3522, '10 Rue de Rivoli, 75004 Paris', 48.8556, 2.3589),
+  ('22222222-2222-4222-8222-222222222222', 'Lisbonne', 'Lisbonne', 'Portugal', 'PT', 38.7223, -9.1393, null, null, null),
+  ('33333333-3333-4333-8333-333333333333', 'Montréal', 'Québec', 'Canada', 'CA', 45.5019, -73.5674, null, null, null),
+  ('44444444-4444-4444-8444-444444444444', 'Barcelone', 'Catalogne', 'Espagne', 'ES', 41.3874, 2.1686, 'Carrer de Mallorca 401, Barcelona', 41.4036, 2.1744);
+
+insert into public.location_grants (owner_id, grantee_user_id, grantee_group_id, precision_level) values
+  ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', null, 'precise'),
+  ('11111111-1111-4111-8111-111111111111', null, 'aaaaaaaa-0000-4000-8000-000000000001', 'city'),
+  ('22222222-2222-4222-8222-222222222222', null, 'aaaaaaaa-0000-4000-8000-000000000002', 'city'),
+  ('33333333-3333-4333-8333-333333333333', '11111111-1111-4111-8111-111111111111', null, 'city');
