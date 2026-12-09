@@ -1,70 +1,155 @@
 # Déploiement
 
-> Ce document est complété au fil des phases. La partie builds natifs et publication sur les stores est détaillée dans la PR `ci/native-builds` (phase 1).
+## 1. Builds automatisés ≠ publication sur les stores
 
-## Builds automatisés vs publication
+|                | Builds automatisés (GitHub Actions)                        | Builds signés pour les stores (EAS)                | Publication                                |
+| -------------- | ---------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
+| Déclencheur    | Merge sur `main`, tag `vX.Y.Z`                             | Manuel (workflow « EAS Build » ou `eas build`)     | Manuelle (`eas submit` ou consoles)        |
+| Coût           | Gratuit (dépôt public : minutes illimitées, macOS inclus)  | Quota gratuit mensuel limité, file d'attente lente | Google Play 25 $ (une fois), Apple 99 $/an |
+| Comptes requis | Aucun                                                      | Compte Expo (gratuit) + Apple Developer pour iOS   | Google Play Console, App Store Connect     |
+| Résultat       | APK/AAB signés avec la clé de debug, `.app` simulateur iOS | APK/AAB/IPA signés avec les clés de production     | App disponible aux testeurs / au public    |
+| Usage          | Tester sur Android, vérifier que tout compile              | Distribution interne, TestFlight, stores           |                                            |
 
-|                | Builds automatisés                            | Publication sur les stores                             |
-| -------------- | --------------------------------------------- | ------------------------------------------------------ |
-| Où             | GitHub Actions (gratuit pour un dépôt public) | Google Play Console, App Store Connect                 |
-| Comptes requis | Aucun                                         | Google Play (25 $ une fois), Apple Developer (99 $/an) |
-| Résultat       | APK/AAB Android, build iOS pour simulateur    | Application disponible aux testeurs/au public          |
+> Les binaires produits par GitHub Actions **ne peuvent pas être publiés** sur Google Play ni sur l'App Store : ils sont signés avec une clé de debug (Android) ou non signés (iOS simulateur).
 
-## Environnements
+## 2. Environnements
 
-|           | development                           | production                    |
-| --------- | ------------------------------------- | ----------------------------- |
-| Supabase  | local ou projet cloud `amigo-map-dev` | projet cloud `amigo-map-prod` |
-| `APP_ENV` | `development`                         | `production`                  |
+|                      | development                            | production                     |
+| -------------------- | -------------------------------------- | ------------------------------ |
+| Supabase             | local ou projet cloud `amigo-map-dev`  | projet cloud `amigo-map-prod`  |
+| `APP_ENV`            | `development`                          | `production`                   |
+| Identifiant de l'app | `com.amigomap.app.dev` (« Amigo Dev ») | `com.amigomap.app` (« Amigo ») |
+| Schéma de lien       | `amigomap-dev://`                      | `amigomap://`                  |
 
-## Backend : déployer les migrations sur Supabase Cloud
+Les deux variantes peuvent être installées en même temps sur un téléphone.
+
+## 3. Workflows GitHub Actions
+
+| Fichier         | Déclencheur               | Contenu                                                                                    |
+| --------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| `ci.yml`        | Pull Request, push `main` | TypeScript, ESLint, Prettier, Jest, export du bundle, Edge Functions (Deno), pgTAP + types |
+| `build.yml`     | push `main`, manuel       | APK Android de test (variante dev) + `.app` iOS simulateur, artefacts conservés 30 jours   |
+| `release.yml`   | tag `vX.Y.Z`              | APK + AAB de production, Release GitHub avec notes générées                                |
+| `eas-build.yml` | manuel                    | Build EAS signé (profil et plateforme au choix)                                            |
+
+### Récupérer et installer l'APK de test
+
+1. GitHub → **Actions** → « Builds natifs » → dernière exécution sur `main`.
+2. Télécharger l'artefact `amigo-dev-android-<sha>` (zip contenant `app-release.apk`).
+3. Sur le téléphone Android : autoriser l'installation depuis cette source, puis ouvrir l'APK.
+
+### Tester le build iOS (macOS)
+
+Télécharger `amigo-dev-ios-simulator-<sha>`, décompresser, puis :
+
+```bash
+xcrun simctl install booted AmigoDev.app
+```
+
+Installer sur un iPhone réel nécessite un compte Apple Developer (build EAS `development` ou `preview`).
+
+## 4. Secrets GitHub
+
+À créer dans **Settings → Secrets and variables → Actions** (ou `gh secret set NOM`). Aucun n'est obligatoire pour que la CI passe ; sans eux, l'app compilée affiche « Configuration manquante ».
+
+| Secret                                                                  | Utilisé par                | Contenu                                         |
+| ----------------------------------------------------------------------- | -------------------------- | ----------------------------------------------- |
+| `DEV_SUPABASE_URL`, `DEV_SUPABASE_PUBLISHABLE_KEY`                      | `build.yml`                | Projet Supabase de développement (clé publique) |
+| `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY`                    | `release.yml`              | Projet Supabase de production (clé publique)    |
+| `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_IOS_URL_SCHEME` | `build.yml`, `release.yml` | Connexion Google (optionnelle)                  |
+| `EXPO_TOKEN`                                                            | `eas-build.yml`            | Jeton d'accès Expo (expo.dev → Access tokens)   |
+
+Les clés « publishable » sont publiques par nature (embarquées dans l'app, protégées par la RLS). **Ne jamais** mettre une clé `sb_secret_…` / `service_role` dans les secrets de build mobile.
+
+## 5. Versions et release
+
+La version est définie **uniquement** dans `package.json` (lue par `app.config.ts`). Les numéros de build (`versionCode` Android, `buildNumber` iOS) sont gérés par EAS (`appVersionSource: remote`, `autoIncrement`).
+
+```bash
+git switch -c chore/release-0.2.0
+npm version 0.2.0 --no-git-tag-version   # met à jour package.json et package-lock.json
+git commit -am "chore(release): v0.2.0" && git push -u origin HEAD
+# … PR, CI verte, merge sur main …
+git switch main && git pull
+git tag v0.2.0 && git push origin v0.2.0   # déclenche release.yml
+```
+
+Le workflow vérifie que le tag correspond à la version de `package.json`. Convention [SemVer](https://semver.org/lang/fr/) : majeure = rupture, mineure = fonctionnalité, correctif = bug.
+
+## 6. EAS Build (binaires signés)
+
+Configuration : `eas.json` (profils `development`, `preview`, `production`).
+
+Mise en place (une fois) :
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init          # crée le projet Expo et ajoute son identifiant à la config
+npx eas-cli@latest credentials   # génère/gère les clés de signature (Android keystore, certificats Apple)
+```
+
+Puis créer le secret `EXPO_TOKEN` et lancer le workflow « EAS Build », ou en local :
+
+```bash
+npx eas-cli@latest build --profile preview --platform android      # APK interne
+npx eas-cli@latest build --profile production --platform all       # AAB + IPA pour les stores
+```
+
+Variables d'environnement côté EAS : les définir dans expo.dev → Project → Environment variables (environnements `development`, `preview`, `production`) : `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, etc.
+
+**Quotas gratuits** : le plan gratuit d'EAS inclut un nombre limité de builds par mois (de l'ordre de quelques dizaines, iOS compris) avec une file d'attente basse priorité. Vérifier les valeurs à jour sur https://expo.dev/pricing. Alternative gratuite illimitée : `eas build --local` sur sa propre machine (macOS requis pour iOS).
+
+## 7. Publication sur Google Play
+
+1. Créer un compte Google Play Console (25 $, une fois) et l'application `com.amigomap.app`.
+2. Remplir la fiche : description, captures, icône, **politique de confidentialité** (URL publique obligatoire), questionnaire de classification, section **Sécurité des données** (déclarer : e-mail, nom, photos, localisation approximative/précise, messages ; chiffrement en transit ; suppression du compte possible).
+3. Premier envoi : `eas build --profile production --platform android` puis importer l'AAB manuellement dans **Tests internes**.
+4. Envois suivants automatisables : créer un compte de service Google Cloud avec accès à la Play Console, enregistrer sa clé JSON dans EAS, puis `eas submit --platform android --profile production` (piste `internal` configurée dans `eas.json`).
+5. Promouvoir : tests internes → fermés → production. Les nouveaux comptes développeur personnels doivent d'abord mener un test fermé (règle Google en vigueur : vérifier les exigences actuelles).
+
+## 8. Publication sur l'App Store
+
+1. S'inscrire à l'Apple Developer Program (99 $/an).
+2. App Store Connect → créer l'app avec le bundle `com.amigomap.app`.
+3. `eas build --profile production --platform ios` (EAS crée certificats et profils de provisionnement).
+4. `eas submit --platform ios --profile production` → l'IPA arrive dans **TestFlight**.
+5. Compléter la fiche : captures, **étiquettes de confidentialité** (données collectées et finalités), URL de politique de confidentialité, compte de démonstration pour la revue Apple.
+6. Points de revue spécifiques : « Sign in with Apple » proposé (fait), suppression de compte dans l'app (fait), justification des permissions de localisation (phase 4).
+
+## 9. Backend : Supabase Cloud
 
 ```bash
 npx supabase login
 npx supabase link --project-ref <ref-du-projet>
 npx supabase db push            # applique les migrations
-npx supabase functions deploy   # déploie toutes les Edge Functions (delete-account, export-data…)
+npx supabase functions deploy   # déploie toutes les Edge Functions
 ```
 
-## Secrets GitHub
+Ne jamais exécuter `supabase/seed.sql` en production.
 
-| Secret                                        | Usage                   |
-| --------------------------------------------- | ----------------------- |
-| `DEV_SUPABASE_URL`, `DEV_SUPABASE_ANON_KEY`   | Builds de développement |
-| `PROD_SUPABASE_URL`, `PROD_SUPABASE_ANON_KEY` | Builds de production    |
+### Authentification
 
-## Authentification en production
+Tableau de bord Supabase (**Authentication → URL Configuration**) :
 
-Dans le tableau de bord Supabase du projet (**Authentication → URL Configuration**) :
+- **Site URL** : `amigomap://` (projet dev : `amigomap-dev://`)
+- **Redirect URLs** : `amigomap://**` (projet dev : `amigomap-dev://**`)
 
-- **Site URL** : `amigomap://`
-- **Redirect URLs** : `amigomap://**` (et `amigomap-dev://**` pour le projet de développement)
-
-Dans **Authentication → Providers → Email** : laisser « Confirm email » activé. Configurer un SMTP (ex. Brevo, gratuit jusqu'à 300 e-mails/jour) : le SMTP intégré de Supabase est limité à quelques e-mails par heure.
+**Authentication → Providers → Email** : laisser « Confirm email » activé et appliquer la même politique de mot de passe qu'en local (8 caractères, lettres et chiffres). Configurer un SMTP (ex. Brevo, gratuit jusqu'à 300 e-mails/jour) : le SMTP intégré de Supabase est limité à quelques e-mails par heure.
 
 ### Connexion Google (optionnelle)
 
-1. Console Google Cloud → **APIs & Services → Credentials** : créer trois identifiants OAuth « Web », « iOS » (bundle `com.amigomap.app`) et « Android » (package `com.amigomap.app` + empreinte SHA-1 du certificat de signature).
+1. Console Google Cloud → **APIs & Services → Credentials** : créer trois identifiants OAuth « Web », « iOS » (bundle `com.amigomap.app`) et « Android » (package `com.amigomap.app` + empreinte SHA-1 du certificat de signature : `eas credentials`).
 2. Supabase → **Authentication → Providers → Google** : activer, renseigner l'ID client Web et son secret, cocher « Skip nonce check » (exigé pour le SDK natif iOS).
-3. Variables de build : `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `GOOGLE_IOS_URL_SCHEME` (ID client iOS inversé : `com.googleusercontent.apps.…`).
+3. Secrets/variables de build : `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `GOOGLE_IOS_URL_SCHEME` (ID client iOS inversé : `com.googleusercontent.apps.…`).
 
 ### Connexion Apple (iOS)
-
-Nécessite le compte Apple Developer (99 $/an).
 
 1. Apple Developer → **Identifiers** : activer « Sign in with Apple » pour `com.amigomap.app`.
 2. Supabase → **Authentication → Providers → Apple** : activer, renseigner `com.amigomap.app` (et `com.amigomap.app.dev`) dans « Client IDs ».
 
-Le bouton n'apparaît que sur les appareils iOS compatibles.
+### Edge Functions
 
-## Edge Functions
-
-Les fonctions utilisent uniquement les variables fournies automatiquement par Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) : aucun secret à configurer pour la phase 1.
-
-```bash
-npx supabase functions deploy delete-account
-npx supabase functions deploy export-data
-```
+Elles utilisent uniquement les variables fournies automatiquement par Supabase (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) : aucun secret à configurer à ce stade.
 
 Tests locaux (Deno via npx, aucune installation globale) :
 
@@ -72,3 +157,7 @@ Tests locaux (Deno via npx, aucune installation globale) :
 cd supabase/functions
 npx deno@2 test --allow-env
 ```
+
+### Limites du plan gratuit Supabase
+
+2 projets actifs (dev + prod), 500 Mo de base de données, 1 Go de stockage, ~50 000 utilisateurs actifs mensuels, **mise en pause après 7 jours d'inactivité** (réactivation manuelle depuis le tableau de bord). Vérifier les valeurs à jour sur https://supabase.com/pricing.

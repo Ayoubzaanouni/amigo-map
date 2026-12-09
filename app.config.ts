@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import packageJson from './package.json';
+
 /**
  * Configuration Expo dynamique.
  *
@@ -32,8 +34,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: IS_PROD ? 'Amigo' : 'Amigo Dev',
   slug: 'amigo-map',
-  // La version applicative est la source unique de vérité (voir docs/DEPLOYMENT.md).
-  version: '0.1.0',
+  // Source unique de la version : package.json (voir docs/DEPLOYMENT.md § Versions).
+  version: packageJson.version,
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: IS_PROD ? 'amigomap' : 'amigomap-dev',
