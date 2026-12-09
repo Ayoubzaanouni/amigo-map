@@ -45,7 +45,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Vérification des dépendances Expo
+        # Hors ligne : compare à la liste embarquée dans le paquet expo installé
+        # (déterministe), et non à la liste en ligne qui évolue sans prévenir.
         run: npx expo install --check
+        env:
+          EXPO_OFFLINE: '1'
       - name: Export du bundle
         run: npx expo export --platform android --platform ios --output-dir dist
 
