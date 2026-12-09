@@ -56,7 +56,15 @@ jobs:
         run: npx expo prebuild --platform android --clean --no-install
       - name: Compilation de l'APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        # Jusqu'à 3 tentatives : Maven Central / dl.google.com limitent parfois le
+        # débit des runners partagés (HTTP 429) ; le cache Gradle accélère les reprises.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon && exit 0
+            echo "::warning::Échec de la tentative $attempt, nouvelle tentative dans $((attempt * 60)) s"
+            sleep $((attempt * 60))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: amigo-dev-android-${{ github.sha }}

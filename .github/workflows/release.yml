@@ -47,7 +47,14 @@ jobs:
       - run: npx expo prebuild --platform android --clean --no-install
       - name: Compilation APK + AAB
         working-directory: android
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        # Tentatives multiples (limitation de débit des dépôts Maven, HTTP 429).
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease bundleRelease --no-daemon && exit 0
+            echo "::warning::Échec de la tentative $attempt, nouvelle tentative dans $((attempt * 60)) s"
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Publication de la Release GitHub
         env:
           GH_TOKEN: ${{ github.token }}
