@@ -2,16 +2,28 @@ import '@supabase/functions-js/edge-runtime.d.ts';
 
 import { createAdminClient, getUserIdFromToken } from '../_shared/supabase.ts';
 import { createGeocodeHandler } from './handler.ts';
-import { createNominatimProvider, createPhotonProvider, type GeocodeResult } from './providers.ts';
+import {
+  createLocationIqProvider,
+  createNominatimProvider,
+  createPhotonProvider,
+  type GeocodeResult,
+  type GeocodingProvider,
+} from './providers.ts';
 
 const admin = createAdminClient();
 const CACHE_TTL_MS = 30 * 24 * 3600 * 1000;
+const LOCATIONIQ_KEY = Deno.env.get('GEOCODER_LOCATIONIQ_KEY');
+const locationIq: GeocodingProvider[] = LOCATIONIQ_KEY
+  ? [createLocationIqProvider(LOCATIONIQ_KEY)]
+  : [];
 
 Deno.serve(
   createGeocodeHandler({
     getUserId: getUserIdFromToken,
     timeoutMs: 8000,
     providers: [
+      // Fournisseur à clé (recommandé en production), s'il est configuré.
+      ...locationIq,
       createPhotonProvider(Deno.env.get('GEOCODER_PHOTON_URL') ?? 'https://photon.komoot.io'),
       createNominatimProvider(
         Deno.env.get('GEOCODER_NOMINATIM_URL') ?? 'https://nominatim.openstreetmap.org',

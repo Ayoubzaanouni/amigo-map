@@ -5,6 +5,7 @@ import { getSupabase, type AppSupabaseClient } from '@/lib/supabase/client';
 import { publicStorageUrl } from '@/lib/supabase/storage';
 import { unwrap } from '@/lib/supabase/unwrap';
 
+import { searchPhotonDirect } from '../services/photon-direct';
 import type {
   GrantTarget,
   LocationGrant,
@@ -190,8 +191,20 @@ export function createLocationsRepository(getClient: () => AppSupabaseClient): L
       await unwrap(() => getClient().from('location_grants').delete().eq('id', grantId));
     },
 
-    geocode({ kind, query, near }) {
-      return invokeGeocode(getClient(), { kind, query, ...(near ?? {}) });
+    async geocode({ kind, query, near }) {
+      try {
+        return await invokeGeocode(getClient(), { kind, query, ...(near ?? {}) });
+      } catch (error) {
+        // Serveur sans géocodeur disponible : secours depuis le téléphone.
+        if (error instanceof AppError && error.code === 'network') {
+          try {
+            return await searchPhotonDirect(kind, query);
+          } catch {
+            throw error;
+          }
+        }
+        throw error;
+      }
     },
 
     reverseGeocode(lat, lng) {

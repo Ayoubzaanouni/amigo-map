@@ -42,7 +42,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: 'automatic',
   platforms: ['ios', 'android'],
   ios: {
-    icon: './assets/expo.icon',
     bundleIdentifier: BUNDLE_ID,
     supportsTablet: true,
     // « Se connecter avec Apple » (obligatoire sur iOS dès qu'un login social est proposé).
@@ -51,7 +50,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: BUNDLE_ID,
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#1159A8',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -93,7 +92,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         backgroundColor: '#208AEF',
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        imageWidth: 160,
+        dark: { backgroundColor: '#121315', image: './assets/images/splash-icon.png' },
       },
     ],
   ],

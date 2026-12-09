@@ -24,6 +24,19 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Fichiers               | Buckets Storage avec politiques par dossier utilisateur et taille/type limités                                                               |
 | Services externes      | Géocodage via proxy serveur (le fournisseur ne voit pas l'identité de l'utilisateur)                                                         |
 
+## Contrôles par fonctionnalité
+
+| Fonctionnalité        | Garantie serveur                                                                                                                                                       | Tests                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Profils               | Privé par défaut ; profil complet visible par les relations uniquement ; identité minimale par pseudo exact                                                            | `001_profiles`                    |
+| Groupes               | Lecture membres et invités ; écriture par fonctions avec contrôle des rôles ; propriétaire unique et toujours présent                                                  | `003_friendships_groups`          |
+| Localisation          | Table lisible par le propriétaire seul ; `get_visible_locations` n'expose les coordonnées précises qu'au niveau « précis » ; un groupe ne donne rien sans autorisation | `004_locations`                   |
+| Position en direct    | Destinataires explicites ; expiration vérifiée à chaque lecture ; aucun historique ; Realtime filtré par RLS                                                           | `005_live_location`               |
+| Sorties               | Organisateur et invités uniquement ; invités = amis ou co-membres                                                                                                      | `006_events_notifications`        |
+| Notifications         | Lecture des siennes uniquement ; création par triggers serveur ; push signé par secret partagé                                                                         | `006_events_notifications` + Deno |
+| Chat                  | Membres uniquement (y compris Realtime) ; écriture par fonction ; photos dans un bucket privé (URL signées)                                                            | `007_chat`                        |
+| Visiteur non connecté | Aucune fonction exécutable, sauf `is_username_available`                                                                                                               | `001`, `004`                      |
+
 ## Compromis documentés
 
 | Sujet               | Choix                                                                                            | Justification                                                                                                                                                                  |
@@ -43,6 +56,8 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Effacement          | Suppression du compte (Edge Function `delete-account`) : suppression en cascade + fichiers |
 | Minimisation        | Pas d'historique de positions, rétentions limitées (voir `DATABASE.md`)                    |
 | Consentement        | Permissions de localisation demandées au moment de l'usage, avec explication               |
+
+Politique de confidentialité destinée aux utilisateurs : [PRIVACY.md](PRIVACY.md).
 
 ## Signaler une vulnérabilité
 

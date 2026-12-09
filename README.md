@@ -23,15 +23,19 @@ Application mobile **Android et iOS** pour garder le contact avec des amis dispe
 
 ## Fonctionnalités
 
-| Fonctionnalité                                                    | Statut  |
-| ----------------------------------------------------------------- | ------- |
-| Comptes (email/mot de passe, Google, Apple), profils, avatar      | Phase 1 |
-| Suppression de compte et export des données (RGPD)                | Phase 1 |
-| Groupes d'amis, invitations, rôles                                | Phase 2 |
-| Carte des amis (ville ou adresse précise, selon autorisation)     | Phase 3 |
-| Partage de position temporaire en temps réel                      | Phase 4 |
-| Sorties : création, invitations, réponses, rappels, notifications | Phase 5 |
-| Chat associé à chaque sortie                                      | Phase 6 |
+| Domaine                 | Ce que l'application permet                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Comptes                 | Inscription avec confirmation d'e-mail, connexion (e-mail, Google, Apple), mot de passe oublié, session chiffrée                                             |
+| Profil                  | Prénom, nom, pseudo, description, photo (métadonnées GPS supprimées), profil privé ou public                                                                 |
+| RGPD                    | Export de toutes ses données (JSON), suppression immédiate du compte                                                                                         |
+| Amis et groupes         | Demandes d'amis, groupes avec image et couleur, invitations, rôles (propriétaire, administrateurs), exclusion, départ                                        |
+| Carte                   | Ville ou adresse précise de ses amis **selon leurs autorisations**, recherche d'un ami ou d'une ville, filtre par groupe, couleurs multi-groupes, itinéraire |
+| Partage de localisation | Autorisations explicites par personne ou par groupe, niveau ville ou précis, révocation immédiate                                                            |
+| Position en direct      | Partage temporaire (15 min → 24 h ou jusqu'à l'arrêt) avec des personnes, des membres choisis ou un groupe, en temps réel, arrière-plan optionnel            |
+| Sorties                 | Création, invitations (personnes ou groupe), réponses Oui / Peut-être / Non, modification, annulation, rappels                                               |
+| Chat                    | Conversation automatique par sortie, temps réel, photos, réponses et changements affichés, non-lus, sourdine                                                 |
+| Notifications           | Centre de notifications en temps réel, notifications push (Expo), préférences par type                                                                       |
+| Interface               | Thèmes clair et sombre, onglets natifs, états vides, de chargement et d'erreur, accessibilité                                                                |
 
 ## Stack technique
 
@@ -141,9 +145,13 @@ npx supabase test db   # pgTAP : règles RLS et fonctions SQL
 
 Les **builds automatisés** (gratuits, sur GitHub Actions) sont distincts de la **publication sur les stores**, qui exige un compte Google Play (25 $ une fois) et un compte Apple Developer (99 $/an). Procédures complètes : [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Feuille de route
+## Historique
 
-Développement en 7 phases, chacune suivie par une milestone GitHub : fondations → groupes → cartographie → localisation temps réel → sorties → chat → qualité et livraison.
+Développement en 7 phases, chacune suivie par une milestone GitHub et livrée par Pull Requests : fondations → groupes → cartographie → localisation temps réel → sorties → chat → qualité et livraison. Voir les [Releases](https://github.com/Ayoubzaanouni/amigo-map/releases).
+
+## Confidentialité
+
+[Politique de confidentialité](docs/PRIVACY.md) · [Sécurité](docs/SECURITY.md)
 
 ## Contribuer
 
