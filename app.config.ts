@@ -64,6 +64,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-apple-authentication',
     // Carte MapLibre (open source, sans clé).
     '@maplibre/maplibre-react-native',
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission:
+          'Amigo utilise votre position uniquement lorsque vous choisissez de la partager en direct avec vos amis.',
+        locationAlwaysAndWhenInUsePermission:
+          'Autorisez « Toujours » pour que votre partage en direct continue lorsque l’app est fermée. Le partage s’arrête automatiquement à la fin de la durée choisie.',
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+      },
+    ],
     ...googleSignInPlugin,
     [
       'expo-image-picker',

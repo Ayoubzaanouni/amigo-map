@@ -123,3 +123,16 @@ Images : bucket public `group-images`, dossier `<group_id>/`, écriture réserv�
 **Durcissement** : `anon` ne peut exécuter aucune fonction (privilèges par défaut de Supabase retirés), sauf `is_username_available`.
 
 Tests : `supabase/tests/004_locations.test.sql` (26 assertions). Ils couvrent : privé par défaut, même groupe sans autorisation, niveau ville sans aucune coordonnée précise, autorisation de groupe, maximum des autorisations, départ du groupe, révocation et visiteur non connecté.
+
+## Phase 4 : partage en temps réel (implémenté)
+
+| Objet                                                                 | Rôle                                                                                                                         |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `location_shares`                                                     | Partage : propriétaire, groupe source éventuel, `expires_at` (`NULL` = jusqu'à l'arrêt), `stopped_at`                        |
+| `location_share_recipients`                                           | Destinataires figés à la création                                                                                            |
+| `live_positions`                                                      | Dernière position par utilisateur (aucun historique), publiée dans `supabase_realtime`                                       |
+| `start_location_share`, `stop_location_share`, `update_live_position` | Seules écritures possibles. `update_live_position` renvoie `false` sans partage actif et ignore les positions plus anciennes |
+| `list_my_active_shares`, `get_visible_live_positions`                 | Lectures enrichies                                                                                                           |
+| `purge_expired_location_data` + job `pg_cron` toutes les 5 min        | Ménage uniquement : la sécurité ne dépend pas de ce job                                                                      |
+
+Tests : `005_live_location.test.sql` (22 assertions), 111 au total.

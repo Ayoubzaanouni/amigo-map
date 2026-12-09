@@ -31,6 +31,7 @@ Deno.serve(
       const groups = await rpc('list_my_groups');
       const groupInvitations = await rpc('list_my_group_invitations');
       const locationGrants = await rpc('list_my_location_grants');
+      const activeLocationShares = await rpc('list_my_active_shares');
       const { data: location, error: locationError } = await client
         .from('locations')
         .select('*')
@@ -58,6 +59,7 @@ Deno.serve(
         group_invitations: groupInvitations,
         location,
         location_grants: locationGrants,
+        active_location_shares: activeLocationShares,
         files,
       };
     },

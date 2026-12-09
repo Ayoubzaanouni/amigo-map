@@ -237,3 +237,32 @@ Ma localisation (/location) : ville (obligatoire) → adresse précise (facultat
 | Confidentialité | Les coordonnées « ville » viennent du géocodage de la ville, jamais de l'adresse. Changer de ville efface l'adresse précise                                                                                                                                                           |
 | Multi-groupes   | Un anneau de couleur par groupe commun (3 maximum) + pastille indiquant le nombre de groupes                                                                                                                                                                                          |
 | Itinéraire      | Uniquement pour une adresse précise autorisée : Plans (iOS) ou `geo:` (Android)                                                                                                                                                                                                       |
+
+## 16. Partage de position en temps réel (phase 4)
+
+```
+Écran « Position en direct » ── start_location_share(destinataires | groupe, durée)
+        │                                        │
+        ▼                                        ▼
+startTracking()                       location_shares + location_share_recipients
+  ├─ autorisation « Toujours » → tâche système expo-task-manager (arrière-plan)
+  └─ sinon → watchPositionAsync (app ouverte uniquement)
+        │  position toutes les 30 s max ET après 50 m, précision « équilibrée »
+        ▼
+update_live_position() ── false si plus de partage actif → stopTracking()
+        │
+        ▼
+live_positions (1 ligne / personne, pas d'historique)
+        │  Supabase Realtime (postgres_changes, filtré par la RLS)
+        ▼
+Carte des destinataires : marqueur « EN DIRECT », heure de dernière mise à jour, fin du partage
+```
+
+| Sujet         | Choix                                                                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Durées        | 15 min, 30 min, 1 h, 3 h, 6 h, 12 h, 24 h ou « jusqu'à l'arrêt », vérifiées côté serveur                                                                                                                |
+| Destinataires | Personnes choisies (amis ou co-membres), certains membres d'un groupe, ou un groupe entier (membres figés au démarrage)                                                                                 |
+| Expiration    | Vérifiée à chaque lecture (`expires_at > now()`), donc immédiate. `pg_cron` purge toutes les 5 min les positions orphelines, les partages anciens et le cache de géocodage                              |
+| Arrière-plan  | Optionnel. Android : service de premier plan avec notification. iOS : indicateur de localisation. Le système peut suspendre l'app : on affiche « peut-être ancienne » au-delà de 5 min sans mise à jour |
+| Reprise       | `useTrackingSync` relance le suivi au premier plan si un partage est actif après un redémarrage, et l'arrête quand tout a expiré                                                                        |
+| Temps réel    | Supabase Realtime sur `live_positions`, la RLS s'appliquant aux abonnés. Rafraîchissement de secours toutes les 30 s. Évolution possible : canaux Broadcast privés si la charge augmente                |
