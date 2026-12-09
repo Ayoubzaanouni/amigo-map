@@ -77,11 +77,15 @@ cp .env.example .env.local
 
 Fichier `.env.local` (non versionné). Seules les variables `EXPO_PUBLIC_*` sont embarquées dans l'application.
 
-| Variable                        | Description                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------- |
-| `APP_ENV`                       | `development` (défaut) ou `production` : change l'identifiant et le nom de l'app |
-| `EXPO_PUBLIC_SUPABASE_URL`      | URL de l'API Supabase                                                            |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Clé publique `anon` (sécurisée par la RLS)                                       |
+| Variable                                                                | Description                                                                                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `APP_ENV`                                                               | `development` (défaut) ou `production` : change l'identifiant et le nom de l'app                                   |
+| `EXPO_PUBLIC_SUPABASE_URL`                                              | URL de l'API Supabase                                                                                              |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`                                  | Clé publique `sb_publishable_…` (ou ancienne clé `anon` via `EXPO_PUBLIC_SUPABASE_ANON_KEY`), sécurisée par la RLS |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Optionnel : active « Continuer avec Google »                                                                       |
+| `GOOGLE_IOS_URL_SCHEME`                                                 | Optionnel, build uniquement : schéma d'URL iOS de Google                                                           |
+
+Sans configuration Supabase valide, l'application affiche un écran « Configuration manquante » explicite.
 
 **Ne jamais** placer la clé `service_role` dans l'application.
 
@@ -94,6 +98,10 @@ npx supabase db reset   # rejoue les migrations et les données de démo
 ```
 
 Interfaces locales : Studio http://127.0.0.1:54323 · e-mails de test (Mailpit) http://127.0.0.1:54324.
+
+**Comptes de démonstration** (créés par `supabase/seed.sql`, mot de passe `Amigo-demo-2026`) : `alice@example.com` (profil public), `bruno@example.com`, `chloe@example.com`, `david@example.com`.
+
+Les nouveaux comptes doivent confirmer leur e-mail : en local, ouvrez Mailpit et suivez le lien depuis l'appareil ou l'émulateur (le lien `127.0.0.1:54321` n'est joignable que depuis l'ordinateur : sur téléphone physique, configurez `EXPO_PUBLIC_SUPABASE_URL` et `auth.site_url` avec l'IP locale).
 
 ## Lancer l'application
 

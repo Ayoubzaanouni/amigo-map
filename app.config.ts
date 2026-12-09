@@ -18,6 +18,16 @@ const IS_PROD = APP_ENV === 'production';
 
 const BUNDLE_ID = IS_PROD ? 'com.amigomap.app' : 'com.amigomap.app.dev';
 
+/**
+ * Connexion Google : le plugin natif n'est ajouté que si le schéma d'URL iOS
+ * (« com.googleusercontent.apps.… », fourni par la console Google Cloud) est
+ * configuré. Sans lui, l'app se compile et le bouton Google est masqué.
+ */
+const GOOGLE_IOS_URL_SCHEME = process.env.GOOGLE_IOS_URL_SCHEME;
+const googleSignInPlugin: [string, { iosUrlScheme: string }][] = GOOGLE_IOS_URL_SCHEME
+  ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }]]
+  : [];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: IS_PROD ? 'Amigo' : 'Amigo Dev',
@@ -33,6 +43,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     icon: './assets/expo.icon',
     bundleIdentifier: BUNDLE_ID,
     supportsTablet: true,
+    // « Se connecter avec Apple » (obligatoire sur iOS dès qu'un login social est proposé).
+    usesAppleSignIn: true,
   },
   android: {
     package: BUNDLE_ID,
@@ -46,6 +58,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    'expo-secure-store',
+    'expo-apple-authentication',
+    ...googleSignInPlugin,
     [
       'expo-splash-screen',
       {
