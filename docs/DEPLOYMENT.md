@@ -23,6 +23,17 @@
 
 Les deux variantes peuvent être installées en même temps sur un téléphone.
 
+### Projets Supabase Cloud
+
+| Environnement | Projet           | Référence              | Région              | Site URL / Redirect URLs                |
+| ------------- | ---------------- | ---------------------- | ------------------- | --------------------------------------- |
+| development   | `amigo-map-dev`  | `erogrexclqgokmkjhqos` | Paris (`eu-west-3`) | `amigomap-dev://` / `amigomap-dev://**` |
+| production    | `amigo-map-prod` | `vieykdspphzyqduopxub` | Paris (`eu-west-3`) | `amigomap://` / `amigomap://**`         |
+
+Les deux projets ont : les migrations appliquées (sans données de démo), les Edge Functions déployées, la confirmation d'e-mail obligatoire et la politique de mot de passe (8 caractères, lettres et chiffres). Les mots de passe des bases ne sont stockés nulle part dans le dépôt.
+
+> **SMTP obligatoire avant d'inviter des testeurs** : le service d'e-mail intégré de Supabase n'envoie qu'aux membres de l'organisation Supabase et avec un débit très faible. Configurer un SMTP (ex. Brevo, gratuit jusqu'à 300 e-mails/jour) dans **Authentication → Emails → SMTP Settings** de chaque projet.
+
 ## 3. Workflows GitHub Actions
 
 | Fichier         | Déclencheur               | Contenu                                                                                    |
