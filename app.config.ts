@@ -62,6 +62,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-apple-authentication',
     ...googleSignInPlugin,
     [
+      'expo-image-picker',
+      {
+        photosPermission:
+          'Amigo accède à vos photos uniquement pour choisir votre photo de profil.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
+    [
       'expo-splash-screen',
       {
         backgroundColor: '#208AEF',
