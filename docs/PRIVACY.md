@@ -19,7 +19,7 @@ Amigo est une application qui aide des amis vivant dans des villes différentes 
 | Check-ins (« bien arrivé », lieu, position si vous la joignez) | Rassurer vos proches                | Les destinataires choisis, pendant 7 jours                                                        |
 | Groupes, amitiés, invitations                                  | Organiser vos cercles d'amis        | Les membres concernés                                                                             |
 | Sorties et réponses                                            | Organiser des rencontres            | L'organisateur et les invités                                                                     |
-| Messages et photos de conversation                             | Discuter d'une sortie               | Les participants de la sortie                                                                     |
+| Messages et photos de conversation                             | Discuter (sortie, groupe, privé)    | Les membres de la conversation                                                                    |
 | Dépenses partagées (montants, payeur, parts, remboursements)   | Répartir les frais d'une sortie     | Les participants de la sortie                                                                     |
 | Jeton de notification de l'appareil                            | Vous envoyer des notifications push | Personne                                                                                          |
 

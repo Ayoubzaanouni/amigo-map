@@ -20,6 +20,7 @@ import {
 } from '@/components/ui';
 import { toAppError } from '@/errors';
 import { getActionErrorMessage, useCurrentUserId } from '@/features/auth';
+import { useOpenConversation } from '@/features/chat';
 import {
   canDeleteGroup,
   canDemoteAdmin,
@@ -49,6 +50,7 @@ import { confirm } from '@/utils/confirm';
 export default function GroupDetailScreen() {
   const theme = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
+  const openChat = useOpenConversation();
   const me = useCurrentUserId();
   const group = useMyGroup(groupId);
   const members = useGroupMembers(groupId);
@@ -225,6 +227,14 @@ export default function GroupDetailScreen() {
             </View>
           ) : null}
         </View>
+
+        <Button
+          variant="secondary"
+          icon="messages"
+          label="Discussion du groupe"
+          loading={openChat.isPending}
+          onPress={() => openChat.mutate({ groupId })}
+        />
 
         {canInvite(myRole) ? (
           <Button

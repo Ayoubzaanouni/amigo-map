@@ -15,6 +15,7 @@ import {
 } from '@/components/ui';
 import { toAppError } from '@/errors';
 import { getActionErrorMessage } from '@/features/auth';
+import { useOpenConversation } from '@/features/chat';
 import { useRequestCheckIn } from '@/features/check-ins';
 import { activeReceivedAlerts, useSosAlerts } from '@/features/safety';
 import { useMyGroups } from '@/features/groups';
@@ -69,6 +70,7 @@ export default function MapScreen() {
   const locations = useVisibleLocations(groupId);
   const live = useLivePositions();
   const requestCheckIn = useRequestCheckIn();
+  const openChat = useOpenConversation();
   const sosAlerts = useSosAlerts();
   const sosReceived = activeReceivedAlerts(sosAlerts.data ?? []);
   const shares = useActiveShares();
@@ -351,6 +353,7 @@ export default function MapScreen() {
               requestCheckIn.reset();
             }}
             onRequestCheckIn={() => requestCheckIn.mutate(selected.userId)}
+            onMessage={() => openChat.mutate({ userId: selected.userId })}
             requestCheckInState={{
               pending: requestCheckIn.isPending,
               done: requestCheckIn.isSuccess && requestCheckIn.variables === selected.userId,

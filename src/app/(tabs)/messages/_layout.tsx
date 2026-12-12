@@ -14,6 +14,10 @@ export default function MessagesStackLayout() {
         headerTitleStyle: { color: theme.colors.text },
       }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="new"
+        options={{ title: 'Nouvelle conversation', presentation: 'modal' }}
+      />
       <Stack.Screen name="[conversationId]/index" options={{ title: '' }} />
       <Stack.Screen name="[conversationId]/info" options={{ title: 'Informations' }} />
     </Stack>

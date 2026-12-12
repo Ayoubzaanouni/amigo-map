@@ -62,6 +62,11 @@ describe('mise en forme du chat', () => {
       unreadCount: 0,
       muted: false,
       memberCount: 2,
+      type: 'event',
+      groupId: null,
+      peerUserId: null,
+      avatarUrl: null,
+      groupColor: null,
     };
     expect(conversationPreview(base)).toBe('Aucun message');
     expect(conversationPreview({ ...base, lastMessageKind: 'image', lastSenderName: 'Léa' })).toBe(

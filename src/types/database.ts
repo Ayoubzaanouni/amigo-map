@@ -142,7 +142,9 @@ export type Database = {
       conversations: {
         Row: {
           created_at: string;
+          direct_key: string | null;
           event_id: string | null;
+          group_id: string | null;
           id: string;
           last_message_at: string | null;
           title: string;
@@ -151,7 +153,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          direct_key?: string | null;
           event_id?: string | null;
+          group_id?: string | null;
           id?: string;
           last_message_at?: string | null;
           title: string;
@@ -159,7 +163,9 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          direct_key?: string | null;
           event_id?: string | null;
+          group_id?: string | null;
           id?: string;
           last_message_at?: string | null;
           title?: string;
@@ -171,6 +177,13 @@ export type Database = {
             columns: ['event_id'];
             isOneToOne: true;
             referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'conversations_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: true;
+            referencedRelation: 'groups';
             referencedColumns: ['id'];
           },
         ];
@@ -1625,6 +1638,8 @@ export type Database = {
           status: string;
         }[];
       };
+      get_or_create_direct_conversation: { Args: { p_user_id: string }; Returns: string };
+      get_or_create_group_conversation: { Args: { p_group_id: string }; Returns: string };
       get_visible_live_positions: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1807,9 +1822,13 @@ export type Database = {
       list_my_conversations: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          avatar_bucket: string;
+          avatar_path: string;
           event_cancelled: boolean;
           event_id: string;
           event_starts_at: string;
+          group_color: string;
+          group_id: string;
           id: string;
           last_message_at: string;
           last_message_body: string;
@@ -1817,6 +1836,7 @@ export type Database = {
           last_sender_name: string;
           member_count: number;
           muted: boolean;
+          peer_user_id: string;
           title: string;
           type: Database['public']['Enums']['conversation_type'];
           unread_count: number;

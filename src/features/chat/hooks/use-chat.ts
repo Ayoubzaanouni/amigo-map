@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 
 import { useCurrentUserId } from '@/features/auth';
@@ -72,6 +73,21 @@ export function useEventConversation(eventId: string) {
   return useQuery({
     queryKey: chatKeys.eventConversation(eventId),
     queryFn: () => chatRepository.findEventConversation(eventId),
+  });
+}
+
+/** Ouvre (ou crée) une discussion privée ou de groupe, puis y navigue. */
+export function useOpenConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (target: { userId: string } | { groupId: string }) =>
+      'userId' in target
+        ? chatRepository.openDirect(target.userId)
+        : chatRepository.openGroup(target.groupId),
+    onSuccess: (conversationId) => {
+      void queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
+      router.push({ pathname: '/messages/[conversationId]', params: { conversationId } });
+    },
   });
 }
 
