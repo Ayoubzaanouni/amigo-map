@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Invitation Amigo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        background: #f7f8fa;
+        color: #121315;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #121315;
+          color: #f7f8fa;
+        }
+        .card {
+          background: #1b1d21 !important;
+        }
+      }
+      .card {
+        max-width: 420px;
+        margin: 16px;
+        padding: 32px 24px;
+        border-radius: 24px;
+        background: #ffffff;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+      h1 {
+        font-size: 24px;
+        margin: 8px 0;
+      }
+      p {
+        line-height: 1.5;
+        opacity: 0.8;
+      }
+      .button {
+        display: block;
+        margin: 12px 0;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .primary {
+        background: #208aef;
+        color: #ffffff;
+      }
+      .secondary {
+        border: 1px solid #c9ced6;
+        color: inherit;
+      }
+      .hidden {
+        display: none;
+      }
+      .logo {
+        font-size: 48px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="logo" aria-hidden="true">📍</div>
+      <h1>Invitation Amigo</h1>
+      <div id="valid" class="hidden">
+        <p>Ouverture de l’application… Si rien ne se passe, touchez le bouton ci-dessous.</p>
+        <a id="open" class="button primary" href="#">Ouvrir dans Amigo</a>
+        <p>Pas encore l’application ?</p>
+        <a
+          class="button secondary"
+          href="https://github.com/Ayoubzaanouni/amigo-map/releases/latest">
+          Télécharger Amigo (Android)
+        </a>
+        <p>
+          <small
+            >Après l’installation, rouvrez ce lien : l’invitation vous attendra après la
+            connexion.</small
+          >
+        </p>
+      </div>
+      <div id="invalid" class="hidden">
+        <p>Ce lien d’invitation est invalide ou incomplet.</p>
+      </div>
+    </main>
+    <script>
+      // Le jeton est vérifié (format strict) et le schéma limité à une liste
+      // fermée : la page ne peut rediriger que vers l'application Amigo.
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var token = params.get('t') || '';
+        var scheme = params.get('s') === 'amigomap-dev' ? 'amigomap-dev' : 'amigomap';
+        if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) {
+          document.getElementById('invalid').classList.remove('hidden');
+          return;
+        }
+        var appUrl = scheme + '://invite/' + token;
+        document.getElementById('open').setAttribute('href', appUrl);
+        document.getElementById('valid').classList.remove('hidden');
+        setTimeout(function () {
+          window.location.href = appUrl;
+        }, 300);
+      })();
+    </script>
+  </body>
+</html>

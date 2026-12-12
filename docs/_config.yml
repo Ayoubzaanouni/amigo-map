@@ -1,0 +1,13 @@
+# Site public (GitHub Pages, dossier /docs de la branche main) :
+# https://ayoubzaanouni.github.io/amigo-map/
+title: Amigo
+description: Gardez le contact avec vos amis, où qu’ils habitent.
+lang: fr
+# Seules les pages destinées au public sont publiées ; la documentation
+# technique reste consultable dans le dépôt.
+exclude:
+  - ARCHITECTURE.md
+  - DATABASE.md
+  - DEPLOYMENT.md
+  - CONTRIBUTING.md
+  - MODERATION.md

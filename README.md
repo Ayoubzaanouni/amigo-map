@@ -149,6 +149,10 @@ Les **builds automatisés** (gratuits, sur GitHub Actions) sont distincts de la 
 
 Développement en 7 phases, chacune suivie par une milestone GitHub et livrée par Pull Requests : fondations → groupes → cartographie → localisation temps réel → sorties → chat → qualité et livraison. Voir les [Releases](https://github.com/Ayoubzaanouni/amigo-map/releases).
 
+## Site web
+
+https://ayoubzaanouni.github.io/amigo-map/ : téléchargement, politique de confidentialité, conditions d'utilisation, redirection des invitations.
+
 ## Confidentialité
 
 [Politique de confidentialité](docs/PRIVACY.md) · [Conditions d'utilisation](docs/TERMS.md) · [Modération](docs/MODERATION.md) · [Sécurité](docs/SECURITY.md)

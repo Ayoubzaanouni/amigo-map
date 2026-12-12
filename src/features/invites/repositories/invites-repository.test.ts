@@ -3,7 +3,7 @@ import type { AppSupabaseClient } from '@/lib/supabase/client';
 import { createInvitesRepository } from './invites-repository';
 
 jest.mock('@/lib/supabase/storage', () => ({ publicStorageUrl: () => null }));
-jest.mock('expo-linking', () => ({ createURL: (path: string) => `amigomap-dev://${path}` }));
+jest.mock('expo-constants', () => ({ expoConfig: { scheme: 'amigomap-dev' } }));
 
 const clientWith = (data: unknown) =>
   ({ rpc: jest.fn().mockResolvedValue({ data, error: null }) }) as unknown as AppSupabaseClient & {
@@ -20,7 +20,9 @@ describe('InvitesRepository', () => {
       p_kind: 'group',
       p_target_id: 'g1',
     });
-    expect(link.url).toBe('amigomap-dev://invite/AbCdEf0123456789_-xYz9');
+    expect(link.url).toBe(
+      'https://ayoubzaanouni.github.io/amigo-map/invite/?t=AbCdEf0123456789_-xYz9&s=amigomap-dev',
+    );
   });
 
   it('convertit l’aperçu d’une invitation de groupe', async () => {
