@@ -3,6 +3,8 @@ import { View } from 'react-native';
 
 import {
   AppText,
+  Avatar,
+  Button,
   Card,
   EmptyState,
   ErrorState,
@@ -23,6 +25,13 @@ export default function MessagesScreen() {
 
   return (
     <Screen title="Messages">
+      <View style={{ marginBottom: theme.spacing.md }}>
+        <Button
+          icon="add"
+          label="Nouvelle conversation"
+          onPress={() => router.push('/messages/new')}
+        />
+      </View>
       {conversations.isPending ? (
         <LoadingState />
       ) : conversations.isError ? (
@@ -34,9 +43,9 @@ export default function MessagesScreen() {
         <EmptyState
           icon="messages"
           title="Aucune conversation"
-          description="Chaque sortie dispose automatiquement de sa conversation avec les personnes invitées."
-          actionLabel="Proposer une sortie"
-          onAction={() => router.push('/events/new')}
+          description="Écrivez à un ami, discutez avec un groupe, ou proposez une sortie : elle aura automatiquement sa conversation."
+          actionLabel="Écrire à un ami"
+          onAction={() => router.push('/messages/new')}
         />
       ) : (
         <Card>
@@ -46,17 +55,21 @@ export default function MessagesScreen() {
               title={c.title}
               subtitle={`${c.eventStartsAt ? `${c.eventCancelled ? 'Annulée · ' : ''}${formatEventWhen(c.eventStartsAt)} — ` : ''}${conversationPreview(c)}`}
               leading={
-                <View
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 22,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: theme.colors.primaryMuted,
-                  }}>
-                  <Icon name={c.eventId ? 'celebration' : 'messages'} color="primary" />
-                </View>
+                c.type !== 'event' ? (
+                  <Avatar name={c.title} uri={c.avatarUrl} size={44} />
+                ) : (
+                  <View
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 22,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: theme.colors.primaryMuted,
+                    }}>
+                    <Icon name="celebration" color="primary" />
+                  </View>
+                )
               }
               trailing={
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>

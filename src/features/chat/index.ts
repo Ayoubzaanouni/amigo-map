@@ -9,6 +9,7 @@ export {
   useEventConversation,
   useMarkConversationRead,
   useMessages,
+  useOpenConversation,
   useSendImage,
   useSendMessage,
   useSignedImageUrls,
@@ -16,4 +17,10 @@ export {
   useTotalUnread,
 } from './hooks/use-chat';
 export * from './services/chat-format';
-export type { ChatItem, Conversation, ConversationMember, Message } from './types';
+export type {
+  ChatItem,
+  Conversation,
+  ConversationMember,
+  ConversationType,
+  Message,
+} from './types';

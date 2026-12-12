@@ -1,7 +1,10 @@
 export type MessageKind = 'text' | 'image' | 'system';
 
+export type ConversationType = 'event' | 'group' | 'direct';
+
 export interface Conversation {
   id: string;
+  type: ConversationType;
   title: string;
   eventId: string | null;
   eventStartsAt: string | null;
@@ -13,6 +16,12 @@ export interface Conversation {
   unreadCount: number;
   muted: boolean;
   memberCount: number;
+  groupId: string | null;
+  /** Autre personne d'une discussion privée. */
+  peerUserId: string | null;
+  /** Photo de l'autre personne (privée) ou image du groupe. */
+  avatarUrl: string | null;
+  groupColor: string | null;
 }
 
 export interface Message {

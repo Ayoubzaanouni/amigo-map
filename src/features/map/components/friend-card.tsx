@@ -20,6 +20,8 @@ export interface FriendCardProps {
   battery?: { label: string; low: boolean } | null;
   /** « Demander des nouvelles » (absent pour soi-même). */
   onRequestCheckIn?: () => void;
+  /** Ouvrir une discussion privée. */
+  onMessage?: () => void;
   requestCheckInState?: { pending: boolean; done: boolean; error: string | null };
 }
 
@@ -32,6 +34,7 @@ export function FriendCard({
   battery,
   onRequestCheckIn,
   requestCheckInState,
+  onMessage,
 }: FriendCardProps) {
   const theme = useTheme();
   return (
@@ -66,6 +69,9 @@ export function FriendCard({
           label="Itinéraire"
           onPress={() => Linking.openURL(directionsUrl(location.lat, location.lng, Platform.OS))}
         />
+      ) : null}
+      {onMessage && !location.isMe ? (
+        <Button variant="secondary" icon="messages" label="Message" onPress={onMessage} />
       ) : null}
       {onRequestCheckIn && !location.isMe ? (
         <Button

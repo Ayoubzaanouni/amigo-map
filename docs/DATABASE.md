@@ -241,3 +241,13 @@ Migration `20261221100000_saved_places.sql`.
 - `report_place_event(place, enter|exit)` : appelé par le téléphone du propriétaire, dont le système détecte l'entrée ou la sortie de zone. **La position n'est jamais envoyée.** Notifications `place_arrival` / `place_departure`. Un même événement répété dans les 5 minutes est ignoré.
 - App : tâche de géorepérage `amigo-place-alerts` (expo-location). Elle n'est activée que si l'utilisateur l'active sur le téléphone et accorde la localisation « Toujours », et ne surveille que les lieux qui ont au moins un destinataire.
 - Tests : `014_saved_places.test.sql`.
+
+## Messages privés et discussions de groupe (implémenté)
+
+Migration `20261222100000_direct_group_chat.sql`.
+
+- `conversations.direct_key` (`uuidA:uuidB`, unique) : une seule discussion privée par paire. Elle est créée à la demande (`get_or_create_direct_conversation`), seulement entre personnes reliées (amis ou co-membres) et non bloquées.
+- `conversations.group_id` (unique) : discussion d'un groupe créée à la demande par un membre (`get_or_create_group_conversation`). Des triggers la synchronisent avec `group_members` : les arrivants y entrent, ceux qui partent en sortent, et son titre suit le nom du groupe.
+- `send_message` refuse l'envoi dans une discussion privée si l'un des deux a bloqué l'autre.
+- `list_my_conversations` renvoie aussi `type`, `group_id`, `peer_user_id` et l'avatar à afficher (photo de l'autre personne ou image du groupe). Le titre d'une discussion privée est le nom de l'autre personne, et sa notification ne porte que le nom de l'expéditeur.
+- Tests : `015_direct_group_chat.test.sql`.

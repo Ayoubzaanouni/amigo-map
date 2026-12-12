@@ -26,6 +26,10 @@ export interface ChatRepository {
   markRead(conversationId: string): Promise<void>;
   setMuted(conversationId: string, userId: string, muted: boolean): Promise<void>;
   findEventConversation(eventId: string): Promise<string | null>;
+  /** Discussion privée avec une personne (créée si besoin). */
+  openDirect(userId: string): Promise<string>;
+  /** Discussion d'un groupe (créée si besoin). */
+  openGroup(groupId: string): Promise<string>;
   /** URL signées (1 h) des images d'une conversation (bucket privé). */
   signImageUrls(paths: string[]): Promise<Record<string, string>>;
   /** Temps réel : nouveaux messages des conversations visibles (RLS). */
@@ -38,6 +42,7 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
       const rows = await unwrap(() => getClient().rpc('list_my_conversations'));
       return (rows ?? []).map((r) => ({
         id: r.id,
+        type: r.type,
         title: r.title,
         eventId: r.event_id,
         eventStartsAt: r.event_starts_at,
@@ -49,6 +54,13 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
         unreadCount: r.unread_count,
         muted: r.muted,
         memberCount: r.member_count,
+        groupId: r.group_id,
+        peerUserId: r.peer_user_id,
+        avatarUrl:
+          r.avatar_bucket === 'avatars' || r.avatar_bucket === 'group-images'
+            ? publicStorageUrl(r.avatar_bucket, r.avatar_path)
+            : null,
+        groupColor: r.group_color,
       }));
     },
 
@@ -140,6 +152,20 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
         getClient().from('conversations').select('id').eq('event_id', eventId).maybeSingle(),
       );
       return row?.id ?? null;
+    },
+
+    async openDirect(userId) {
+      const id = await unwrap(() =>
+        getClient().rpc('get_or_create_direct_conversation', { p_user_id: userId }),
+      );
+      return id as string;
+    },
+
+    async openGroup(groupId) {
+      const id = await unwrap(() =>
+        getClient().rpc('get_or_create_group_conversation', { p_group_id: groupId }),
+      );
+      return id as string;
     },
 
     async signImageUrls(paths) {
