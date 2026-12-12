@@ -9,6 +9,7 @@ import { UpdatePrompt } from '@/features/app-update';
 import { useAuthListener, useSessionStore } from '@/features/auth';
 // Définit la tâche de localisation en arrière-plan au démarrage (obligatoire).
 import '@/features/live-location/services/location-tracking';
+import '@/features/saved-places/services/geofencing';
 import { usePendingInviteStore } from '@/features/invites';
 import { usePushNotificationsSetup } from '@/features/notifications';
 import { envResult } from '@/lib/env';
@@ -66,6 +67,8 @@ function RootNavigator() {
           <Stack.Screen name="sos" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="sos-alerts" options={{ headerShown: true }} />
           <Stack.Screen name="safety" options={{ headerShown: true }} />
+          <Stack.Screen name="places" options={{ headerShown: true }} />
+          <Stack.Screen name="place-edit" options={{ headerShown: true, presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />

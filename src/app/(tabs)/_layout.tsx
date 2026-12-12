@@ -1,12 +1,15 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useTotalUnread } from '@/features/chat';
+import { useGeofenceSync } from '@/features/saved-places';
 import { useTheme } from '@/theme';
 
 /** Navigation principale : Carte, Groupes, Sorties, Messages, Profil. */
 export default function TabsLayout() {
   const theme = useTheme();
   const unread = useTotalUnread();
+  // Alertes de lieux : surveillance alignée sur les lieux enregistrés.
+  useGeofenceSync();
 
   return (
     // Toutes les couleurs sont explicites : sinon les onglets non sélectionnés

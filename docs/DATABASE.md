@@ -231,3 +231,13 @@ Migration `20261220100000_sos.sql`.
 - `resolve_sos` (« Je vais bien ») prévient les contacts (`sos_resolved`). Les alertes non terminées expirent après 24 h et sont effacées 7 jours après leur fin (pg_cron `purge-sos-alerts`).
 - Amigo n'appelle pas les secours : les écrans proposent d'appeler le 112.
 - Tests : `013_sos.test.sql`.
+
+## Lieux et alertes d'arrivée / de départ (implémenté)
+
+Migration `20261221100000_saved_places.sql`.
+
+- `saved_places` : jusqu'à 10 lieux par personne (nom, emoji, centre, rayon de 50 à 2000 m). Les **coordonnées ne sont visibles que par le propriétaire**.
+- `place_alert_recipients` : amis ou co-membres prévenus pour chaque lieu. Ils ne voient que le nom du lieu (`list_place_alerts_for_me`, transparence) et peuvent se désabonner (`mute_place_alert`).
+- `report_place_event(place, enter|exit)` : appelé par le téléphone du propriétaire, dont le système détecte l'entrée ou la sortie de zone. **La position n'est jamais envoyée.** Notifications `place_arrival` / `place_departure`. Un même événement répété dans les 5 minutes est ignoré.
+- App : tâche de géorepérage `amigo-place-alerts` (expo-location). Elle n'est activée que si l'utilisateur l'active sur le téléphone et accorde la localisation « Toujours », et ne surveille que les lieux qui ont au moins un destinataire.
+- Tests : `014_saved_places.test.sql`.

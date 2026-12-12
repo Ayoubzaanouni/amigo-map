@@ -1195,6 +1195,37 @@ export type Database = {
           },
         ];
       };
+      place_alert_recipients: {
+        Row: {
+          place_id: string;
+          recipient_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          place_id: string;
+          recipient_id: string;
+        };
+        Update: {
+          place_id?: string;
+          recipient_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'place_alert_recipients_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'saved_places';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'place_alert_recipients_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -1234,6 +1265,57 @@ export type Database = {
           username?: string;
         };
         Relationships: [];
+      };
+      saved_places: {
+        Row: {
+          created_at: string;
+          emoji: string;
+          id: string;
+          last_event: string | null;
+          last_event_at: string | null;
+          lat: number;
+          lng: number;
+          name: string;
+          owner_id: string;
+          radius_m: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          emoji?: string;
+          id?: string;
+          last_event?: string | null;
+          last_event_at?: string | null;
+          lat: number;
+          lng: number;
+          name: string;
+          owner_id: string;
+          radius_m?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          emoji?: string;
+          id?: string;
+          last_event?: string | null;
+          last_event_at?: string | null;
+          lat?: number;
+          lng?: number;
+          name?: string;
+          owner_id?: string;
+          radius_m?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'saved_places_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       sos_alert_recipients: {
         Row: {
@@ -1467,6 +1549,7 @@ export type Database = {
       delete_expense: { Args: { p_expense_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
       delete_message: { Args: { p_message_id: string }; Returns: undefined };
+      delete_place: { Args: { p_place_id: string }; Returns: undefined };
       delete_settlement: { Args: { p_settlement_id: string }; Returns: undefined };
       find_profile_by_username: {
         Args: { search_username: string };
@@ -1828,6 +1911,30 @@ export type Database = {
           precision_level: Database['public']['Enums']['location_precision'];
         }[];
       };
+      list_my_places: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          emoji: string;
+          id: string;
+          lat: number;
+          lng: number;
+          name: string;
+          radius_m: number;
+          recipient_ids: string[];
+          recipient_names: string[];
+        }[];
+      };
+      list_place_alerts_for_me: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          emoji: string;
+          owner_id: string;
+          owner_name: string;
+          place_id: string;
+          place_name: string;
+        }[];
+      };
       list_settlements: {
         Args: { p_book_id: string };
         Returns: {
@@ -1859,6 +1966,7 @@ export type Database = {
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
+      mute_place_alert: { Args: { p_place_id: string }; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_old_check_ins: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_sos_alerts: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -1869,6 +1977,7 @@ export type Database = {
       remove_emergency_contact: { Args: { p_contact_id: string }; Returns: undefined };
       remove_friendship: { Args: { p_other: string }; Returns: undefined };
       remove_group_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
+      report_place_event: { Args: { p_event: string; p_place_id: string }; Returns: number };
       report_user: {
         Args: {
           p_details?: string;
@@ -1893,6 +2002,18 @@ export type Database = {
         Returns: undefined;
       };
       revoke_invite_link: { Args: { p_token: string }; Returns: undefined };
+      save_place: {
+        Args: {
+          p_emoji?: string;
+          p_lat: number;
+          p_lng: number;
+          p_name: string;
+          p_place_id?: string;
+          p_radius_m?: number;
+          p_recipient_ids?: string[];
+        };
+        Returns: string;
+      };
       send_check_in: {
         Args: {
           p_accuracy_m?: number;
@@ -2017,7 +2138,9 @@ export type Database = {
         | 'check_in_request'
         | 'sos'
         | 'sos_resolved'
-        | 'emergency_contact_added';
+        | 'emergency_contact_added'
+        | 'place_arrival'
+        | 'place_departure';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -2163,6 +2286,8 @@ export const Constants = {
         'sos',
         'sos_resolved',
         'emergency_contact_added',
+        'place_arrival',
+        'place_departure',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

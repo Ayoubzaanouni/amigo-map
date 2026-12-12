@@ -15,7 +15,9 @@ export type NotificationType =
   | 'check_in_request'
   | 'sos'
   | 'sos_resolved'
-  | 'emergency_contact_added';
+  | 'emergency_contact_added'
+  | 'place_arrival'
+  | 'place_departure';
 
 export interface AppNotification {
   id: string;
