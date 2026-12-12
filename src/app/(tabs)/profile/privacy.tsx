@@ -1,8 +1,11 @@
+import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { Alert, View } from 'react-native';
 
 import { AppText, Button, Card, InlineMessage, Screen } from '@/components/ui';
 import { useDeleteAccount, useExportMyData } from '@/features/account';
 import { getActionErrorMessage } from '@/features/auth';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import { useTheme } from '@/theme';
 
 export default function PrivacyScreen() {
@@ -36,6 +39,26 @@ export default function PrivacyScreen() {
             autorisation explicite. Les photos envoyées sont débarrassées de leurs métadonnées (dont
             la position GPS).
           </AppText>
+        </Card>
+
+        <Card>
+          <AppText variant="heading">Sécurité et documents</AppText>
+          <Button
+            variant="secondary"
+            icon="shield"
+            label="Utilisateurs bloqués"
+            onPress={() => router.push('/profile/blocked')}
+          />
+          <Button
+            variant="ghost"
+            label="Politique de confidentialité"
+            onPress={() => void WebBrowser.openBrowserAsync(PRIVACY_URL)}
+          />
+          <Button
+            variant="ghost"
+            label="Conditions d’utilisation"
+            onPress={() => void WebBrowser.openBrowserAsync(TERMS_URL)}
+          />
         </Card>
 
         <Card>

@@ -151,7 +151,7 @@ Développement en 7 phases, chacune suivie par une milestone GitHub et livrée p
 
 ## Confidentialité
 
-[Politique de confidentialité](docs/PRIVACY.md) · [Sécurité](docs/SECURITY.md)
+[Politique de confidentialité](docs/PRIVACY.md) · [Conditions d'utilisation](docs/TERMS.md) · [Modération](docs/MODERATION.md) · [Sécurité](docs/SECURITY.md)
 
 ## Contribuer
 

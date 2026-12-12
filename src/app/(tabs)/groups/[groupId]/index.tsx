@@ -42,6 +42,7 @@ import {
   type GroupMember,
 } from '@/features/groups';
 import { InviteSheet } from '@/features/invites';
+import { ReportSheet, useModerationActions, type ModerationTarget } from '@/features/moderation';
 import { useTheme } from '@/theme';
 import { confirm } from '@/utils/confirm';
 
@@ -55,6 +56,8 @@ export default function GroupDetailScreen() {
   const pending = useGroupPendingInvitations(groupId, canInvite(myRole));
   const [selected, setSelected] = useState<GroupMember | null>(null);
   const [qrVisible, setQrVisible] = useState(false);
+  const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
+  const moderation = useModerationActions(setReportTarget);
 
   const leave = useLeaveGroup();
   const deleteGroup = useDeleteGroup();
@@ -134,6 +137,11 @@ export default function GroupDetailScreen() {
           }
         },
       });
+    }
+    if (!isSelf) {
+      actions.push(
+        ...moderation.actionsFor({ userId: member.userId, displayName: member.displayName }),
+      );
     }
     return actions;
   };
@@ -303,6 +311,7 @@ export default function GroupDetailScreen() {
         ) : null}
       </View>
 
+      <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} />
       <InviteSheet
         visible={qrVisible}
         onClose={() => setQrVisible(false)}

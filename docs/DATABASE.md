@@ -170,3 +170,15 @@ Tests : `007_chat.test.sql` (22 assertions), 162 au total.
 | `create_invite_link`, `revoke_invite_link`, `get_invite`, `accept_invite`, `list_my_invite_links` | Création contrôlée (rôles), aperçu (`valid`, `expired`, `revoked`, `own`, `already`), acceptation transactionnelle                                                         |
 
 Tests : `008_invite_links.test.sql` (24 assertions), 186 au total.
+
+## Modération (implémenté)
+
+| Objet                                                                                   | Rôle                                                                                                                                                          |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user_blocks`                                                                           | Blocages (`blocker_id`, `blocked_id`). Aucun accès direct                                                                                                     |
+| `user_reports`                                                                          | Signalements (motif, précisions, message, statut `open` / `resolved` / `dismissed`). Aucun accès direct pour les utilisateurs, traités via le tableau de bord |
+| `messages.hidden_at`                                                                    | Masquage par la modération, ou automatique après 3 signalements distincts                                                                                     |
+| `block_user`, `unblock_user`, `list_blocked_users`, `report_user`, `is_blocked_between` | API. `block_user` nettoie amitié, autorisations, partages et invitations                                                                                      |
+| Triggers `*_enforce_blocks`                                                             | Garde-fous à l'insertion : amitiés, invitations de groupe et de sortie, destinataires de partage                                                              |
+
+Tests : `009_moderation.test.sql` (24 assertions), 212 au total.

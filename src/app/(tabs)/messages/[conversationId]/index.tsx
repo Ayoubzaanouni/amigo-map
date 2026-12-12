@@ -26,6 +26,7 @@ import {
   useSignedImageUrls,
   type Message,
 } from '@/features/chat';
+import { ReportSheet, useModerationActions, type ModerationTarget } from '@/features/moderation';
 import { useTheme } from '@/theme';
 
 export default function ConversationScreen() {
@@ -41,6 +42,8 @@ export default function ConversationScreen() {
   const deleteMessage = useDeleteMessage(conversationId);
   const markRead = useMarkConversationRead(conversationId);
   const [selected, setSelected] = useState<Message | null>(null);
+  const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
+  const moderation = useModerationActions(setReportTarget);
   const error = [send, sendImage, deleteMessage]
     .map((m) => getActionErrorMessage(m.error))
     .find(Boolean);
@@ -139,17 +142,24 @@ export default function ConversationScreen() {
         visible={selected !== null}
         onClose={() => setSelected(null)}
         actions={
-          selected
-            ? [
-                {
-                  label: 'Supprimer le message',
-                  destructive: true,
-                  onPress: () => deleteMessage.mutate(selected.id),
-                },
-              ]
-            : []
+          !selected
+            ? []
+            : selected.senderId === me
+              ? [
+                  {
+                    label: 'Supprimer le message',
+                    destructive: true,
+                    onPress: () => deleteMessage.mutate(selected.id),
+                  },
+                ]
+              : moderation.actionsFor({
+                  userId: selected.senderId!,
+                  displayName: selected.senderName ?? 'cette personne',
+                  messageId: selected.id,
+                })
         }
       />
+      <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} />
     </KeyboardAvoidingView>
   );
 }

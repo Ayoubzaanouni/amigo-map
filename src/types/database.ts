@@ -765,6 +765,7 @@ export type Database = {
           conversation_id: string;
           created_at: string;
           deleted_at: string | null;
+          hidden_at: string | null;
           id: string;
           image_path: string | null;
           kind: Database['public']['Enums']['message_kind'];
@@ -776,6 +777,7 @@ export type Database = {
           conversation_id: string;
           created_at?: string;
           deleted_at?: string | null;
+          hidden_at?: string | null;
           id?: string;
           image_path?: string | null;
           kind?: Database['public']['Enums']['message_kind'];
@@ -786,6 +788,7 @@ export type Database = {
           conversation_id?: string;
           created_at?: string;
           deleted_at?: string | null;
+          hidden_at?: string | null;
           id?: string;
           image_path?: string | null;
           kind?: Database['public']['Enums']['message_kind'];
@@ -917,6 +920,99 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_blocks: {
+        Row: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          blocked_id: string;
+          blocker_id: string;
+          created_at?: string;
+        };
+        Update: {
+          blocked_id?: string;
+          blocker_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_blocks_blocked_id_fkey';
+            columns: ['blocked_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_blocks_blocker_id_fkey';
+            columns: ['blocker_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_reports: {
+        Row: {
+          created_at: string;
+          details: string | null;
+          id: string;
+          message_id: string | null;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_user_id: string;
+          reporter_id: string | null;
+          resolved_at: string | null;
+          status: Database['public']['Enums']['report_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          message_id?: string | null;
+          reason: Database['public']['Enums']['report_reason'];
+          reported_user_id: string;
+          reporter_id?: string | null;
+          resolved_at?: string | null;
+          status?: Database['public']['Enums']['report_status'];
+        };
+        Update: {
+          created_at?: string;
+          details?: string | null;
+          id?: string;
+          message_id?: string | null;
+          reason?: Database['public']['Enums']['report_reason'];
+          reported_user_id?: string;
+          reporter_id?: string | null;
+          resolved_at?: string | null;
+          status?: Database['public']['Enums']['report_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_reports_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_reports_reported_user_id_fkey';
+            columns: ['reported_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'user_reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -925,6 +1021,7 @@ export type Database = {
       accept_invite: { Args: { p_token: string }; Returns: Json };
       are_connected: { Args: { user_a: string; user_b: string }; Returns: boolean };
       are_friends: { Args: { user_a: string; user_b: string }; Returns: boolean };
+      block_user: { Args: { p_user_id: string }; Returns: undefined };
       can_access_chat_folder: { Args: { p_folder: string }; Returns: boolean };
       can_manage_group_folder: { Args: { p_folder: string }; Returns: boolean };
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
@@ -1056,6 +1153,7 @@ export type Database = {
         Returns: number;
       };
       invite_to_group: { Args: { p_group_id: string; p_invitee: string }; Returns: string };
+      is_blocked_between: { Args: { user_a: string; user_b: string }; Returns: boolean };
       is_conversation_member: { Args: { p_conversation_id: string }; Returns: boolean };
       is_event_organizer: { Args: { p_event_id: string }; Returns: boolean };
       is_event_participant: { Args: { p_event_id: string }; Returns: boolean };
@@ -1063,6 +1161,16 @@ export type Database = {
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
       leave_group: { Args: { p_group_id: string }; Returns: undefined };
+      list_blocked_users: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          blocked_at: string;
+          display_name: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       list_conversation_members: {
         Args: { p_conversation_id: string };
         Returns: {
@@ -1249,6 +1357,15 @@ export type Database = {
       };
       remove_friendship: { Args: { p_other: string }; Returns: undefined };
       remove_group_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
+      report_user: {
+        Args: {
+          p_details?: string;
+          p_message_id?: string;
+          p_reason: Database['public']['Enums']['report_reason'];
+          p_user_id: string;
+        };
+        Returns: string;
+      };
       respond_friend_request: {
         Args: { p_accept: boolean; p_requester: string };
         Returns: undefined;
@@ -1287,6 +1404,7 @@ export type Database = {
         Args: { p_group_id: string; p_new_owner: string };
         Returns: undefined;
       };
+      unblock_user: { Args: { p_user_id: string }; Returns: undefined };
       unregister_device: { Args: { p_token: string }; Returns: undefined };
       update_event: {
         Args: {
@@ -1346,6 +1464,8 @@ export type Database = {
         | 'location_share_started'
         | 'location_share_ended';
       profile_visibility: 'private' | 'public';
+      report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
+      report_status: 'open' | 'resolved' | 'dismissed';
       rsvp_status: 'pending' | 'accepted' | 'declined' | 'maybe';
     };
     CompositeTypes: {
@@ -1482,6 +1602,8 @@ export const Constants = {
         'location_share_ended',
       ],
       profile_visibility: ['private', 'public'],
+      report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],
+      report_status: ['open', 'resolved', 'dismissed'],
       rsvp_status: ['pending', 'accepted', 'declined', 'maybe'],
     },
   },
