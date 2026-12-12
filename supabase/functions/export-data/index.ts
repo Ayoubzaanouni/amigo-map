@@ -46,6 +46,8 @@ Deno.serve(
       };
       const eventsOrganized = await select('events', 'organizer_id');
       const eventInvitations = await select('event_invitations', 'invitee_id');
+      const eventItemsAdded = await select('event_items', 'created_by');
+      const eventItemsAssigned = await select('event_items', 'assigned_to');
       const notifications = await select('notifications');
       const notificationPreferences = await select('notification_preferences');
       const devices = await select('devices');
@@ -92,6 +94,7 @@ Deno.serve(
         blocked_users: blockedUsers,
         events_organized: eventsOrganized,
         event_invitations: eventInvitations,
+        event_items: { added: eventItemsAdded, assigned: eventItemsAssigned },
         notifications,
         notification_preferences: notificationPreferences,
         devices,

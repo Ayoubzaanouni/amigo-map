@@ -20,6 +20,7 @@ import {
 import { toAppError } from '@/errors';
 import { getActionErrorMessage } from '@/features/auth';
 import { useEventConversation } from '@/features/chat';
+import { itemsSummary, useEventItems } from '@/features/event-items';
 import { formatMoney, useExpenseBook } from '@/features/expenses';
 import {
   formatEventWhen,
@@ -49,6 +50,7 @@ export default function EventDetailScreen() {
   const theme = useTheme();
   const { eventId } = useLocalSearchParams<{ eventId: string }>();
   const event = useEvent(eventId);
+  const items = useEventItems(eventId);
   const participants = useEventParticipants(eventId);
   const respond = useRespondToEvent(eventId);
   const cancel = useCancelEvent();
@@ -162,6 +164,17 @@ export default function EventDetailScreen() {
             }
             onPress={() =>
               router.push({ pathname: '/events/[eventId]/expenses', params: { eventId } })
+            }
+          />
+        ) : null}
+
+        {e.myStatus !== 'declined' ? (
+          <Button
+            variant="secondary"
+            icon="check"
+            label={itemsSummary(items.data ?? [])}
+            onPress={() =>
+              router.push({ pathname: '/events/[eventId]/items', params: { eventId } })
             }
           />
         ) : null}

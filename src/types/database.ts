@@ -301,6 +301,59 @@ export type Database = {
           },
         ];
       };
+      event_items: {
+        Row: {
+          assigned_to: string | null;
+          created_at: string;
+          created_by: string | null;
+          done: boolean;
+          event_id: string;
+          id: string;
+          label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_to?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          done?: boolean;
+          event_id: string;
+          id?: string;
+          label: string;
+        };
+        Update: {
+          assigned_to?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          done?: boolean;
+          event_id?: string;
+          id?: string;
+          label?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_items_assigned_to_fkey';
+            columns: ['assigned_to'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_items_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_items_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       events: {
         Row: {
           address: string | null;
@@ -1719,6 +1772,10 @@ export type Database = {
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: Json };
       add_emergency_contact: { Args: { p_contact_id: string }; Returns: undefined };
+      add_event_item: {
+        Args: { p_assign_to_me?: boolean; p_event_id: string; p_label: string };
+        Returns: string;
+      };
       add_expense: {
         Args: {
           p_amount_cents: number;
@@ -1745,6 +1802,7 @@ export type Database = {
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      claim_event_item: { Args: { p_claim: boolean; p_item_id: string }; Returns: undefined };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_poll: { Args: { p_poll_id: string }; Returns: undefined };
       create_event: {
@@ -1786,6 +1844,7 @@ export type Database = {
         Returns: string;
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
+      delete_event_item: { Args: { p_item_id: string }; Returns: undefined };
       delete_expense: { Args: { p_expense_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
       delete_message: { Args: { p_message_id: string }; Returns: undefined };
@@ -1970,6 +2029,19 @@ export type Database = {
           display_name: string;
           user_id: string;
           username: string;
+        }[];
+      };
+      list_event_items: {
+        Args: { p_event_id: string };
+        Returns: {
+          assigned_avatar_path: string;
+          assigned_name: string;
+          assigned_to: string;
+          created_at: string;
+          created_by: string;
+          done: boolean;
+          id: string;
+          label: string;
         }[];
       };
       list_event_participants: {
@@ -2307,6 +2379,7 @@ export type Database = {
         };
         Returns: string;
       };
+      set_event_item_done: { Args: { p_done: boolean; p_item_id: string }; Returns: undefined };
       set_group_member_role: {
         Args: {
           p_group_id: string;
