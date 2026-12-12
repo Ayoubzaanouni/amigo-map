@@ -14,6 +14,7 @@ on:
       - package.json
       - package-lock.json
       - app.config.ts
+      - plugins/**
       - eas.json
       - assets/**
       - .github/workflows/build.yml
@@ -28,6 +29,8 @@ permissions:
 
 env:
   APP_ENV: development
+  # Même découpage par architecture que la release : vérifié sur chaque PR native.
+  ANDROID_ABI_SPLITS: '1'
   # Sans ces secrets, l'app se compile et affiche « Configuration manquante ».
   EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
@@ -56,11 +59,13 @@ jobs:
         run: npx expo prebuild --platform android --clean --no-install
       - name: Compilation de l'APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+      - name: Vérification du découpage par architecture
+        run: ls -la android/app/build/outputs/apk/release/app-arm64-v8a-release.apk android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: amigo-dev-android-${{ github.sha }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
           retention-days: 30
 
   ios:

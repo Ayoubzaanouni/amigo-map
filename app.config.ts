@@ -112,6 +112,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         dark: { backgroundColor: '#121315', image: './assets/images/splash-icon.png' },
       },
     ],
+    // Release GitHub : un APK par architecture (≈ 55 Mo au lieu de ≈ 165 Mo).
+    ...(process.env.ANDROID_ABI_SPLITS === '1' ? ['./plugins/with-abi-splits'] : []),
   ],
   experiments: {
     typedRoutes: true,

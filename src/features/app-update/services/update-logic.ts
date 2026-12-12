@@ -1,4 +1,4 @@
-import type { AppVariant, AvailableUpdate, GithubRelease } from '../types';
+import type { ApkAbi, AppVariant, AvailableUpdate, GithubRelease } from '../types';
 
 /** Intervalle minimal entre deux vérifications automatiques. */
 export const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -24,10 +24,24 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** Nom du fichier à installer selon la variante de l'app. */
-export function apkNameFor(variant: AppVariant, version: string): string {
+/**
+ * Architecture à partir de la liste du système (Device.supportedCpuArchitectures).
+ * 64 bits par défaut (inclut les appareils inconnus et les émulateurs).
+ */
+export function abiFor(supported: readonly string[] | null | undefined): ApkAbi {
+  const list = supported ?? [];
+  return !list.includes('arm64-v8a') && list.includes('armeabi-v7a') ? 'armv7' : 'arm64';
+}
+
+/**
+ * Nom du fichier à installer selon la variante et l'architecture. L'APK 64 bits
+ * garde le nom historique (`amigo-vX.apk`) : les versions 1.2 à 1.4, qui ne
+ * connaissent que ce nom, continuent de se mettre à jour.
+ */
+export function apkNameFor(variant: AppVariant, version: string, abi: ApkAbi = 'arm64'): string {
   const tag = `v${version.replace(/^v/i, '')}`;
-  return variant === 'development' ? `amigo-dev-${tag}.apk` : `amigo-${tag}.apk`;
+  const base = variant === 'development' ? `amigo-dev-${tag}` : `amigo-${tag}`;
+  return abi === 'armv7' ? `${base}-armv7.apk` : `${base}.apk`;
 }
 
 /**
@@ -38,11 +52,12 @@ export function findUpdate(
   release: GithubRelease,
   currentVersion: string,
   variant: AppVariant,
+  abi: ApkAbi = 'arm64',
 ): AvailableUpdate | null {
   if (release.draft || release.prerelease) return null;
   const version = release.tag_name.replace(/^v/i, '');
   if (!parseVersion(version) || compareVersions(version, currentVersion) <= 0) return null;
-  const asset = release.assets.find((a) => a.name === apkNameFor(variant, version));
+  const asset = release.assets.find((a) => a.name === apkNameFor(variant, version, abi));
   if (!asset) return null;
   return {
     version,

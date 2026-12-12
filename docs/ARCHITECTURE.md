@@ -352,6 +352,7 @@ Profil → Application : version installée + « Rechercher une mise à jour »
 | Canal                   | `UPDATE_CHANNEL` (dans `app.config.ts`, `extra.updateChannel`). `github` par défaut, pour les APK des releases. `store` pour les builds EAS de production : Google Play interdit l'auto-mise à jour hors Play, et c'est le store qui met à jour |
 | Installation par-dessus | `versionCode` Android et `buildNumber` iOS sont dérivés de la version (1.2.0 donne 10200), et la clé de signature est identique d'une release à l'autre                                                                                         |
 | « Plus tard »           | Masque cette version précise ; la suivante sera proposée                                                                                                                                                                                        |
+| Architecture            | L'APK est choisi selon le processeur (`Device.supportedCpuArchitectures`) : `amigo-vX.apk` en 64 bits (par défaut), `amigo-vX-armv7.apk` en 32 bits                                                                                             |
 | iOS                     | Pas de proposition : les mises à jour passent par TestFlight ou l'App Store                                                                                                                                                                     |
 
 ## 22. Dépenses partagées (type Tricount)
