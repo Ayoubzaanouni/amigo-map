@@ -85,7 +85,7 @@ git switch main && git pull
 git tag v0.2.0 && git push origin v0.2.0   # déclenche release.yml
 ```
 
-Le workflow vérifie que le tag correspond à la version de `package.json`. Convention [SemVer](https://semver.org/lang/fr/) : majeure = rupture, mineure = fonctionnalité, correctif = bug.
+Le workflow vérifie que le tag correspond à la version de `package.json`. Il publie `amigo-vX.apk` / `.aab` (production) et `amigo-dev-vX.apk` (test, serveur de dev et comptes de démo). **Ne pas renommer ces fichiers** : l'application s'en sert pour se proposer la mise à jour (voir ARCHITECTURE § 21). Convention [SemVer](https://semver.org/lang/fr/) : majeure = rupture, mineure = fonctionnalité, correctif = bug.
 
 ## 6. EAS Build (binaires signés)
 

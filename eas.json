@@ -25,7 +25,8 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "APP_ENV": "production"
+        "APP_ENV": "production",
+        "UPDATE_CHANNEL": "store"
       },
       "environment": "production"
     }

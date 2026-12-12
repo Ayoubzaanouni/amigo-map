@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
 
@@ -14,6 +13,7 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from '@/components/ui';
+import { UpdateCard } from '@/features/app-update';
 import { getActionErrorMessage, useSessionStore, useSignOut } from '@/features/auth';
 import { ProfileHeader, useMyProfile } from '@/features/profile';
 import { toAppError } from '@/errors';
@@ -101,9 +101,7 @@ export default function ProfileScreen() {
           />
         </Card>
 
-        <AppText variant="caption" color="textMuted" align="center">
-          Amigo v{Constants.expoConfig?.version ?? '—'}
-        </AppText>
+        <UpdateCard />
       </View>
     </Screen>
   );

@@ -13,6 +13,11 @@ interface PreferencesState {
   /** Astuces que l'utilisateur a choisi de masquer (clés stables). */
   dismissedHints: string[];
   dismissHint: (key: string) => void;
+  /** Dernière vérification des mises à jour (ms) et version proposée refusée. */
+  lastUpdateCheckAt: number | null;
+  setLastUpdateCheckAt: (at: number) => void;
+  dismissedUpdateVersion: string | null;
+  setDismissedUpdateVersion: (version: string) => void;
 }
 
 /**
@@ -32,6 +37,10 @@ export const usePreferencesStore = create<PreferencesState>()(
             ? state.dismissedHints
             : [...state.dismissedHints, key],
         })),
+      lastUpdateCheckAt: null,
+      setLastUpdateCheckAt: (lastUpdateCheckAt) => set({ lastUpdateCheckAt }),
+      dismissedUpdateVersion: null,
+      setDismissedUpdateVersion: (dismissedUpdateVersion) => set({ dismissedUpdateVersion }),
     }),
     {
       name: 'amigo.preferences',
