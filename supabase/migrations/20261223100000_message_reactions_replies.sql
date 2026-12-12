@@ -17,6 +17,11 @@ alter table public.messages
   add column reply_to_id uuid references public.messages (id) on delete set null,
   add column updated_at timestamptz;
 
+-- Dernière modification (suppression, masquage, réaction…) : convention commune.
+create trigger messages_set_updated_at
+  before update on public.messages
+  for each row execute function public.set_updated_at();
+
 create table public.message_reactions (
   message_id uuid not null references public.messages (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
