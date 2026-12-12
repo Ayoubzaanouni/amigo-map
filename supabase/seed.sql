@@ -129,3 +129,24 @@ cross join (values
   ('33333333-3333-4333-8333-333333333333'::uuid, 'Je confirme demain 🙂', interval '1 hour')
 ) as m(sender, body, ago)
 where c.event_id = 'eeeeeeee-0000-4000-8000-000000000001';
+
+-- -----------------------------------------------------------------------------
+-- Dépenses partagées de démonstration (dîner au Marais).
+--   alice a payé 90,00 € de restaurant pour alice, bruno et chloé (30 € chacun)
+--   bruno a payé 24,00 € de taxi pour alice et bruno (montants : 10 € / 14 €)
+-- -----------------------------------------------------------------------------
+insert into public.expense_books (id, event_id, currency, created_by) values
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'eeeeeeee-0000-4000-8000-000000000001', 'EUR', '11111111-1111-4111-8111-111111111111');
+
+insert into public.expenses (id, book_id, title, amount_cents, paid_by, category, split_mode, created_by) values
+  ('cccccccc-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001', 'Restaurant', 9000,
+   '11111111-1111-4111-8111-111111111111', 'food', 'equal', '11111111-1111-4111-8111-111111111111'),
+  ('cccccccc-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-000000000001', 'Taxi retour', 2400,
+   '22222222-2222-4222-8222-222222222222', 'transport', 'amounts', '22222222-2222-4222-8222-222222222222');
+
+insert into public.expense_shares (expense_id, user_id, amount_cents) values
+  ('cccccccc-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 3000),
+  ('cccccccc-0000-4000-8000-000000000001', '22222222-2222-4222-8222-222222222222', 3000),
+  ('cccccccc-0000-4000-8000-000000000001', '33333333-3333-4333-8333-333333333333', 3000),
+  ('cccccccc-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 1000),
+  ('cccccccc-0000-4000-8000-000000000002', '22222222-2222-4222-8222-222222222222', 1400);

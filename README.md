@@ -34,7 +34,9 @@ Application mobile **Android et iOS** pour garder le contact avec des amis dispe
 | Position en direct      | Partage temporaire (15 min → 24 h ou jusqu'à l'arrêt) avec des personnes, des membres choisis ou un groupe, en temps réel, arrière-plan optionnel            |
 | Sorties                 | Création, invitations (personnes ou groupe), réponses Oui / Peut-être / Non, modification, annulation, rappels                                               |
 | Chat                    | Conversation automatique par sortie, temps réel, photos, réponses et changements affichés, non-lus, sourdine                                                 |
+| Dépenses partagées      | Carnet par sortie (type Tricount) : dépenses, parts égales ou montants libres, soldes, remboursements suggérés et enregistrés                                |
 | Notifications           | Centre de notifications en temps réel, notifications push (Expo), préférences par type                                                                       |
+| Mises à jour            | L'APK Android détecte une nouvelle version et propose de la télécharger                                                                                      |
 | Interface               | Thèmes clair et sombre, onglets natifs, états vides, de chargement et d'erreur, accessibilité                                                                |
 
 ## Stack technique

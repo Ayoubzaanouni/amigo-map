@@ -254,6 +254,205 @@ export type Database = {
           },
         ];
       };
+      expense_books: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          currency: string;
+          event_id: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          event_id: string;
+          id?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string;
+          event_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expense_books_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_books_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: true;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expense_settlements: {
+        Row: {
+          amount_cents: number;
+          book_id: string;
+          created_at: string;
+          created_by: string | null;
+          from_user: string;
+          id: string;
+          to_user: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          book_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          from_user: string;
+          id?: string;
+          to_user: string;
+        };
+        Update: {
+          amount_cents?: number;
+          book_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          from_user?: string;
+          id?: string;
+          to_user?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expense_settlements_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'expense_books';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_settlements_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_settlements_from_user_fkey';
+            columns: ['from_user'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_settlements_to_user_fkey';
+            columns: ['to_user'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expense_shares: {
+        Row: {
+          amount_cents: number;
+          expense_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          expense_id: string;
+          user_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          expense_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expense_shares_expense_id_fkey';
+            columns: ['expense_id'];
+            isOneToOne: false;
+            referencedRelation: 'expenses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expense_shares_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          amount_cents: number;
+          book_id: string;
+          category: Database['public']['Enums']['expense_category'];
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          paid_by: string;
+          spent_on: string;
+          split_mode: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          book_id: string;
+          category?: Database['public']['Enums']['expense_category'];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          paid_by: string;
+          spent_on?: string;
+          split_mode?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          book_id?: string;
+          category?: Database['public']['Enums']['expense_category'];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          paid_by?: string;
+          spent_on?: string;
+          split_mode?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'expenses_book_id_fkey';
+            columns: ['book_id'];
+            isOneToOne: false;
+            referencedRelation: 'expense_books';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expenses_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'expenses_paid_by_fkey';
+            columns: ['paid_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       friendships: {
         Row: {
           created_at: string;
@@ -1019,9 +1218,27 @@ export type Database = {
     };
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: Json };
+      add_expense: {
+        Args: {
+          p_amount_cents: number;
+          p_amounts?: number[];
+          p_beneficiaries: string[];
+          p_book_id: string;
+          p_category?: Database['public']['Enums']['expense_category'];
+          p_paid_by: string;
+          p_spent_on?: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
+      add_settlement: {
+        Args: { p_amount_cents: number; p_book_id: string; p_from: string; p_to: string };
+        Returns: string;
+      };
       are_connected: { Args: { user_a: string; user_b: string }; Returns: boolean };
       are_friends: { Args: { user_a: string; user_b: string }; Returns: boolean };
       block_user: { Args: { p_user_id: string }; Returns: undefined };
+      book_event_id: { Args: { p_book_id: string }; Returns: string };
       can_access_chat_folder: { Args: { p_folder: string }; Returns: boolean };
       can_manage_group_folder: { Args: { p_folder: string }; Returns: boolean };
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
@@ -1044,6 +1261,7 @@ export type Database = {
         };
         Returns: string;
       };
+      create_expense_book: { Args: { p_currency?: string; p_event_id: string }; Returns: string };
       create_group: {
         Args: { p_color?: string; p_description?: string; p_name: string };
         Returns: string;
@@ -1056,8 +1274,10 @@ export type Database = {
         }[];
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
+      delete_expense: { Args: { p_expense_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
       delete_message: { Args: { p_message_id: string }; Returns: undefined };
+      delete_settlement: { Args: { p_settlement_id: string }; Returns: undefined };
       find_profile_by_username: {
         Args: { search_username: string };
         Returns: {
@@ -1089,6 +1309,28 @@ export type Database = {
           starts_at: string;
           status: Database['public']['Enums']['event_status'];
           title: string;
+        }[];
+      };
+      get_expense_balances: {
+        Args: { p_book_id: string };
+        Returns: {
+          avatar_path: string;
+          balance_cents: number;
+          display_name: string;
+          owed_cents: number;
+          paid_cents: number;
+          received_cents: number;
+          sent_cents: number;
+          user_id: string;
+        }[];
+      };
+      get_expense_book: {
+        Args: { p_event_id: string };
+        Returns: {
+          currency: string;
+          expense_count: number;
+          id: string;
+          total_cents: number;
         }[];
       };
       get_invite: {
@@ -1157,6 +1399,7 @@ export type Database = {
       is_conversation_member: { Args: { p_conversation_id: string }; Returns: boolean };
       is_event_organizer: { Args: { p_event_id: string }; Returns: boolean };
       is_event_participant: { Args: { p_event_id: string }; Returns: boolean };
+      is_expense_participant: { Args: { p_event_id: string; p_user_id: string }; Returns: boolean };
       is_group_admin: { Args: { p_group_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
@@ -1190,6 +1433,21 @@ export type Database = {
           status: string;
           user_id: string;
           username: string;
+        }[];
+      };
+      list_expenses: {
+        Args: { p_book_id: string };
+        Returns: {
+          amount_cents: number;
+          category: Database['public']['Enums']['expense_category'];
+          created_at: string;
+          id: string;
+          paid_by: string;
+          payer_name: string;
+          shares: Json;
+          spent_on: string;
+          split_mode: string;
+          title: string;
         }[];
       };
       list_group_members: {
@@ -1347,6 +1605,18 @@ export type Database = {
           precision_level: Database['public']['Enums']['location_precision'];
         }[];
       };
+      list_settlements: {
+        Args: { p_book_id: string };
+        Returns: {
+          amount_cents: number;
+          created_at: string;
+          from_name: string;
+          from_user: string;
+          id: string;
+          to_name: string;
+          to_user: string;
+        }[];
+      };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
@@ -1421,6 +1691,19 @@ export type Database = {
         };
         Returns: undefined;
       };
+      update_expense: {
+        Args: {
+          p_amount_cents: number;
+          p_amounts?: number[];
+          p_beneficiaries: string[];
+          p_category?: Database['public']['Enums']['expense_category'];
+          p_expense_id: string;
+          p_paid_by: string;
+          p_spent_on?: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
       update_live_position: {
         Args: {
           p_accuracy_m?: number;
@@ -1446,6 +1729,8 @@ export type Database = {
     Enums: {
       conversation_type: 'event' | 'group' | 'direct';
       event_status: 'scheduled' | 'cancelled';
+      expense_category:
+        'food' | 'drinks' | 'transport' | 'lodging' | 'activity' | 'shopping' | 'other';
       friendship_status: 'pending' | 'accepted';
       group_role: 'owner' | 'admin' | 'member';
       invitation_status: 'pending' | 'accepted' | 'declined' | 'cancelled';
@@ -1462,7 +1747,8 @@ export type Database = {
         | 'event_reminder'
         | 'chat_message'
         | 'location_share_started'
-        | 'location_share_ended';
+        | 'location_share_ended'
+        | 'expense_added';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -1583,6 +1869,7 @@ export const Constants = {
     Enums: {
       conversation_type: ['event', 'group', 'direct'],
       event_status: ['scheduled', 'cancelled'],
+      expense_category: ['food', 'drinks', 'transport', 'lodging', 'activity', 'shopping', 'other'],
       friendship_status: ['pending', 'accepted'],
       group_role: ['owner', 'admin', 'member'],
       invitation_status: ['pending', 'accepted', 'declined', 'cancelled'],
@@ -1600,6 +1887,7 @@ export const Constants = {
         'chat_message',
         'location_share_started',
         'location_share_ended',
+        'expense_added',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

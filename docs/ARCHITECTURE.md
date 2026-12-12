@@ -353,3 +353,15 @@ Profil → Application : version installée + « Rechercher une mise à jour »
 | Installation par-dessus | `versionCode` Android et `buildNumber` iOS sont dérivés de la version (1.2.0 donne 10200), et la clé de signature est identique d'une release à l'autre                                                                                         |
 | « Plus tard »           | Masque cette version précise ; la suivante sera proposée                                                                                                                                                                                        |
 | iOS                     | Pas de proposition : les mises à jour passent par TestFlight ou l'App Store                                                                                                                                                                     |
+
+## 22. Dépenses partagées (type Tricount)
+
+Feature `src/features/expenses` ; écrans `events/[eventId]/expenses/{index,new,[expenseId]}`. On y accède par le bouton « Dépenses partagées » de la sortie.
+
+| Sujet    | Choix                                                                                                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Montants | Entiers en centimes de bout en bout, donc aucune erreur d'arrondi. Saisie au format français (`parseAmount` : « 12,50 ») et affichage avec `Intl.NumberFormat('fr-FR')`       |
+| Devise   | Une par carnet, choisie à la création. Pas de conversion (choix assumé : une sortie a une devise)                                                                             |
+| Règles   | Côté serveur (fonctions SQL) : participants valides, parts dont la somme égale le total, montants positifs. Le formulaire valide la même chose pour donner un retour immédiat |
+| Soldes   | Calculés en SQL (source de vérité) ; les remboursements suggérés sont calculés dans l'app, par une fonction pure testée                                                       |
+| Paiement | Amigo ne transfère pas d'argent. On marque « Remboursé » une fois le virement fait par un autre moyen                                                                         |
