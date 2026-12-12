@@ -20,6 +20,10 @@ const IS_PROD = APP_ENV === 'production';
 
 const BUNDLE_ID = IS_PROD ? 'com.amigomap.app' : 'com.amigomap.app.dev';
 
+/** Numéro de build dérivé de la version : 1.1.0 → 10100 (toujours croissant). */
+const [MAJOR = 0, MINOR = 0, PATCH = 0] = packageJson.version.split('.').map(Number);
+const BUILD_NUMBER = MAJOR * 10000 + MINOR * 100 + PATCH;
+
 /**
  * Connexion Google : le plugin natif n'est ajouté que si le schéma d'URL iOS
  * (« com.googleusercontent.apps.… », fourni par la console Google Cloud) est
@@ -43,12 +47,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   platforms: ['ios', 'android'],
   ios: {
     bundleIdentifier: BUNDLE_ID,
+    buildNumber: String(BUILD_NUMBER),
     supportsTablet: true,
     // « Se connecter avec Apple » (obligatoire sur iOS dès qu'un login social est proposé).
     usesAppleSignIn: true,
   },
   android: {
     package: BUNDLE_ID,
+    versionCode: BUILD_NUMBER,
     adaptiveIcon: {
       backgroundColor: '#1159A8',
       foregroundImage: './assets/images/android-icon-foreground.png',
