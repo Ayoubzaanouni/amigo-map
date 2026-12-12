@@ -284,3 +284,13 @@ Migration `20261225100000_user_statuses.sql`.
 - `list_statuses()` renvoie les statuts en cours des relations (`are_connected` : amis et membres d'un groupe commun, hors blocage).
 - Tâche pg_cron `purge-expired-statuses` (chaque heure) : suppression des statuts expirés.
 - Tests : `018_user_statuses.test.sql`.
+
+## Sorties : « Qui ramène quoi ? » (implémenté)
+
+Migration `20261226100000_event_items.sql`.
+
+- `event_items` : libellé (≤ 100), auteur, personne qui s'en charge (`assigned_to`), case cochée (`done`). 100 éléments au plus par sortie.
+- Lecture et écriture réservées à l'organisateur et aux invités qui n'ont pas refusé (`is_expense_participant`). Aucune modification après l'annulation de la sortie.
+- `add_event_item(event, label, assign_to_me)`, `claim_event_item(item, claim)` (on ne prend pas un élément déjà pris, on ne désiste que soi-même, et se désister décoche l'élément), `set_event_item_done(item, done)`, `delete_event_item(item)` (auteur ou organisateur), `list_event_items(event)`.
+- Suppression d'un compte : `created_by` et `assigned_to` passent à `null`.
+- Tests : `019_event_items.test.sql`.

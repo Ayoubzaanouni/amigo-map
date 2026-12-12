@@ -19,6 +19,7 @@ export default function EventsStackLayout() {
       <Stack.Screen name="[eventId]/edit" options={{ title: 'Modifier la sortie' }} />
       <Stack.Screen name="[eventId]/invite" options={{ title: 'Inviter' }} />
       <Stack.Screen name="[eventId]/expenses/index" options={{ title: 'Dépenses partagées' }} />
+      <Stack.Screen name="[eventId]/items" options={{ title: 'Qui ramène quoi ?' }} />
       <Stack.Screen
         name="[eventId]/expenses/new"
         options={{ title: 'Nouvelle dépense', presentation: 'modal' }}
