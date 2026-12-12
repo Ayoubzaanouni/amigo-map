@@ -14,6 +14,9 @@ export function routeForNotification(
     return { pathname: '/messages/[conversationId]', params: { conversationId } };
   }
   const eventId = str('eventId');
+  if (eventId && data.expenses === true) {
+    return { pathname: '/events/[eventId]/expenses', params: { eventId } };
+  }
   if (eventId) {
     return { pathname: '/events/[eventId]', params: { eventId } };
   }

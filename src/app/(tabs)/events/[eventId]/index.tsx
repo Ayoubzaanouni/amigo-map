@@ -20,6 +20,7 @@ import {
 import { toAppError } from '@/errors';
 import { getActionErrorMessage } from '@/features/auth';
 import { useEventConversation } from '@/features/chat';
+import { formatMoney, useExpenseBook } from '@/features/expenses';
 import {
   formatEventWhen,
   RSVP_TONES,
@@ -53,6 +54,7 @@ export default function EventDetailScreen() {
   const cancel = useCancelEvent();
   const remove = useDeleteEvent();
   const conversation = useEventConversation(eventId);
+  const expenseBook = useExpenseBook(eventId);
   const [qrVisible, setQrVisible] = useState(false);
   const error = [respond, cancel, remove].map((m) => getActionErrorMessage(m.error)).find(Boolean);
 
@@ -145,6 +147,21 @@ export default function EventDetailScreen() {
                 pathname: '/messages/[conversationId]',
                 params: { conversationId: conversation.data! },
               })
+            }
+          />
+        ) : null}
+
+        {e.myStatus !== 'declined' ? (
+          <Button
+            variant="secondary"
+            icon="celebration"
+            label={
+              expenseBook.data
+                ? `Dépenses partagées · ${formatMoney(expenseBook.data.totalCents, expenseBook.data.currency)}`
+                : 'Partager les dépenses (Tricount)'
+            }
+            onPress={() =>
+              router.push({ pathname: '/events/[eventId]/expenses', params: { eventId } })
             }
           />
         ) : null}

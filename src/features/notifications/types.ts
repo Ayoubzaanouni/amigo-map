@@ -8,7 +8,8 @@ export type NotificationType =
   | 'event_reminder'
   | 'chat_message'
   | 'location_share_started'
-  | 'location_share_ended';
+  | 'location_share_ended'
+  | 'expense_added';
 
 export interface AppNotification {
   id: string;

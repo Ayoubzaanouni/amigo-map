@@ -6,6 +6,10 @@ describe('routeForNotification', () => {
       { conversationId: 'c1', eventId: 'e1' },
       { pathname: '/messages/[conversationId]', params: { conversationId: 'c1' } },
     ],
+    [
+      { eventId: 'e1', expenses: true },
+      { pathname: '/events/[eventId]/expenses', params: { eventId: 'e1' } },
+    ],
     [{ eventId: 'e1' }, { pathname: '/events/[eventId]', params: { eventId: 'e1' } }],
     [{ groupId: 'g1', invitationId: 'i1' }, '/groups'],
     [{ groupId: 'g1' }, { pathname: '/groups/[groupId]', params: { groupId: 'g1' } }],

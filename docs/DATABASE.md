@@ -182,3 +182,22 @@ Tests : `008_invite_links.test.sql` (24 assertions), 186 au total.
 | Triggers `*_enforce_blocks`                                                             | Garde-fous à l'insertion : amitiés, invitations de groupe et de sortie, destinataires de partage                                                              |
 
 Tests : `009_moderation.test.sql` (24 assertions), 212 au total.
+
+## Dépenses partagées (implémenté)
+
+Migration `20261217100000_expenses.sql`. Un carnet par sortie, fonctionnant comme Tricount.
+
+| Table                 | Rôle                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `expense_books`       | Carnet d'une sortie (`event_id` unique) et sa devise (code ISO à 3 lettres)                                         |
+| `expenses`            | Dépense : titre, montant en **centimes** (`bigint`), payeur, catégorie, date, mode de partage (`equal` / `amounts`) |
+| `expense_shares`      | Part de chaque bénéficiaire (centimes). La somme des parts égale toujours le montant                                |
+| `expense_settlements` | Remboursement enregistré : « A a remboursé X à B »                                                                  |
+
+- **Qui participe** : l'organisateur et les invités qui n'ont pas refusé (`is_expense_participant`). Ils sont les seuls à pouvoir être payeurs ou bénéficiaires.
+- **Lecture** : participants de la sortie (RLS). **Écriture** : uniquement par fonctions (`create_expense_book`, `add_expense`, `update_expense`, `delete_expense`, `add_settlement`, `delete_settlement`). Tout participant peut corriger une dépense, comme dans Tricount.
+- **Partage égal** : division entière ; les centimes restants vont aux premiers identifiants dans l'ordre croissant. L'app fait le même calcul pour son aperçu (`splitEqually`).
+- **Solde** = payé − parts dues + remboursements envoyés − remboursements reçus (`get_expense_balances`). La somme des soldes vaut toujours 0.
+- **Remboursements suggérés** : calculés dans l'app (`suggestSettlements`). L'algorithme associe le plus gros débiteur au plus gros créancier, ce qui donne au plus n − 1 virements.
+- **Intégration** : chaque dépense ajoutée produit un message système dans la conversation de la sortie et une notification `expense_added` pour chaque bénéficiaire.
+- Tests : `supabase/tests/010_expenses.test.sql` (29 assertions), 241 au total. Données de démo : le dîner au Marais a un carnet (Alice +50 €, Bruno −20 €, Chloé −30 €).
