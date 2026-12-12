@@ -60,6 +60,7 @@ export const ICONS = {
   sos: { ios: 'sos', android: 'sos' },
   place: { ios: 'house', android: 'home_pin' },
   phone: { ios: 'phone.fill', android: 'call' },
+  poll: { ios: 'chart.bar', android: 'poll' },
 } as const satisfies Record<string, SymbolName>;
 
 export type IconName = keyof typeof ICONS;

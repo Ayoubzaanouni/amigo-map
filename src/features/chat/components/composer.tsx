@@ -8,6 +8,7 @@ export interface ComposerProps {
   sending: boolean;
   onSend: (text: string) => void;
   onPickImage: () => void;
+  onCreatePoll?: () => void;
   disabled?: boolean;
   /** Message auquel on répond (bandeau au-dessus de la saisie). */
   replyTo?: { senderName: string; text: string } | null;
@@ -19,6 +20,7 @@ export function Composer({
   sending,
   onSend,
   onPickImage,
+  onCreatePoll,
   disabled,
   replyTo,
   onCancelReply,
@@ -78,9 +80,19 @@ export function Composer({
           accessibilityLabel="Envoyer une photo"
           disabled={disabled}
           onPress={onPickImage}
-          style={{ padding: theme.spacing.sm }}>
+          style={{ paddingVertical: theme.spacing.sm, paddingLeft: theme.spacing.xs }}>
           <Icon name="image" color="primary" />
         </Pressable>
+        {onCreatePoll ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Créer un sondage"
+            disabled={disabled}
+            onPress={onCreatePoll}
+            style={{ paddingVertical: theme.spacing.sm }}>
+            <Icon name="poll" color="primary" />
+          </Pressable>
+        ) : null}
         <TextInput
           accessibilityLabel="Votre message"
           placeholder="Votre message"

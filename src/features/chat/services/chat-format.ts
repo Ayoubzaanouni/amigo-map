@@ -1,4 +1,11 @@
-import type { ChatItem, Conversation, Message, MessageQuote, MessageReaction } from '../types';
+import type {
+  ChatItem,
+  Conversation,
+  Message,
+  MessageQuote,
+  MessageReaction,
+  Poll,
+} from '../types';
 
 const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -22,7 +29,13 @@ export function conversationPreview(c: Conversation): string {
   if (!c.lastMessageKind) return 'Aucun message';
   if (c.lastMessageKind === 'system') return c.lastMessageBody ?? '';
   const content =
-    c.lastMessageKind === 'image' ? 'Photo' : (c.lastMessageBody ?? 'Message supprimé');
+    c.lastMessageKind === 'image'
+      ? 'Photo'
+      : c.lastMessageBody === null
+        ? 'Message supprimé'
+        : c.lastMessageKind === 'poll'
+          ? `Sondage : ${c.lastMessageBody}`
+          : c.lastMessageBody;
   return c.lastSenderName ? `${c.lastSenderName} : ${content}` : content;
 }
 
@@ -67,7 +80,10 @@ export function buildChatItems(
 /** Texte court d'un message cité (bandeau de réponse). */
 export function quoteText(quote: Pick<MessageQuote, 'available' | 'kind' | 'body'>): string {
   if (!quote.available) return 'Message indisponible';
-  if (quote.body) return quote.body.length > 120 ? `${quote.body.slice(0, 119)}…` : quote.body;
+  if (quote.body) {
+    const text = quote.kind === 'poll' ? `Sondage : ${quote.body}` : quote.body;
+    return text.length > 120 ? `${text.slice(0, 119)}…` : text;
+  }
   return quote.kind === 'image' ? 'Photo' : '';
 }
 
@@ -89,4 +105,60 @@ export function toggleReaction(
     return next.map((r) => (r.emoji === emoji ? { ...r, count: r.count + 1, mine: true } : r));
   }
   return [...next, { emoji, count: 1, mine: true }];
+}
+
+/**
+ * Nouvelle sélection après un appui sur une option : choix unique (un autre
+ * choix remplace, le même retire) ou multiple (bascule de l'option).
+ */
+export function nextPollSelection(poll: Poll, optionId: string): string[] {
+  const selected = poll.options.filter((o) => o.mine).map((o) => o.id);
+  if (selected.includes(optionId)) return selected.filter((id) => id !== optionId);
+  return poll.allowMultiple ? [...selected, optionId] : [optionId];
+}
+
+/** Applique localement un vote (mise à jour optimiste). */
+export function applyPollVote(poll: Poll, optionIds: readonly string[], voterName: string): Poll {
+  const hadVoted = poll.options.some((o) => o.mine);
+  const options = poll.options.map((o) => {
+    const wasMine = o.mine;
+    const isMine = optionIds.includes(o.id);
+    if (wasMine === isMine) return o;
+    return isMine
+      ? { ...o, mine: true, votes: o.votes + 1, voters: [...o.voters, voterName] }
+      : {
+          ...o,
+          mine: false,
+          votes: o.votes - 1,
+          voters: removeOnce(o.voters, voterName),
+        };
+  });
+  const votesNow = optionIds.length > 0;
+  const voterCount = poll.voterCount + (votesNow && !hadVoted ? 1 : !votesNow && hadVoted ? -1 : 0);
+  return { ...poll, options, voterCount };
+}
+
+function removeOnce(list: readonly string[], value: string): string[] {
+  const index = list.lastIndexOf(value);
+  return index === -1 ? [...list] : [...list.slice(0, index), ...list.slice(index + 1)];
+}
+
+/** Part des votants ayant choisi l'option (0–100, arrondi). */
+export function pollShare(poll: Poll, votes: number): number {
+  return poll.voterCount === 0 ? 0 : Math.round((votes / poll.voterCount) * 100);
+}
+
+/** Valide et nettoie les options saisies : non vides, sans doublon. */
+export function cleanPollOptions(options: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of options) {
+    const label = raw.trim();
+    const key = label.toLocaleLowerCase('fr-FR');
+    if (label && !seen.has(key)) {
+      seen.add(key);
+      result.push(label);
+    }
+  }
+  return result;
 }

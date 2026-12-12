@@ -262,3 +262,15 @@ Migration `20261223100000_message_reactions_replies.sql`.
 - Temps réel : réagir met à jour `messages.updated_at`. Les abonnés de la conversation reçoivent ce changement par la publication déjà filtrée par la RLS. Les réactions ne sont pas publiées directement, car Realtime n'applique pas la RLS aux suppressions.
 - `delete_message` retire aussi les réactions du message.
 - Tests : `016_message_reactions_replies.test.sql`.
+
+## Sondages dans le chat (implémenté)
+
+Migrations `20261224100000_polls_enum.sql` (valeur `poll` de `message_kind`, dans un fichier séparé car une valeur d'enum n'est utilisable qu'une fois sa transaction validée) et `20261224100100_polls.sql`.
+
+- `polls` (lié à un message `kind = 'poll'`, `body` = la question), `poll_options` (2 à 10, sans doublon, ordre conservé), `poll_votes` (PK `option_id`, `user_id`). Lecture réservée aux membres de la conversation (RLS). Aucune écriture directe.
+- `create_poll(conversation, question, options[], allow_multiple)` : mêmes règles d'envoi qu'un message (membre, pas de blocage en discussion privée). Les options vides et les doublons (insensibles à la casse) sont ignorés.
+- `vote_poll(poll, option_ids[])` remplace ses votes (tableau vide = retirer son vote). Un seul choix si `allow_multiple` est faux. Refusé après la clôture ou la suppression du message.
+- `close_poll(poll)` : réservé à l'auteur.
+- `list_messages` renvoie `poll` (jsonb : question, options avec nombre de voix, votants et son propre choix, nombre de votants). Voter ou clore met à jour `messages.updated_at` pour le temps réel.
+- La notification d'un sondage est « Sondage : question ».
+- Tests : `017_polls.test.sql`.

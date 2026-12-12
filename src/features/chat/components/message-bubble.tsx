@@ -5,6 +5,7 @@ import { AppText, Avatar } from '@/components/ui';
 import { useTheme } from '@/theme';
 
 import { formatMessageTime, quoteText } from '../services/chat-format';
+import { PollCard } from './poll-card';
 import type { Message, MessageQuote, MessageReaction } from '../types';
 
 export interface MessageBubbleProps {
@@ -15,6 +16,8 @@ export interface MessageBubbleProps {
   onLongPress?: () => void;
   /** Appui sur une réaction existante (ajoute ou retire la sienne). */
   onReact?: (emoji: string) => void;
+  /** Appui sur une option de sondage. */
+  onVote?: (optionId: string) => void;
 }
 
 /** Bulle de message (texte, photo) ou ligne d'information système. */
@@ -25,6 +28,7 @@ export function MessageBubble({
   imageUrl,
   onLongPress,
   onReact,
+  onVote,
 }: MessageBubbleProps) {
   const theme = useTheme();
 
@@ -111,7 +115,9 @@ export function MessageBubble({
                   />
                 )
               ) : null}
-              {message.body ? (
+              {message.poll ? (
+                <PollCard poll={message.poll} mine={mine} onVote={onVote} />
+              ) : message.body ? (
                 <AppText
                   color={textColor}
                   style={{ paddingHorizontal: message.kind === 'image' ? 8 : 0 }}>

@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -25,8 +25,10 @@ import {
   buildChatItems,
   Composer,
   MessageBubble,
+  nextPollSelection,
   quoteText,
   REACTION_EMOJIS,
+  useClosePoll,
   useConversations,
   useDeleteMessage,
   useMarkConversationRead,
@@ -35,9 +37,11 @@ import {
   useSendMessage,
   useSignedImageUrls,
   useToggleReaction,
+  useVotePoll,
   type Message,
 } from '@/features/chat';
 import { ReportSheet, useModerationActions, type ModerationTarget } from '@/features/moderation';
+import { useMyProfile } from '@/features/profile';
 import { useTheme } from '@/theme';
 
 export default function ConversationScreen() {
@@ -53,11 +57,14 @@ export default function ConversationScreen() {
   const deleteMessage = useDeleteMessage(conversationId);
   const markRead = useMarkConversationRead(conversationId);
   const react = useToggleReaction(conversationId);
+  const profile = useMyProfile();
+  const vote = useVotePoll(conversationId, profile.data?.displayName ?? 'Vous');
+  const closePoll = useClosePoll(conversationId);
   const [selected, setSelected] = useState<Message | null>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
   const moderation = useModerationActions(setReportTarget);
-  const error = [send, sendImage, deleteMessage, react]
+  const error = [send, sendImage, deleteMessage, react, vote, closePoll]
     .map((m) => getActionErrorMessage(m.error))
     .find(Boolean);
 
@@ -138,6 +145,15 @@ export default function ConversationScreen() {
                   : undefined
               }
               onReact={(emoji) => react.mutate({ messageId: item.message.id, emoji })}
+              onVote={(optionId) => {
+                const poll = item.message.poll;
+                if (!poll) return;
+                vote.mutate({
+                  messageId: item.message.id,
+                  pollId: poll.id,
+                  optionIds: nextPollSelection(poll, optionId),
+                });
+              }}
             />
           )
         }
@@ -151,6 +167,9 @@ export default function ConversationScreen() {
             setReplyTo(null);
           }}
           onPickImage={() => sendImage.mutate(undefined)}
+          onCreatePoll={() =>
+            router.push({ pathname: '/messages/[conversationId]/poll', params: { conversationId } })
+          }
           replyTo={
             replyTo
               ? {
@@ -188,6 +207,14 @@ export default function ConversationScreen() {
                       {
                         label: 'Copier le texte',
                         onPress: () => void Clipboard.setStringAsync(selected.body ?? ''),
+                      },
+                    ]
+                  : []),
+                ...(selected.poll?.mine && !selected.poll.closed
+                  ? [
+                      {
+                        label: 'Clore le sondage',
+                        onPress: () => closePoll.mutate(selected.poll!.id),
                       },
                     ]
                   : []),
