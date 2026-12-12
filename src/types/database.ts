@@ -1134,9 +1134,9 @@ export type Database = {
           id: string;
           image_path: string | null;
           kind: Database['public']['Enums']['message_kind'];
-          reactions_updated_at: string | null;
           reply_to_id: string | null;
           sender_id: string | null;
+          updated_at: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1148,9 +1148,9 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           kind?: Database['public']['Enums']['message_kind'];
-          reactions_updated_at?: string | null;
           reply_to_id?: string | null;
           sender_id?: string | null;
+          updated_at?: string | null;
         };
         Update: {
           body?: string | null;
@@ -1161,9 +1161,9 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           kind?: Database['public']['Enums']['message_kind'];
-          reactions_updated_at?: string | null;
           reply_to_id?: string | null;
           sender_id?: string | null;
+          updated_at?: string | null;
         };
         Relationships: [
           {

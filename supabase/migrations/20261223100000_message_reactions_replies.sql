@@ -7,7 +7,7 @@
 --    supprimé, masqué par la modération ou écrit par une personne bloquée, la
 --    citation apparaît « indisponible » (son contenu n'est jamais renvoyé).
 --  - Supprimer un message retire aussi ses réactions.
---  - Temps réel : réagir met à jour messages.reactions_updated_at ; les abonnés
+--  - Temps réel : réagir met à jour messages.updated_at ; les abonnés
 --    à la conversation (déjà filtrés par la RLS) reçoivent ce changement. Les
 --    réactions ne sont pas publiées directement (les suppressions Realtime ne
 --    passent pas par la RLS).
@@ -15,7 +15,7 @@
 
 alter table public.messages
   add column reply_to_id uuid references public.messages (id) on delete set null,
-  add column reactions_updated_at timestamptz;
+  add column updated_at timestamptz;
 
 create table public.message_reactions (
   message_id uuid not null references public.messages (id) on delete cascade,
@@ -65,7 +65,7 @@ begin
   select r.emoji into current_emoji
   from public.message_reactions r where r.message_id = p_message_id and r.user_id = auth.uid();
 
-  update public.messages set reactions_updated_at = now() where id = p_message_id;
+  update public.messages set updated_at = now() where id = p_message_id;
 
   if current_emoji = emoji then
     delete from public.message_reactions where message_id = p_message_id and user_id = auth.uid();

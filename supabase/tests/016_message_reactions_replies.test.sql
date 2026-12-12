@@ -19,7 +19,7 @@ select public.send_message(:'dm', 'On se voit ce soir ?') as m1 \gset
 -- ===== Réactions ==============================================================
 select tests.authenticate_as(:'b_id');
 select is(public.toggle_message_reaction(:'m1', '👍'), '👍', 'réaction ajoutée');
-select isnt((select reactions_updated_at from public.messages where id = :'m1'), null, 'le message est touché pour le temps réel');
+select isnt((select updated_at from public.messages where id = :'m1'), null, 'le message est touché pour le temps réel');
 select is(
   (select reactions from public.list_messages(:'dm') where id = :'m1'),
   '[{"emoji": "👍", "count": 1, "mine": true}]'::jsonb,
