@@ -57,6 +57,7 @@ Deno.serve(
       const emergencyContacts = await select('emergency_contacts', 'owner_id');
       const sosAlerts = await select('sos_alerts');
       const savedPlaces = await select('saved_places', 'owner_id');
+      const status = await select('user_statuses');
       const expensesPaid = await select('expenses', 'paid_by');
       const expenseShares = await select('expense_shares');
       const settlementsSent = await select('expense_settlements', 'from_user');
@@ -102,6 +103,7 @@ Deno.serve(
         emergency_contacts: emergencyContacts,
         sos_alerts: sosAlerts,
         saved_places: savedPlaces,
+        status,
         expenses_paid: expensesPaid,
         expense_shares: expenseShares,
         expense_settlements: { sent: settlementsSent, received: settlementsReceived },

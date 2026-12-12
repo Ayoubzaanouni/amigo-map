@@ -1676,6 +1676,42 @@ export type Database = {
           },
         ];
       };
+      user_statuses: {
+        Row: {
+          emoji: string;
+          expires_at: string;
+          last_notified_at: string | null;
+          text: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          emoji: string;
+          expires_at: string;
+          last_notified_at?: string | null;
+          text?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          emoji?: string;
+          expires_at?: string;
+          last_notified_at?: string | null;
+          text?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_statuses_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1709,6 +1745,7 @@ export type Database = {
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_poll: { Args: { p_poll_id: string }; Returns: undefined };
       create_event: {
         Args: {
@@ -2179,11 +2216,25 @@ export type Database = {
           user_id: string;
         }[];
       };
+      list_statuses: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          display_name: string;
+          emoji: string;
+          expires_at: string;
+          text: string;
+          updated_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       mute_place_alert: { Args: { p_place_id: string }; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_expired_statuses: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_old_check_ins: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_sos_alerts: { Args: Record<PropertyKey, never>; Returns: undefined };
       register_device: {
@@ -2263,6 +2314,10 @@ export type Database = {
           p_user_id: string;
         };
         Returns: undefined;
+      };
+      set_my_status: {
+        Args: { p_emoji: string; p_expires_at: string; p_notify_friends?: boolean; p_text: string };
+        Returns: number;
       };
       start_location_share: {
         Args: { p_duration_minutes?: number; p_group_id?: string; p_recipient_ids?: string[] };
@@ -2363,7 +2418,8 @@ export type Database = {
         | 'sos_resolved'
         | 'emergency_contact_added'
         | 'place_arrival'
-        | 'place_departure';
+        | 'place_departure'
+        | 'friend_status';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -2511,6 +2567,7 @@ export const Constants = {
         'emergency_contact_added',
         'place_arrival',
         'place_departure',
+        'friend_status',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

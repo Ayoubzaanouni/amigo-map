@@ -274,3 +274,13 @@ Migrations `20261224100000_polls_enum.sql` (valeur `poll` de `message_kind`, dan
 - `list_messages` renvoie `poll` (jsonb : question, options avec nombre de voix, votants et son propre choix, nombre de votants). Voter ou clore met à jour `messages.updated_at` pour le temps réel.
 - La notification d'un sondage est « Sondage : question ».
 - Tests : `017_polls.test.sql`.
+
+## Statut « dispo » (implémenté)
+
+Migration `20261225100000_user_statuses.sql`.
+
+- `user_statuses` (PK `user_id`) : emoji, texte facultatif (≤ 80), date de fin (5 min à 7 jours). La table n'est lisible que par son auteur.
+- `set_my_status(emoji, text, expires_at, notify_friends)` publie ou remplace le statut. Avec `notify_friends`, les **amis** (pas les simples co-membres) reçoivent une notification `friend_status`, au plus une toutes les 3 heures. La fonction renvoie le nombre d'amis prévenus. `clear_my_status()` efface le statut.
+- `list_statuses()` renvoie les statuts en cours des relations (`are_connected` : amis et membres d'un groupe commun, hors blocage).
+- Tâche pg_cron `purge-expired-statuses` (chaque heure) : suppression des statuts expirés.
+- Tests : `018_user_statuses.test.sql`.

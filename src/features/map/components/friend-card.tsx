@@ -23,6 +23,8 @@ export interface FriendCardProps {
   /** Ouvrir une discussion privée. */
   onMessage?: () => void;
   requestCheckInState?: { pending: boolean; done: boolean; error: string | null };
+  /** Statut en cours (« 🍻 Dispo pour un verre · jusqu’à 23:59 »). */
+  status?: string | null;
 }
 
 /** Fiche affichée quand on touche un ami sur la carte. */
@@ -35,6 +37,7 @@ export function FriendCard({
   onRequestCheckIn,
   requestCheckInState,
   onMessage,
+  status,
 }: FriendCardProps) {
   const theme = useTheme();
   return (
@@ -47,6 +50,17 @@ export function FriendCard({
         </View>
         <Button variant="ghost" icon="close" label="Fermer" fullWidth={false} onPress={onClose} />
       </View>
+      {status ? (
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.md,
+            paddingVertical: theme.spacing.sm,
+            borderRadius: theme.radius.md,
+            backgroundColor: theme.colors.primaryMuted,
+          }}>
+          <AppText color="primary">{status}</AppText>
+        </View>
+      ) : null}
       <AppText variant="bodyStrong">{formatPlace(location)}</AppText>
       {location.addressLine ? <AppText>{location.addressLine}</AppText> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
