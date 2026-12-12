@@ -326,3 +326,11 @@ Scanner (expo-camera) ou ouverture du lien ──▶ écran invite/[token]
 | Sécurité        | Jeton non devinable, table sans accès direct, aperçu explicite avant acceptation, « Nouveau lien » révoque l'ancien                                                                                                                       |
 | Confidentialité | Rejoindre un groupe ne partage jamais SA localisation. On voit celle des membres qui ont autorisé ce groupe                                                                                                                               |
 | Lien            | Schéma de l'app (`amigomap://`). Sans domaine web, un lien collé dans certaines messageries n'est pas cliquable : le QR code reste la voie la plus fiable. Évolution possible : une page web de redirection (Universal Links / App Links) |
+
+## 20. Modération : signaler et bloquer
+
+- **Feature `moderation`** : `ReportSheet` (motif, précisions, « bloquer aussi ») et `useModerationActions`, qui ajoute « Signaler » et « Bloquer » aux feuilles d'actions existantes. Accessible depuis un message (appui long), un membre de groupe ou un ami. La liste des personnes bloquées est dans Profil → Données et confidentialité.
+- **Serveur** : `user_blocks`, `user_reports`, `messages.hidden_at`. Le blocage est appliqué :
+  1. dans les fonctions de visibilité (`are_connected`, `location_access_level`, `can_see_live_position`, `list_messages`, notifications de messages) ;
+  2. par des triggers `before insert` sur les amitiés (refus), les invitations et les destinataires de partage (personne ignorée). Toutes les voies d'entrée sont ainsi couvertes, y compris les liens d'invitation.
+- Procédure de traitement des signalements : [MODERATION.md](MODERATION.md).

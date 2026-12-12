@@ -38,6 +38,7 @@ Deno.serve(
       const locationGrants = await rpc('list_my_location_grants');
       const activeLocationShares = await rpc('list_my_active_shares');
       const inviteLinks = await rpc('list_my_invite_links');
+      const blockedUsers = await rpc('list_blocked_users');
       const select = async (table: string, column = 'user_id') => {
         const { data, error } = await client.from(table).select('*').eq(column, userId);
         if (error) throw error;
@@ -76,6 +77,7 @@ Deno.serve(
         location_grants: locationGrants,
         active_location_shares: activeLocationShares,
         invite_links: inviteLinks,
+        blocked_users: blockedUsers,
         events_organized: eventsOrganized,
         event_invitations: eventInvitations,
         notifications,

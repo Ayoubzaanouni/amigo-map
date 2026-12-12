@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import {
+  ActionSheet,
   AppText,
   Avatar,
   Button,
@@ -25,6 +26,7 @@ import {
   type Friendship,
 } from '@/features/friends';
 import { InviteSheet } from '@/features/invites';
+import { ReportSheet, useModerationActions, type ModerationTarget } from '@/features/moderation';
 import { useTheme } from '@/theme';
 import { confirm } from '@/utils/confirm';
 
@@ -38,6 +40,9 @@ export default function FriendsScreen() {
     .map((m) => getActionErrorMessage(m.error))
     .find(Boolean);
   const [qrVisible, setQrVisible] = useState(false);
+  const [optionsFor, setOptionsFor] = useState<Friendship | null>(null);
+  const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
+  const moderation = useModerationActions(setReportTarget);
 
   const all = friendships.data ?? [];
   const incoming = all.filter((f) => f.direction === 'incoming');
@@ -140,19 +145,10 @@ export default function FriendsScreen() {
                     f,
                     <Button
                       variant="ghost"
-                      label="Retirer"
+                      icon="more"
+                      label="Options"
                       fullWidth={false}
-                      onPress={async () => {
-                        if (
-                          await confirm({
-                            title: `Retirer ${f.displayName} de vos amis ?`,
-                            confirmLabel: 'Retirer',
-                            destructive: true,
-                          })
-                        ) {
-                          remove.mutate(f.userId);
-                        }
-                      }}
+                      onPress={() => setOptionsFor(f)}
                     />,
                   ),
                 )}
@@ -180,6 +176,36 @@ export default function FriendsScreen() {
           </>
         )}
       </View>
+      <ActionSheet
+        visible={optionsFor !== null}
+        title={optionsFor?.displayName}
+        onClose={() => setOptionsFor(null)}
+        actions={
+          optionsFor
+            ? [
+                {
+                  label: 'Retirer de mes amis',
+                  onPress: async () => {
+                    if (
+                      await confirm({
+                        title: `Retirer ${optionsFor.displayName} de vos amis ?`,
+                        confirmLabel: 'Retirer',
+                        destructive: true,
+                      })
+                    ) {
+                      remove.mutate(optionsFor.userId);
+                    }
+                  },
+                },
+                ...moderation.actionsFor({
+                  userId: optionsFor.userId,
+                  displayName: optionsFor.displayName,
+                }),
+              ]
+            : []
+        }
+      />
+      <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} />
       <InviteSheet visible={qrVisible} onClose={() => setQrVisible(false)} kind="friend" />
     </Screen>
   );

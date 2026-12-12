@@ -35,6 +35,7 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Sorties               | Organisateur et invités uniquement ; invités = amis ou co-membres                                                                                                      | `006_events_notifications`        |
 | Notifications         | Lecture des siennes uniquement ; création par triggers serveur ; push signé par secret partagé                                                                         | `006_events_notifications` + Deno |
 | Chat                  | Membres uniquement (y compris Realtime) ; écriture par fonction ; photos dans un bucket privé (URL signées)                                                            | `007_chat`                        |
+| Blocage               | Bloquer coupe dans les deux sens : amitié, invitations, partages, localisation, profil ; messages et notifications masqués ; garde-fous par triggers à l'insertion     | `009_moderation`                  |
 | Visiteur non connecté | Aucune fonction exécutable, sauf `is_username_available`                                                                                                               | `001`, `004`                      |
 
 ## Compromis documentés
@@ -57,7 +58,7 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Minimisation        | Pas d'historique de positions, rétentions limitées (voir `DATABASE.md`)                    |
 | Consentement        | Permissions de localisation demandées au moment de l'usage, avec explication               |
 
-Politique de confidentialité destinée aux utilisateurs : [PRIVACY.md](PRIVACY.md).
+Politique de confidentialité destinée aux utilisateurs : [PRIVACY.md](PRIVACY.md) · Conditions d'utilisation : [TERMS.md](TERMS.md) · Modération : [MODERATION.md](MODERATION.md).
 
 ## Signaler une vulnérabilité
 

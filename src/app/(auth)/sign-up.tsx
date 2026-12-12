@@ -1,11 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useForm } from 'react-hook-form';
+import * as WebBrowser from 'expo-web-browser';
 import { View } from 'react-native';
 
 import { FormTextField } from '@/components/form/form-text-field';
-import { Button, EmptyState, InlineMessage, Screen } from '@/components/ui';
+import { AppText, Button, EmptyState, InlineMessage, Screen } from '@/components/ui';
 import { getActionErrorMessage, signUpSchema, useSignUp, type SignUpInput } from '@/features/auth';
+import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import { useTheme } from '@/theme';
 
 export default function SignUpScreen() {
@@ -91,6 +93,25 @@ export default function SignUpScreen() {
           onSubmitEditing={onSubmit}
         />
         {errorMessage ? <InlineMessage tone="error" message={errorMessage} /> : null}
+        <AppText variant="caption" color="textMuted">
+          En créant un compte, vous acceptez les{' '}
+          <AppText
+            variant="caption"
+            color="primary"
+            accessibilityRole="link"
+            onPress={() => void WebBrowser.openBrowserAsync(TERMS_URL)}>
+            conditions d’utilisation
+          </AppText>{' '}
+          (aucun contenu abusif n’est toléré) et la{' '}
+          <AppText
+            variant="caption"
+            color="primary"
+            accessibilityRole="link"
+            onPress={() => void WebBrowser.openBrowserAsync(PRIVACY_URL)}>
+            politique de confidentialité
+          </AppText>
+          .
+        </AppText>
         <Button label="Créer mon compte" loading={signUp.isPending} onPress={onSubmit} />
       </View>
     </Screen>
