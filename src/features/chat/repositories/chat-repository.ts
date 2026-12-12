@@ -6,7 +6,7 @@ import { publicStorageUrl } from '@/lib/supabase/storage';
 import { unwrap } from '@/lib/supabase/unwrap';
 import type { PreparedImage } from '@/services/images';
 
-import type { Conversation, ConversationMember, Message, MessageReaction } from '../types';
+import type { Conversation, ConversationMember, Message, MessageReaction, Poll } from '../types';
 
 const BUCKET = 'chat-images';
 export const MESSAGES_PAGE_SIZE = 50;
@@ -16,6 +16,13 @@ export interface ChatRepository {
   listMembers(conversationId: string): Promise<ConversationMember[]>;
   listMessages(conversationId: string, before?: string): Promise<Message[]>;
   sendText(conversationId: string, body: string, replyToId?: string): Promise<void>;
+  createPoll(
+    conversationId: string,
+    input: { question: string; options: string[]; allowMultiple: boolean },
+  ): Promise<void>;
+  /** Remplace ses votes par la sélection (vide = retirer son vote). */
+  votePoll(pollId: string, optionIds: string[]): Promise<void>;
+  closePoll(pollId: string): Promise<void>;
   /** Ajoute, remplace ou retire (même emoji) sa réaction à un message. */
   toggleReaction(messageId: string, emoji: string): Promise<void>;
   sendImage(
@@ -107,6 +114,7 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
             }
           : null,
         reactions: Array.isArray(r.reactions) ? (r.reactions as unknown as MessageReaction[]) : [],
+        poll: r.poll ? (r.poll as unknown as Poll) : null,
       }));
     },
 
@@ -120,6 +128,27 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
           p_reply_to: replyToId,
         }),
       );
+    },
+
+    async createPoll(conversationId, { question, options, allowMultiple }) {
+      await unwrap(() =>
+        getClient().rpc('create_poll', {
+          p_conversation_id: conversationId,
+          p_question: question.trim(),
+          p_options: options,
+          p_allow_multiple: allowMultiple,
+        }),
+      );
+    },
+
+    async votePoll(pollId, optionIds) {
+      await unwrap(() =>
+        getClient().rpc('vote_poll', { p_poll_id: pollId, p_option_ids: optionIds }),
+      );
+    },
+
+    async closePoll(pollId) {
+      await unwrap(() => getClient().rpc('close_poll', { p_poll_id: pollId }));
     },
 
     async toggleReaction(messageId, emoji) {

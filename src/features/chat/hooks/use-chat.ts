@@ -12,7 +12,7 @@ import { useCurrentUserId } from '@/features/auth';
 import { pickPhoto, preparePhoto } from '@/services/images';
 
 import { chatRepository, MESSAGES_PAGE_SIZE } from '../repositories/chat-repository';
-import { mergeMessages, toggleReaction } from '../services/chat-format';
+import { applyPollVote, mergeMessages, toggleReaction } from '../services/chat-format';
 import type { Message } from '../types';
 
 export const chatKeys = {
@@ -131,14 +131,20 @@ export const useSendMessage = (conversationId: string) =>
     chatRepository.sendText(conversationId, body, replyToId),
   );
 
-/** Réagir à un message (mise à jour optimiste, annulée en cas d'erreur). */
-export function useToggleReaction(conversationId: string) {
+/**
+ * Mutation avec mise à jour optimiste d'un message (annulée en cas d'erreur,
+ * puis rechargement depuis le serveur).
+ */
+function useOptimisticMessageMutation<TVariables extends { messageId: string }>(
+  conversationId: string,
+  fn: (v: TVariables) => Promise<unknown>,
+  update: (message: Message, v: TVariables) => Message,
+) {
   const queryClient = useQueryClient();
   const key = chatKeys.messages(conversationId);
   return useMutation({
-    mutationFn: ({ messageId, emoji }: { messageId: string; emoji: string }) =>
-      chatRepository.toggleReaction(messageId, emoji),
-    onMutate: async ({ messageId, emoji }) => {
+    mutationFn: fn,
+    onMutate: async (variables: TVariables) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<InfiniteData<Message[]>>(key);
       queryClient.setQueryData<InfiniteData<Message[]>>(key, (data) =>
@@ -146,9 +152,7 @@ export function useToggleReaction(conversationId: string) {
           ? {
               ...data,
               pages: data.pages.map((page) =>
-                page.map((m) =>
-                  m.id === messageId ? { ...m, reactions: toggleReaction(m.reactions, emoji) } : m,
-                ),
+                page.map((m) => (m.id === variables.messageId ? update(m, variables) : m)),
               ),
             }
           : data,
@@ -161,6 +165,35 @@ export function useToggleReaction(conversationId: string) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 }
+
+/** Réagir à un message (mise à jour optimiste). */
+export const useToggleReaction = (conversationId: string) =>
+  useOptimisticMessageMutation(
+    conversationId,
+    ({ messageId, emoji }: { messageId: string; emoji: string }) =>
+      chatRepository.toggleReaction(messageId, emoji),
+    (m, { emoji }) => ({ ...m, reactions: toggleReaction(m.reactions, emoji) }),
+  );
+
+/** Voter à un sondage (mise à jour optimiste). */
+export const useVotePoll = (conversationId: string, voterName: string) =>
+  useOptimisticMessageMutation(
+    conversationId,
+    ({ pollId, optionIds }: { messageId: string; pollId: string; optionIds: string[] }) =>
+      chatRepository.votePoll(pollId, optionIds),
+    (m, { optionIds }) =>
+      m.poll ? { ...m, poll: applyPollVote(m.poll, optionIds, voterName) } : m,
+  );
+
+export const useClosePoll = (conversationId: string) =>
+  useChatMutation(conversationId, (pollId: string) => chatRepository.closePoll(pollId));
+
+export const useCreatePoll = (conversationId: string) =>
+  useChatMutation(
+    conversationId,
+    (input: { question: string; options: string[]; allowMultiple: boolean }) =>
+      chatRepository.createPoll(conversationId, input),
+  );
 
 export function useSendImage(conversationId: string) {
   const userId = useCurrentUserId();

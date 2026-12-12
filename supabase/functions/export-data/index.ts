@@ -51,6 +51,8 @@ Deno.serve(
       const devices = await select('devices');
       const messagesSent = await select('messages', 'sender_id');
       const messageReactions = await select('message_reactions');
+      const pollsCreated = await select('polls', 'created_by');
+      const pollVotes = await select('poll_votes');
       const checkInsSent = await select('check_ins');
       const emergencyContacts = await select('emergency_contacts', 'owner_id');
       const sosAlerts = await select('sos_alerts');
@@ -94,6 +96,8 @@ Deno.serve(
         devices,
         messages_sent: messagesSent,
         message_reactions: messageReactions,
+        polls_created: pollsCreated,
+        poll_votes: pollVotes,
         check_ins_sent: checkInsSent,
         emergency_contacts: emergencyContacts,
         sos_alerts: sosAlerts,

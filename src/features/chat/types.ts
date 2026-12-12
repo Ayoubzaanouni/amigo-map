@@ -1,4 +1,4 @@
-export type MessageKind = 'text' | 'image' | 'system';
+export type MessageKind = 'text' | 'image' | 'system' | 'poll';
 
 export type ConversationType = 'event' | 'group' | 'direct';
 
@@ -44,6 +44,30 @@ export interface MessageQuote {
   body: string | null;
 }
 
+export interface PollOption {
+  id: string;
+  label: string;
+  votes: number;
+  /** La personne connectée a choisi cette option. */
+  mine: boolean;
+  /** Noms des votants, dans l'ordre des votes. */
+  voters: string[];
+}
+
+export interface Poll {
+  id: string;
+  question: string;
+  allowMultiple: boolean;
+  closed: boolean;
+  /** Créé par la personne connectée (elle seule peut le clore). */
+  mine: boolean;
+  voterCount: number;
+  options: PollOption[];
+}
+
+export const POLL_MIN_OPTIONS = 2;
+export const POLL_MAX_OPTIONS = 10;
+
 export interface Message {
   id: string;
   senderId: string | null;
@@ -56,6 +80,8 @@ export interface Message {
   deleted: boolean;
   replyTo: MessageQuote | null;
   reactions: MessageReaction[];
+  /** Sondage (messages de type « poll » non supprimés). */
+  poll: Poll | null;
 }
 
 export interface ConversationMember {

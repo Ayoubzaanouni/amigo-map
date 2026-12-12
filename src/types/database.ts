@@ -1289,6 +1289,136 @@ export type Database = {
           },
         ];
       };
+      poll_options: {
+        Row: {
+          id: string;
+          label: string;
+          poll_id: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          label: string;
+          poll_id: string;
+          position: number;
+        };
+        Update: {
+          id?: string;
+          label?: string;
+          poll_id?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'poll_options_poll_id_fkey';
+            columns: ['poll_id'];
+            isOneToOne: false;
+            referencedRelation: 'polls';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      poll_votes: {
+        Row: {
+          created_at: string;
+          option_id: string;
+          poll_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          option_id: string;
+          poll_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          option_id?: string;
+          poll_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'poll_votes_option_id_fkey';
+            columns: ['option_id'];
+            isOneToOne: false;
+            referencedRelation: 'poll_options';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'poll_votes_poll_id_fkey';
+            columns: ['poll_id'];
+            isOneToOne: false;
+            referencedRelation: 'polls';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'poll_votes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      polls: {
+        Row: {
+          allow_multiple: boolean;
+          closed_at: string | null;
+          conversation_id: string;
+          created_at: string;
+          created_by: string;
+          id: string;
+          message_id: string;
+          question: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allow_multiple?: boolean;
+          closed_at?: string | null;
+          conversation_id: string;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          message_id: string;
+          question: string;
+        };
+        Update: {
+          allow_multiple?: boolean;
+          closed_at?: string | null;
+          conversation_id?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          message_id?: string;
+          question?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'polls_conversation_id_fkey';
+            columns: ['conversation_id'];
+            isOneToOne: false;
+            referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'polls_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'polls_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: true;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_path: string | null;
@@ -1579,6 +1709,7 @@ export type Database = {
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      close_poll: { Args: { p_poll_id: string }; Returns: undefined };
       create_event: {
         Args: {
           p_address?: string;
@@ -1607,6 +1738,15 @@ export type Database = {
           expires_at: string;
           token: string;
         }[];
+      };
+      create_poll: {
+        Args: {
+          p_allow_multiple?: boolean;
+          p_conversation_id: string;
+          p_options: string[];
+          p_question: string;
+        };
+        Returns: string;
       };
       delete_event: { Args: { p_event_id: string }; Returns: undefined };
       delete_expense: { Args: { p_expense_id: string }; Returns: undefined };
@@ -1852,6 +1992,7 @@ export type Database = {
           id: string;
           image_path: string;
           kind: Database['public']['Enums']['message_kind'];
+          poll: Json;
           reactions: Json;
           reply_body: string;
           reply_kind: Database['public']['Enums']['message_kind'];
@@ -2190,6 +2331,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      vote_poll: { Args: { p_option_ids: string[]; p_poll_id: string }; Returns: undefined };
     };
     Enums: {
       conversation_type: 'event' | 'group' | 'direct';
@@ -2201,7 +2343,7 @@ export type Database = {
       invitation_status: 'pending' | 'accepted' | 'declined' | 'cancelled';
       invite_kind: 'friend' | 'group' | 'event';
       location_precision: 'city' | 'precise';
-      message_kind: 'text' | 'image' | 'system';
+      message_kind: 'text' | 'image' | 'system' | 'poll';
       notification_type:
         | 'group_invitation'
         | 'group_invitation_accepted'
@@ -2348,7 +2490,7 @@ export const Constants = {
       invitation_status: ['pending', 'accepted', 'declined', 'cancelled'],
       invite_kind: ['friend', 'group', 'event'],
       location_precision: ['city', 'precise'],
-      message_kind: ['text', 'image', 'system'],
+      message_kind: ['text', 'image', 'system', 'poll'],
       notification_type: [
         'group_invitation',
         'group_invitation_accepted',

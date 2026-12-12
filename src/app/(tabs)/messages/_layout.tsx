@@ -20,6 +20,10 @@ export default function MessagesStackLayout() {
       />
       <Stack.Screen name="[conversationId]/index" options={{ title: '' }} />
       <Stack.Screen name="[conversationId]/info" options={{ title: 'Informations' }} />
+      <Stack.Screen
+        name="[conversationId]/poll"
+        options={{ title: 'Nouveau sondage', presentation: 'modal' }}
+      />
     </Stack>
   );
 }

@@ -1,9 +1,13 @@
-import type { Conversation, Message } from '../types';
+import type { Conversation, Message, Poll } from '../types';
 import {
+  applyPollVote,
   buildChatItems,
+  cleanPollOptions,
   conversationPreview,
   dayLabel,
   mergeMessages,
+  nextPollSelection,
+  pollShare,
   quoteText,
   toggleReaction,
 } from './chat-format';
@@ -25,6 +29,7 @@ const msg = (
   deleted: false,
   replyTo: null,
   reactions: [],
+  poll: null,
 });
 
 const now = new Date(2026, 11, 9, 15, 0);
@@ -123,6 +128,65 @@ describe('mise en forme du chat', () => {
           '🎉',
         ),
       ).toEqual([{ emoji: '🎉', count: 2, mine: true }]);
+    });
+  });
+
+  describe('sondages', () => {
+    const poll = (allowMultiple: boolean, mine: string[] = []): Poll => ({
+      id: 'p',
+      question: 'Quand ?',
+      allowMultiple,
+      closed: false,
+      mine: false,
+      voterCount: 1 + (mine.length > 0 ? 1 : 0),
+      options: ['a', 'b', 'c'].map((id) => ({
+        id,
+        label: id,
+        votes: (id === 'a' ? 1 : 0) + (mine.includes(id) ? 1 : 0),
+        mine: mine.includes(id),
+        voters: [...(id === 'a' ? ['Léa'] : []), ...(mine.includes(id) ? ['Moi'] : [])],
+      })),
+    });
+
+    it('choix unique : remplace ou retire', () => {
+      expect(nextPollSelection(poll(false), 'b')).toEqual(['b']);
+      expect(nextPollSelection(poll(false, ['b']), 'c')).toEqual(['c']);
+      expect(nextPollSelection(poll(false, ['b']), 'b')).toEqual([]);
+    });
+
+    it('choix multiple : bascule l’option', () => {
+      expect(nextPollSelection(poll(true, ['a']), 'b')).toEqual(['a', 'b']);
+      expect(nextPollSelection(poll(true, ['a', 'b']), 'a')).toEqual(['b']);
+    });
+
+    it('applique un vote localement', () => {
+      const voted = applyPollVote(poll(false), ['a'], 'Moi');
+      expect(voted.voterCount).toBe(2);
+      expect(voted.options[0]).toMatchObject({ votes: 2, mine: true, voters: ['Léa', 'Moi'] });
+
+      const moved = applyPollVote(poll(false, ['a']), ['b'], 'Moi');
+      expect(moved.voterCount).toBe(2);
+      expect(moved.options[0]).toMatchObject({ votes: 1, mine: false, voters: ['Léa'] });
+      expect(moved.options[1]).toMatchObject({ votes: 1, mine: true, voters: ['Moi'] });
+
+      const withdrawn = applyPollVote(poll(false, ['b']), [], 'Moi');
+      expect(withdrawn.voterCount).toBe(1);
+    });
+
+    it('part des votants', () => {
+      expect(pollShare(poll(false), 1)).toBe(100);
+      expect(pollShare({ ...poll(false), voterCount: 0 }, 0)).toBe(0);
+      expect(pollShare({ ...poll(false), voterCount: 3 }, 1)).toBe(33);
+    });
+
+    it('nettoie les options', () => {
+      expect(cleanPollOptions([' Pizza ', '', 'pizza', 'Sushi'])).toEqual(['Pizza', 'Sushi']);
+    });
+
+    it('aperçu et citation d’un sondage', () => {
+      expect(quoteText({ available: true, kind: 'poll', body: 'Quand ?' })).toBe(
+        'Sondage : Quand ?',
+      );
     });
   });
 });

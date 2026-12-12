@@ -3,6 +3,8 @@ export { Composer } from './components/composer';
 export { MessageBubble } from './components/message-bubble';
 export {
   chatKeys,
+  useClosePoll,
+  useCreatePoll,
   useConversationMembers,
   useConversations,
   useDeleteMessage,
@@ -16,6 +18,7 @@ export {
   useToggleMute,
   useToggleReaction,
   useTotalUnread,
+  useVotePoll,
 } from './hooks/use-chat';
 export * from './services/chat-format';
 export type {
@@ -26,5 +29,7 @@ export type {
   Message,
   MessageQuote,
   MessageReaction,
+  Poll,
+  PollOption,
 } from './types';
-export { REACTION_EMOJIS } from './types';
+export { POLL_MAX_OPTIONS, POLL_MIN_OPTIONS, REACTION_EMOJIS } from './types';

@@ -15,6 +15,7 @@ const base: Message = {
   deleted: false,
   replyTo: null,
   reactions: [],
+  poll: null,
 };
 
 describe('<MessageBubble />', () => {
@@ -97,5 +98,38 @@ describe('<MessageBubble />', () => {
     expect(screen.getByText('2')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('😂 1'));
     expect(onReact).toHaveBeenCalledWith('😂');
+  });
+
+  it('affiche un sondage et transmet le vote', async () => {
+    const onVote = jest.fn();
+    await renderWithProviders(
+      <MessageBubble
+        message={{
+          ...base,
+          kind: 'poll',
+          body: 'Quel soir ?',
+          poll: {
+            id: 'p1',
+            question: 'Quel soir ?',
+            allowMultiple: false,
+            closed: false,
+            mine: false,
+            voterCount: 1,
+            options: [
+              { id: 'o1', label: 'Vendredi', votes: 1, mine: false, voters: ['Léa'] },
+              { id: 'o2', label: 'Samedi', votes: 0, mine: false, voters: [] },
+            ],
+          },
+        }}
+        mine={false}
+        showSender
+        onVote={onVote}
+      />,
+    );
+    expect(screen.getByText('Quel soir ?')).toBeTruthy();
+    expect(screen.getByText('Un seul choix · 1 votant')).toBeTruthy();
+    expect(screen.getByText('Léa')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Samedi, 0 voix'));
+    expect(onVote).toHaveBeenCalledWith('o2');
   });
 });
