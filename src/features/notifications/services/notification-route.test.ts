@@ -10,6 +10,8 @@ describe('routeForNotification', () => {
       { eventId: 'e1', expenses: true },
       { pathname: '/events/[eventId]/expenses', params: { eventId: 'e1' } },
     ],
+    [{ sosId: 's1' }, '/sos-alerts'],
+    [{ route: 'safety' }, '/safety'],
     [{ checkInId: 'c1' }, '/check-ins'],
     [{ checkInRequestFrom: 'u1' }, { pathname: '/check-in', params: { to: 'u1' } }],
     [{ eventId: 'e1' }, { pathname: '/events/[eventId]', params: { eventId: 'e1' } }],

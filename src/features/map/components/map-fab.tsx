@@ -8,11 +8,14 @@ export function MapFab({
   icon,
   label,
   active,
+  danger,
   onPress,
 }: {
   icon: IconName;
   label: string;
   active?: boolean;
+  /** Bouton d'alerte (rouge). */
+  danger?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
@@ -27,7 +30,11 @@ export function MapFab({
         borderRadius: 24,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: active ? theme.colors.success : theme.colors.surface,
+        backgroundColor: danger
+          ? theme.colors.danger
+          : active
+            ? theme.colors.success
+            : theme.colors.surface,
         borderWidth: 1,
         borderColor: theme.colors.border,
         opacity: pressed ? 0.8 : 1,
@@ -37,7 +44,7 @@ export function MapFab({
         shadowOffset: { width: 0, height: 2 },
         elevation: 4,
       })}>
-      <Icon name={icon} size={22} color={active ? 'onPrimary' : 'primary'} />
+      <Icon name={icon} size={22} color={active || danger ? 'onPrimary' : 'primary'} />
     </Pressable>
   );
 }

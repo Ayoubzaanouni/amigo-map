@@ -63,6 +63,9 @@ function RootNavigator() {
           <Stack.Screen name="scan" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="check-in" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="check-ins" options={{ headerShown: true }} />
+          <Stack.Screen name="sos" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="sos-alerts" options={{ headerShown: true }} />
+          <Stack.Screen name="safety" options={{ headerShown: true }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />

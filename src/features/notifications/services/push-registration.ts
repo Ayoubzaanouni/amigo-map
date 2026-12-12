@@ -43,6 +43,14 @@ export async function registerForPushNotifications(): Promise<PushRegistration> 
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
     });
+    // Alertes SOS d'un proche : importance maximale (son, affichage plein écran).
+    await Notifications.setNotificationChannelAsync('sos', {
+      name: 'Alertes SOS',
+      // eslint-disable-next-line import/namespace
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 500, 250, 500, 250, 500],
+      bypassDnd: true,
+    });
   }
   const current = await Notifications.getPermissionsAsync();
   const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;

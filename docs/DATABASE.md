@@ -220,3 +220,14 @@ Migration `20261219100000_check_ins.sql`.
 - Lecture par l'auteur et les destinataires (`list_check_ins`). Seul l'auteur voit la liste des destinataires. **Effacé après 7 jours** (pg_cron `purge-old-check-ins`).
 - `request_check_in(user)` : « Des nouvelles ? ». Limité à une demande toutes les 10 minutes par personne (code `P0429`, limite applicative), refusé en cas de blocage.
 - Tests : `012_check_ins.test.sql`.
+
+## Alerte SOS et contacts d'urgence (implémenté)
+
+Migration `20261220100000_sos.sql`.
+
+- `emergency_contacts` : jusqu'à 10 amis ou co-membres, aucun par défaut. Le contact est prévenu quand on l'ajoute (`emergency_contact_added`) et peut se retirer (`leave_emergency_contacts`).
+- `sos_alerts` : une seule alerte active par personne (index unique partiel), avec position facultative. `sos_alert_recipients` fige les destinataires au moment du déclenchement.
+- `trigger_sos` notifie chaque contact (`sos`). Le push de ce type est **toujours envoyé**, même si les notifications sont désactivées, en priorité haute et sur le canal Android `sos`. Redéclencher met seulement la position à jour. L'app démarre ensuite un partage en direct d'1 h avec les contacts.
+- `resolve_sos` (« Je vais bien ») prévient les contacts (`sos_resolved`). Les alertes non terminées expirent après 24 h et sont effacées 7 jours après leur fin (pg_cron `purge-sos-alerts`).
+- Amigo n'appelle pas les secours : les écrans proposent d'appeler le 112.
+- Tests : `013_sos.test.sql`.

@@ -16,6 +16,7 @@ import {
 import { toAppError } from '@/errors';
 import { getActionErrorMessage } from '@/features/auth';
 import { useRequestCheckIn } from '@/features/check-ins';
+import { activeReceivedAlerts, useSosAlerts } from '@/features/safety';
 import { useMyGroups } from '@/features/groups';
 import {
   formatShareEnd,
@@ -68,6 +69,8 @@ export default function MapScreen() {
   const locations = useVisibleLocations(groupId);
   const live = useLivePositions();
   const requestCheckIn = useRequestCheckIn();
+  const sosAlerts = useSosAlerts();
+  const sosReceived = activeReceivedAlerts(sosAlerts.data ?? []);
   const shares = useActiveShares();
   // Reprend / arrête le suivi GPS selon mes partages actifs.
   useTrackingSync();
@@ -282,6 +285,14 @@ export default function MapScreen() {
         {!selected ? (
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: theme.spacing.sm }}>
             <View style={{ flex: 1, gap: theme.spacing.xs }}>
+              {sosReceived.length > 0 ? (
+                <MapPill
+                  icon="sos"
+                  iconColor="danger"
+                  label={`🆘 ${sosReceived[0]!.displayName} a besoin d’aide`}
+                  onPress={() => router.push('/sos-alerts')}
+                />
+              ) : null}
               {(shares.data ?? []).length > 0 ? (
                 <MapPill
                   icon="liveLocation"
@@ -314,6 +325,7 @@ export default function MapScreen() {
               ) : null}
             </View>
             <View style={{ gap: theme.spacing.sm }}>
+              <MapFab icon="sos" label="Alerte SOS" danger onPress={() => router.push('/sos')} />
               <MapFab
                 icon="checkIn"
                 label="Envoyer un check-in"

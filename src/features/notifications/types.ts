@@ -12,7 +12,10 @@ export type NotificationType =
   | 'expense_added'
   | 'low_battery'
   | 'check_in'
-  | 'check_in_request';
+  | 'check_in_request'
+  | 'sos'
+  | 'sos_resolved'
+  | 'emergency_contact_added';
 
 export interface AppNotification {
   id: string;

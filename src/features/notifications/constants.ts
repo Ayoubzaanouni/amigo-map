@@ -11,6 +11,8 @@ export const NOTIFICATION_TYPE_LABELS: readonly { type: NotificationType; label:
   { type: 'event_reminder', label: 'Rappels avant une sortie' },
   { type: 'chat_message', label: 'Nouveau message' },
   { type: 'expense_added', label: 'Nouvelle dépense partagée' },
+  { type: 'sos_resolved', label: 'Fin d’une alerte SOS d’un proche' },
+  { type: 'emergency_contact_added', label: 'Choisi·e comme contact d’urgence' },
   { type: 'check_in', label: 'Check-in d’un ami (« bien arrivé »…)' },
   { type: 'check_in_request', label: 'Demande de nouvelles' },
   { type: 'low_battery', label: 'Batterie faible d’un ami qui partage sa position' },

@@ -13,6 +13,12 @@ export function routeForNotification(
   if (conversationId) {
     return { pathname: '/messages/[conversationId]', params: { conversationId } };
   }
+  if (str('sosId')) {
+    return '/sos-alerts';
+  }
+  if (str('route') === 'safety') {
+    return '/safety';
+  }
   if (str('checkInId')) {
     return '/check-ins';
   }
