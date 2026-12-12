@@ -44,15 +44,63 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
-      - run: npx expo prebuild --platform android --clean --no-install
-      - name: Compilation APK + AAB
+      - name: Génération du projet natif (production)
+        run: npx expo prebuild --platform android --clean --no-install
+      - name: Compilation APK + AAB (production)
         working-directory: android
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        # Tentatives multiples : les dépôts Maven limitent parfois le débit (HTTP 429).
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease bundleRelease --no-daemon && exit 0
+            echo "::warning::Échec de la tentative $attempt, nouvelle tentative dans $((attempt * 60)) s"
+            sleep $((attempt * 60))
+          done
+          exit 1
+      - name: Mise de côté des binaires de production
+        run: |
+          mkdir -p dist-release
+          cp android/app/build/outputs/apk/release/app-release.apk "dist-release/amigo-$GITHUB_REF_NAME.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist-release/amigo-$GITHUB_REF_NAME.aab"
+
+      # APK de TEST : variante « Amigo Dev » (com.amigomap.app.dev), connectée au
+      # projet Supabase de développement et à ses comptes de démonstration.
+      # Elle s'installe à côté de la version de production.
+      - name: Génération du projet natif (test)
+        env:
+          APP_ENV: development
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
+        run: npx expo prebuild --platform android --clean --no-install
+      - name: Compilation APK (test)
+        working-directory: android
+        env:
+          APP_ENV: development
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon && exit 0
+            echo "::warning::Échec de la tentative $attempt, nouvelle tentative dans $((attempt * 60)) s"
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Publication de la Release GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "amigo-$GITHUB_REF_NAME.apk"
-          cp android/app/build/outputs/bundle/release/app-release.aab "amigo-$GITHUB_REF_NAME.aab"
-          gh release create "$GITHUB_REF_NAME" "amigo-$GITHUB_REF_NAME.apk" "amigo-$GITHUB_REF_NAME.aab" \
-            --title "Amigo $GITHUB_REF_NAME" --generate-notes
+          cp android/app/build/outputs/apk/release/app-release.apk "dist-release/amigo-dev-$GITHUB_REF_NAME.apk"
+          cat > release-notes.md <<'NOTES'
+          ## Quel fichier installer ?
+
+          | Fichier | Pour qui | Serveur |
+          |---|---|---|
+          | `amigo-dev-…apk` | **Tester l'application** : application « Amigo Dev », comptes de démonstration (`alice@example.com`, `bruno@example.com`, `chloe@example.com`, `david@example.com`, mot de passe `Amigo-demo-2026`) | Développement |
+          | `amigo-…apk` | Utilisateurs réels (application « Amigo ») | Production |
+          | `amigo-…aab` | Publication sur Google Play uniquement (ne s'installe pas directement) | Production |
+
+          Les deux applications peuvent être installées en même temps. Android demande d'autoriser l'installation depuis cette source.
+          Ces fichiers sont signés avec une clé de test : pour Google Play, utiliser EAS Build (voir docs/DEPLOYMENT.md).
+          NOTES
+          sed -i 's/^          //' release-notes.md
+          gh release create "$GITHUB_REF_NAME" dist-release/* \
+            --title "Amigo $GITHUB_REF_NAME" --notes-file release-notes.md --generate-notes

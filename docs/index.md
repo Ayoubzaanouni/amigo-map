@@ -14,7 +14,7 @@ Votre profil et votre localisation sont **privés par défaut**.
 
 ## Télécharger
 
-- **Android** : [dernière version (APK)](https://github.com/Ayoubzaanouni/amigo-map/releases/latest)
+- **Android** : [dernière version](https://github.com/Ayoubzaanouni/amigo-map/releases/latest). Pour essayer l'application avec des comptes de démonstration, installez le fichier `amigo-dev-…apk` (voir les explications sur la page de la version).
 - **iOS** : bientôt disponible.
 
 ## Informations
