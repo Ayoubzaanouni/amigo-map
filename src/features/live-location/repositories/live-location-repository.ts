@@ -61,6 +61,8 @@ export function createLiveLocationRepository(
         lng: r.lng,
         accuracyM: r.accuracy_m,
         recordedAt: r.recorded_at,
+        batteryLevel: r.battery_level,
+        batteryCharging: r.battery_charging,
         expiresAt: r.expires_at,
       }));
     },
@@ -74,6 +76,8 @@ export function createLiveLocationRepository(
           p_heading: sample.heading ?? undefined,
           p_speed: sample.speed ?? undefined,
           p_recorded_at: sample.recordedAt,
+          p_battery_level: sample.batteryLevel ?? undefined,
+          p_battery_charging: sample.batteryCharging ?? undefined,
         }),
       );
       return active === true;

@@ -9,7 +9,8 @@ export type NotificationType =
   | 'chat_message'
   | 'location_share_started'
   | 'location_share_ended'
-  | 'expense_added';
+  | 'expense_added'
+  | 'low_battery';
 
 export interface AppNotification {
   id: string;

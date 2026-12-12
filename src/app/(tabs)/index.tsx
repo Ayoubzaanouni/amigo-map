@@ -19,6 +19,7 @@ import {
   formatShareEnd,
   isStale,
   useActiveShares,
+  describeBattery,
   useLivePositions,
   useTrackingSync,
 } from '@/features/live-location';
@@ -324,6 +325,11 @@ export default function MapScreen() {
               .map((id) => groupNames[id])
               .filter((n): n is string => Boolean(n))}
             onClose={() => setSelectedId(null)}
+            battery={
+              selectedLive
+                ? describeBattery(selectedLive.batteryLevel, selectedLive.batteryCharging)
+                : null
+            }
             liveInfo={
               selectedLive
                 ? `Position en direct · mise à jour ${formatElapsed(selectedLive.recordedAt)}${isStale(selectedLive.recordedAt) ? ' (peut-être ancienne : l’app de votre ami est sans doute en veille)' : ''} · ${formatShareEnd(selectedLive.expiresAt)}`

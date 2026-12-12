@@ -15,7 +15,7 @@ Amigo est une application qui aide des amis vivant dans des villes différentes 
 | Prénom, nom, description, photo de profil                    | Personnaliser votre profil          | Vos relations (amis, membres de vos groupes), ou tous les utilisateurs si votre profil est public |
 | Ville de résidence                                           | Afficher vos amis sur la carte      | **Uniquement** les personnes ou groupes que vous autorisez                                        |
 | Adresse précise (facultative)                                | Faciliter les rencontres            | **Uniquement** les personnes ou groupes autorisés au niveau « adresse précise »                   |
-| Position GPS en direct                                       | Partage temporaire choisi par vous  | Uniquement les destinataires du partage, jusqu'à sa fin                                           |
+| Position GPS en direct et niveau de batterie                 | Partage temporaire choisi par vous  | Uniquement les destinataires du partage, jusqu'à sa fin                                           |
 | Groupes, amitiés, invitations                                | Organiser vos cercles d'amis        | Les membres concernés                                                                             |
 | Sorties et réponses                                          | Organiser des rencontres            | L'organisateur et les invités                                                                     |
 | Messages et photos de conversation                           | Discuter d'une sortie               | Les participants de la sortie                                                                     |
@@ -48,7 +48,7 @@ Amigo ne contient **aucune publicité**, **aucun traceur publicitaire** et ne **
 | Donnée                                      | Durée                            |
 | ------------------------------------------- | -------------------------------- |
 | Compte, profil, groupes, localisation       | Jusqu'à la suppression du compte |
-| Position en direct                          | Jusqu'à la fin du partage        |
+| Position en direct (et niveau de batterie)  | Jusqu'à la fin du partage        |
 | Historique des partages terminés            | 30 jours                         |
 | Notifications                               | 90 jours                         |
 | Conversations                               | Tant que la sortie existe        |

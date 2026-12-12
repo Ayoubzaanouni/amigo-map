@@ -29,6 +29,8 @@ describe('LiveLocationRepository', () => {
         heading: null,
         speed: null,
         recordedAt: '2026-12-09T10:00:00Z',
+        batteryLevel: 54,
+        batteryCharging: false,
       }),
     ).resolves.toBe(false);
   });
