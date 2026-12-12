@@ -13,6 +13,7 @@ export {
   startTracking,
   stopTracking,
 } from './services/location-tracking';
+export { describeBattery, LOW_BATTERY_THRESHOLD } from './services/battery';
 export { formatShareEnd, isStale, toggleRecipient } from './services/share-time';
 export { useTrackingStore } from './tracking-store';
 export type {

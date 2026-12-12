@@ -1,3 +1,4 @@
+import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
@@ -22,7 +23,24 @@ export const LIVE_LOCATION_TASK = 'amigo-live-location';
 
 let foregroundSubscription: Location.LocationSubscription | null = null;
 
-function toSample(location: Location.LocationObject): PositionSample {
+/** État de la batterie (null si indisponible : simulateur, refus du système…). */
+async function readBattery(): Promise<{ level: number | null; charging: boolean | null }> {
+  try {
+    const state = await Battery.getPowerStateAsync();
+    const level = state.batteryLevel >= 0 ? Math.round(state.batteryLevel * 100) : null;
+    const charging =
+      state.batteryState === Battery.BatteryState.CHARGING ||
+      state.batteryState === Battery.BatteryState.FULL;
+    return { level, charging: level === null ? null : charging };
+  } catch {
+    return { level: null, charging: null };
+  }
+}
+
+function toSample(
+  location: Location.LocationObject,
+  battery: { level: number | null; charging: boolean | null },
+): PositionSample {
   return {
     lat: location.coords.latitude,
     lng: location.coords.longitude,
@@ -30,12 +48,16 @@ function toSample(location: Location.LocationObject): PositionSample {
     heading: location.coords.heading ?? null,
     speed: location.coords.speed ?? null,
     recordedAt: new Date(location.timestamp).toISOString(),
+    batteryLevel: battery.level,
+    batteryCharging: battery.charging,
   };
 }
 
 export async function sendPosition(location: Location.LocationObject): Promise<void> {
   try {
-    const active = await liveLocationRepository.pushPosition(toSample(location));
+    const active = await liveLocationRepository.pushPosition(
+      toSample(location, await readBattery()),
+    );
     useTrackingStore.getState().set({ lastSentAt: new Date().toISOString(), lastError: null });
     if (!active) {
       // Plus aucun partage actif (expiré ou arrêté ailleurs) : on coupe le GPS.

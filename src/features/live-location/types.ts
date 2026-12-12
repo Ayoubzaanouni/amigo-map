@@ -20,6 +20,9 @@ export interface LivePosition {
   accuracyM: number | null;
   recordedAt: string;
   expiresAt: string | null;
+  /** Niveau de batterie (0–100) envoyé avec la position ; null si inconnu. */
+  batteryLevel: number | null;
+  batteryCharging: boolean | null;
 }
 
 export interface StartShareInput {
@@ -35,6 +38,8 @@ export interface PositionSample {
   heading: number | null;
   speed: number | null;
   recordedAt: string;
+  batteryLevel: number | null;
+  batteryCharging: boolean | null;
 }
 
 export type TrackingMode = 'off' | 'foreground' | 'background';

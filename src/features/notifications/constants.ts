@@ -11,6 +11,7 @@ export const NOTIFICATION_TYPE_LABELS: readonly { type: NotificationType; label:
   { type: 'event_reminder', label: 'Rappels avant une sortie' },
   { type: 'chat_message', label: 'Nouveau message' },
   { type: 'expense_added', label: 'Nouvelle dépense partagée' },
+  { type: 'low_battery', label: 'Batterie faible d’un ami qui partage sa position' },
   { type: 'location_share_started', label: 'Début d’un partage de position' },
   { type: 'location_share_ended', label: 'Fin d’un partage de position' },
 ];

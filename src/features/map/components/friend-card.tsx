@@ -16,10 +16,12 @@ export interface FriendCardProps {
   onClose: () => void;
   /** Info de partage temps réel éventuelle (phase 4). */
   liveInfo?: string | null;
+  /** Batterie de l'ami pendant un partage en direct (« 🔋 54 % »). */
+  battery?: { label: string; low: boolean } | null;
 }
 
 /** Fiche affichée quand on touche un ami sur la carte. */
-export function FriendCard({ location, groupNames, onClose, liveInfo }: FriendCardProps) {
+export function FriendCard({ location, groupNames, onClose, liveInfo, battery }: FriendCardProps) {
   const theme = useTheme();
   return (
     <Card style={{ gap: theme.spacing.sm }}>
@@ -38,6 +40,7 @@ export function FriendCard({ location, groupNames, onClose, liveInfo }: FriendCa
           label={PRECISION_LABELS[location.precision]}
           tone={location.precision === 'precise' ? 'primary' : 'neutral'}
         />
+        {battery ? <Badge label={battery.label} tone={battery.low ? 'danger' : 'neutral'} /> : null}
         {groupNames.map((name) => (
           <Badge key={name} label={name} />
         ))}

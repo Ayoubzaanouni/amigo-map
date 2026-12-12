@@ -741,6 +741,8 @@ export type Database = {
       live_positions: {
         Row: {
           accuracy_m: number | null;
+          battery_charging: boolean | null;
+          battery_level: number | null;
           heading: number | null;
           lat: number;
           lng: number;
@@ -752,6 +754,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accuracy_m?: number | null;
+          battery_charging?: boolean | null;
+          battery_level?: number | null;
           heading?: number | null;
           lat: number;
           lng: number;
@@ -762,6 +766,8 @@ export type Database = {
         };
         Update: {
           accuracy_m?: number | null;
+          battery_charging?: boolean | null;
+          battery_level?: number | null;
           heading?: number | null;
           lat?: number;
           lng?: number;
@@ -1357,6 +1363,8 @@ export type Database = {
         Returns: {
           accuracy_m: number;
           avatar_path: string;
+          battery_charging: boolean;
+          battery_level: number;
           display_name: string;
           expires_at: string;
           lat: number;
@@ -1707,6 +1715,8 @@ export type Database = {
       update_live_position: {
         Args: {
           p_accuracy_m?: number;
+          p_battery_charging?: boolean;
+          p_battery_level?: number;
           p_heading?: number;
           p_lat: number;
           p_lng: number;
@@ -1748,7 +1758,8 @@ export type Database = {
         | 'chat_message'
         | 'location_share_started'
         | 'location_share_ended'
-        | 'expense_added';
+        | 'expense_added'
+        | 'low_battery';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -1888,6 +1899,7 @@ export const Constants = {
         'location_share_started',
         'location_share_ended',
         'expense_added',
+        'low_battery',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

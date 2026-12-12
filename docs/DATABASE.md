@@ -23,7 +23,7 @@ PostgreSQL (Supabase). Toutes les évolutions passent par des **migrations SQL v
 | `location_grants`           | 3     | `owner_id`, `grantee_user_id` **ou** `grantee_group_id`, `precision` (`city`/`precise`)                                                                                                             | CHECK exactement une cible ; révocation = suppression                                |
 | `location_shares`           | 4     | `owner_id`, `source_group_id`, `starts_at`, `expires_at` (NULL = jusqu'à arrêt manuel), `stopped_at`                                                                                                |                                                                                      |
 | `location_share_recipients` | 4     | PK(`share_id`,`recipient_id`)                                                                                                                                                                       | CASCADE                                                                              |
-| `live_positions`            | 4     | `user_id` PK, `lat`, `lng`, `accuracy_m`, `heading`, `speed`, `recorded_at`                                                                                                                         | dernière position uniquement, aucun historique                                       |
+| `live_positions`            | 4     | `user_id` PK, `lat`, `lng`, `accuracy_m`, `heading`, `speed`, `recorded_at`, `battery_level`, `battery_charging`                                                                                    | dernière position uniquement, aucun historique                                       |
 | `events`                    | 5     | `organizer_id`, `title`, `description`, `place_name`, `address`, `lat/lng`, `starts_at`, `ends_at`, `group_id`, `extra_info`, `status`                                                              | CASCADE organisateur                                                                 |
 | `event_invitations`         | 5     | PK(`event_id`,`invitee_id`), `status` (`pending`/`accepted`/`declined`/`maybe`), `responded_at`                                                                                                     | CASCADE                                                                              |
 | `conversations`             | 6     | `type` (`event`/`group`/`direct`), `event_id` (unique), `group_id`, `last_message_at`                                                                                                               | CASCADE depuis l'événement                                                           |
@@ -201,3 +201,12 @@ Migration `20261217100000_expenses.sql`. Un carnet par sortie, fonctionnant comm
 - **Remboursements suggérés** : calculés dans l'app (`suggestSettlements`). L'algorithme associe le plus gros débiteur au plus gros créancier, ce qui donne au plus n − 1 virements.
 - **Intégration** : chaque dépense ajoutée produit un message système dans la conversation de la sortie et une notification `expense_added` pour chaque bénéficiaire.
 - Tests : `supabase/tests/010_expenses.test.sql` (29 assertions), 241 au total. Données de démo : le dîner au Marais a un carnet (Alice +50 €, Bruno −20 €, Chloé −30 €).
+
+## Batterie pendant le partage en direct (implémenté)
+
+Migration `20261218100000_live_battery.sql`. Fonctionnalité inspirée des applications de localisation familiale, adaptée à nos règles de confidentialité.
+
+- `live_positions.battery_level` (0–100) et `battery_charging` : envoyés **uniquement avec la position**, donc seulement pendant un partage actif. Ils sont supprimés avec elle à la fin du partage, sans historique.
+- Visibles par les seuls destinataires du partage (`get_visible_live_positions`).
+- **Alerte `low_battery`** quand la batterie passe sous 15 % hors charge. Une seule par descente : il faut repasser au-dessus de 15 % pour en déclencher une autre. Elle prévient que la position risque de s'arrêter.
+- Tests : `011_live_battery.test.sql`.
