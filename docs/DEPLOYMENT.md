@@ -207,3 +207,15 @@ npx supabase secrets set GEOCODER_LOCATIONIQ_KEY=<clé> --project-ref <ref>
 L'Edge Function `geocode` l'utilise alors en priorité, avec le cache de 30 jours et la limitation de débit.
 
 **Sans clé** : la fonction répond 503, et l'application bascule automatiquement sur une recherche Photon **directement depuis le téléphone** (`searchPhotonDirect`). La recherche fonctionne, mais sans cache serveur, et Photon voit l'adresse IP du téléphone (mentionné dans `docs/PRIVACY.md`).
+
+## 12. Site web public (GitHub Pages)
+
+Le dossier `docs/` de la branche `main` est publié sur **https://ayoubzaanouni.github.io/amigo-map/** (Settings → Pages → _Deploy from a branch_ → `main` / `docs`) :
+
+| Page                            | Usage                                                                                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` (`docs/index.md`)           | Présentation, téléchargement de l'APK                                                                                                           |
+| `/PRIVACY.html`, `/TERMS.html`  | Politique de confidentialité et conditions d'utilisation : **URL à déclarer dans Google Play et App Store Connect**, liens ouverts depuis l'app |
+| `/invite/?t=<jeton>&s=<schéma>` | Redirection des liens d'invitation vers l'application                                                                                           |
+
+La documentation technique est exclue de la publication (`docs/_config.yml`). Pour un domaine personnel, définir `EXPO_PUBLIC_WEB_BASE_URL` et configurer le domaine dans GitHub Pages.

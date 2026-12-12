@@ -312,7 +312,8 @@ send_message (RPC, membres) ─▶ messages ──Realtime (RLS)──▶ écran
 
 ```
 InviteSheet ── create_invite_link(friend | group | event) ──▶ jeton aléatoire 128 bits (7 jours, réutilisé, révocable)
-   │  QR code (react-native-svg) + lien amigomap://invite/<jeton> (Partager, Copier)
+   │  QR code (react-native-svg) + lien https://…/invite/?t=<jeton>&s=<schéma> (Partager, Copier)
+   │  → page GitHub Pages (docs/invite/) qui ouvre amigomap://invite/<jeton> ou propose le téléchargement
    ▼
 Scanner (expo-camera) ou ouverture du lien ──▶ écran invite/[token]
    ├─ déconnecté : jeton mémorisé → reprise automatique après connexion
