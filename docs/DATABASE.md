@@ -251,3 +251,14 @@ Migration `20261222100000_direct_group_chat.sql`.
 - `send_message` refuse l'envoi dans une discussion privée si l'un des deux a bloqué l'autre.
 - `list_my_conversations` renvoie aussi `type`, `group_id`, `peer_user_id` et l'avatar à afficher (photo de l'autre personne ou image du groupe). Le titre d'une discussion privée est le nom de l'autre personne, et sa notification ne porte que le nom de l'expéditeur.
 - Tests : `015_direct_group_chat.test.sql`.
+
+## Réactions et réponses dans le chat (implémenté)
+
+Migration `20261223100000_message_reactions_replies.sql`.
+
+- `message_reactions` (PK `message_id`, `user_id`) : une réaction emoji par personne et par message. Lecture réservée aux membres de la conversation (RLS). Écriture uniquement via `toggle_message_reaction(message, emoji)` : le même emoji retire la réaction, un autre la remplace. Pas de réaction sur un message système, supprimé ou masqué.
+- `messages.reply_to_id` : message cité (même conversation, `on delete set null`). `send_message` gagne `p_reply_to`.
+- `list_messages` renvoie aussi la citation (`reply_sender_name`, `reply_kind`, `reply_body`, à `null` si le message cité est supprimé, masqué ou écrit par une personne bloquée) et `reactions` (jsonb agrégé `[{ emoji, count, mine }]`, sans les réactions des personnes bloquées).
+- Temps réel : réagir met à jour `messages.updated_at`. Les abonnés de la conversation reçoivent ce changement par la publication déjà filtrée par la RLS. Les réactions ne sont pas publiées directement, car Realtime n'applique pas la RLS aux suppressions.
+- `delete_message` retire aussi les réactions du message.
+- Tests : `016_message_reactions_replies.test.sql`.
