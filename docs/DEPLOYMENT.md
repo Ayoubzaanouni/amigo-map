@@ -85,7 +85,7 @@ git switch main && git pull
 git tag v0.2.0 && git push origin v0.2.0   # déclenche release.yml
 ```
 
-Le workflow vérifie que le tag correspond à la version de `package.json`. Il publie `amigo-vX.apk` / `.aab` (production) et `amigo-dev-vX.apk` (test, serveur de dev et comptes de démo). **Ne pas renommer ces fichiers** : l'application s'en sert pour se proposer la mise à jour (voir ARCHITECTURE § 21). Convention [SemVer](https://semver.org/lang/fr/) : majeure = rupture, mineure = fonctionnalité, correctif = bug.
+Le workflow vérifie que le tag correspond à la version de `package.json`. Il publie `amigo-vX.apk` (production, 64 bits), `amigo-vX-armv7.apk` (production, anciens téléphones 32 bits), `amigo-vX.aab` (Google Play) et les mêmes APK de test `amigo-dev-vX[-armv7].apk` (serveur de dev et comptes de démo). Les APK sont **découpés par architecture** (`ANDROID_ABI_SPLITS=1`, plugin `plugins/with-abi-splits.js`) : environ 55 Mo au lieu d'environ 165 Mo. **Ne pas renommer ces fichiers** : l'application s'en sert pour se proposer la mise à jour (voir ARCHITECTURE § 21), et le nom sans suffixe reste celui attendu par les versions 1.2 à 1.4. Convention [SemVer](https://semver.org/lang/fr/) : majeure = rupture, mineure = fonctionnalité, correctif = bug.
 
 ## 6. EAS Build (binaires signés)
 

@@ -1,5 +1,8 @@
 export type AppVariant = 'development' | 'production';
 
+/** Architecture du processeur : détermine l'APK à télécharger. */
+export type ApkAbi = 'arm64' | 'armv7';
+
 export interface AvailableUpdate {
   version: string;
   downloadUrl: string;

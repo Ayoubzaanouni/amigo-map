@@ -19,6 +19,8 @@ env:
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
   GOOGLE_IOS_URL_SCHEME: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
+  # Un APK par architecture (plugins/with-abi-splits.js) : ≈ 55 Mo au lieu de ≈ 165 Mo.
+  ANDROID_ABI_SPLITS: '1'
 
 jobs:
   android-release:
@@ -59,7 +61,9 @@ jobs:
       - name: Mise de côté des binaires de production
         run: |
           mkdir -p dist-release
-          cp android/app/build/outputs/apk/release/app-release.apk "dist-release/amigo-$GITHUB_REF_NAME.apk"
+          # Le nom sans suffixe (64 bits) est celui attendu par les versions 1.2 à 1.4.
+          cp android/app/build/outputs/apk/release/app-arm64-v8a-release.apk "dist-release/amigo-$GITHUB_REF_NAME.apk"
+          cp android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk "dist-release/amigo-$GITHUB_REF_NAME-armv7.apk"
           cp android/app/build/outputs/bundle/release/app-release.aab "dist-release/amigo-$GITHUB_REF_NAME.aab"
 
       # APK de TEST : variante « Amigo Dev » (com.amigomap.app.dev), connectée au
@@ -79,7 +83,7 @@ jobs:
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEV_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           for attempt in 1 2 3; do
-            ./gradlew assembleRelease --no-daemon && exit 0
+            ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a && exit 0
             echo "::warning::Échec de la tentative $attempt, nouvelle tentative dans $((attempt * 60)) s"
             sleep $((attempt * 60))
           done
@@ -88,17 +92,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "dist-release/amigo-dev-$GITHUB_REF_NAME.apk"
+          cp android/app/build/outputs/apk/release/app-arm64-v8a-release.apk "dist-release/amigo-dev-$GITHUB_REF_NAME.apk"
+          cp android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk "dist-release/amigo-dev-$GITHUB_REF_NAME-armv7.apk"
           cat > release-notes.md <<'NOTES'
           ## Quel fichier installer ?
 
           | Fichier | Pour qui | Serveur |
           |---|---|---|
-          | `amigo-dev-…apk` | **Tester l'application** : application « Amigo Dev », comptes de démonstration (`alice@example.com`, `bruno@example.com`, `chloe@example.com`, `david@example.com`, mot de passe `Amigo-demo-2026`) | Développement |
-          | `amigo-…apk` | Utilisateurs réels (application « Amigo ») | Production |
+          | `amigo-dev-vX.apk` | **Tester l'application** : application « Amigo Dev », comptes de démonstration (`alice@example.com`, `bruno@example.com`, `chloe@example.com`, `david@example.com`, mot de passe `Amigo-demo-2026`) | Développement |
+          | `amigo-vX.apk` | Utilisateurs réels (application « Amigo ») | Production |
+          | `…-armv7.apk` | Même chose pour les **anciens téléphones 32 bits** (avant ~2017). En cas de doute, prendre le fichier sans `-armv7` | — |
           | `amigo-…aab` | Publication sur Google Play uniquement (ne s'installe pas directement) | Production |
 
           Les deux applications peuvent être installées en même temps. Android demande d'autoriser l'installation depuis cette source.
+          L'application installée propose ensuite elle-même les mises à jour, avec le bon fichier pour le téléphone.
           Ces fichiers sont signés avec une clé de test : pour Google Play, utiliser EAS Build (voir docs/DEPLOYMENT.md).
           NOTES
           sed -i 's/^          //' release-notes.md

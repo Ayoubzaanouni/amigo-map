@@ -1,10 +1,11 @@
 import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
 import { UPDATE_REPO } from '@/constants/links';
 import { AppError } from '@/errors';
 
-import { findUpdate } from '../services/update-logic';
+import { abiFor, findUpdate } from '../services/update-logic';
 import type { AppVariant, AvailableUpdate, GithubRelease } from '../types';
 
 interface AppExtra {
@@ -41,5 +42,5 @@ export async function fetchAvailableUpdate(): Promise<AvailableUpdate | null> {
     );
   }
   const release = (await response.json()) as GithubRelease;
-  return findUpdate(release, currentVersion, appVariant);
+  return findUpdate(release, currentVersion, appVariant, abiFor(Device.supportedCpuArchitectures));
 }

@@ -1,5 +1,6 @@
 import type { GithubRelease } from '../types';
 import {
+  abiFor,
   apkNameFor,
   CHECK_INTERVAL_MS,
   compareVersions,
@@ -39,6 +40,21 @@ describe('mises à jour', () => {
   it('choisit l’APK de la bonne variante', () => {
     expect(apkNameFor('development', '1.2.0')).toBe('amigo-dev-v1.2.0.apk');
     expect(apkNameFor('production', 'v1.2.0')).toBe('amigo-v1.2.0.apk');
+  });
+
+  it('choisit l’APK de l’architecture du téléphone', () => {
+    expect(abiFor(['arm64-v8a', 'armeabi-v7a', 'armeabi'])).toBe('arm64');
+    expect(abiFor(['armeabi-v7a', 'armeabi'])).toBe('armv7');
+    expect(abiFor(null)).toBe('arm64');
+    expect(apkNameFor('production', '1.4.1', 'armv7')).toBe('amigo-v1.4.1-armv7.apk');
+    expect(apkNameFor('development', '1.4.1', 'arm64')).toBe('amigo-dev-v1.4.1.apk');
+    const r = release('v1.4.1');
+    r.assets.push({
+      name: 'amigo-v1.4.1-armv7.apk',
+      browser_download_url: 'https://dl/armv7',
+      size: 1,
+    });
+    expect(findUpdate(r, '1.4.0', 'production', 'armv7')?.downloadUrl).toBe('https://dl/armv7');
   });
 
   it('propose la nouvelle version avec le bon fichier', () => {
