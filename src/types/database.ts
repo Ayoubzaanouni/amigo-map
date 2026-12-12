@@ -23,6 +23,82 @@ export type Database = {
   };
   public: {
     Tables: {
+      check_in_recipients: {
+        Row: {
+          check_in_id: string;
+          recipient_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          check_in_id: string;
+          recipient_id: string;
+        };
+        Update: {
+          check_in_id?: string;
+          recipient_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'check_in_recipients_check_in_id_fkey';
+            columns: ['check_in_id'];
+            isOneToOne: false;
+            referencedRelation: 'check_ins';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'check_in_recipients_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      check_ins: {
+        Row: {
+          accuracy_m: number | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          lat: number | null;
+          lng: number | null;
+          message: string | null;
+          place_label: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracy_m?: number | null;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          lat?: number | null;
+          lng?: number | null;
+          message?: string | null;
+          place_label?: string | null;
+          user_id: string;
+        };
+        Update: {
+          accuracy_m?: number | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          lat?: number | null;
+          lng?: number | null;
+          message?: string | null;
+          place_label?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'check_ins_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       conversation_members: {
         Row: {
           conversation_id: string;
@@ -132,6 +208,40 @@ export type Database = {
           {
             foreignKeyName: 'devices_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      emergency_contacts: {
+        Row: {
+          contact_id: string;
+          created_at: string;
+          owner_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          contact_id: string;
+          created_at?: string;
+          owner_id: string;
+        };
+        Update: {
+          contact_id?: string;
+          created_at?: string;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'emergency_contacts_contact_id_fkey';
+            columns: ['contact_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'emergency_contacts_owner_id_fkey';
+            columns: ['owner_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -1125,6 +1235,79 @@ export type Database = {
         };
         Relationships: [];
       };
+      sos_alert_recipients: {
+        Row: {
+          alert_id: string;
+          recipient_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_id: string;
+          recipient_id: string;
+        };
+        Update: {
+          alert_id?: string;
+          recipient_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sos_alert_recipients_alert_id_fkey';
+            columns: ['alert_id'];
+            isOneToOne: false;
+            referencedRelation: 'sos_alerts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sos_alert_recipients_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      sos_alerts: {
+        Row: {
+          accuracy_m: number | null;
+          created_at: string;
+          id: string;
+          lat: number | null;
+          lng: number | null;
+          message: string | null;
+          resolved_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracy_m?: number | null;
+          created_at?: string;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          message?: string | null;
+          resolved_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          accuracy_m?: number | null;
+          created_at?: string;
+          id?: string;
+          lat?: number | null;
+          lng?: number | null;
+          message?: string | null;
+          resolved_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sos_alerts_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_blocks: {
         Row: {
           blocked_id: string;
@@ -1224,6 +1407,7 @@ export type Database = {
     };
     Functions: {
       accept_invite: { Args: { p_token: string }; Returns: Json };
+      add_emergency_contact: { Args: { p_contact_id: string }; Returns: undefined };
       add_expense: {
         Args: {
           p_amount_cents: number;
@@ -1404,13 +1588,16 @@ export type Database = {
       };
       invite_to_group: { Args: { p_group_id: string; p_invitee: string }; Returns: string };
       is_blocked_between: { Args: { user_a: string; user_b: string }; Returns: boolean };
+      is_check_in_recipient: { Args: { p_check_in_id: string }; Returns: boolean };
       is_conversation_member: { Args: { p_conversation_id: string }; Returns: boolean };
       is_event_organizer: { Args: { p_event_id: string }; Returns: boolean };
       is_event_participant: { Args: { p_event_id: string }; Returns: boolean };
       is_expense_participant: { Args: { p_event_id: string; p_user_id: string }; Returns: boolean };
       is_group_admin: { Args: { p_group_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
+      is_sos_recipient: { Args: { p_alert_id: string }; Returns: boolean };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
+      leave_emergency_contacts: { Args: { p_owner_id: string }; Returns: undefined };
       leave_group: { Args: { p_group_id: string }; Returns: undefined };
       list_blocked_users: {
         Args: Record<PropertyKey, never>;
@@ -1422,12 +1609,40 @@ export type Database = {
           username: string;
         }[];
       };
+      list_check_ins: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          created_at: string;
+          display_name: string;
+          id: string;
+          is_mine: boolean;
+          kind: string;
+          lat: number;
+          lng: number;
+          message: string;
+          place_label: string;
+          recipient_names: string[];
+          user_id: string;
+        }[];
+      };
       list_conversation_members: {
         Args: { p_conversation_id: string };
         Returns: {
           avatar_path: string;
           display_name: string;
           event_status: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      list_emergency_contacts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          created_at: string;
+          direction: string;
+          display_name: string;
           user_id: string;
           username: string;
         }[];
@@ -1625,14 +1840,33 @@ export type Database = {
           to_user: string;
         }[];
       };
+      list_sos_alerts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          accuracy_m: number;
+          avatar_path: string;
+          created_at: string;
+          display_name: string;
+          id: string;
+          is_mine: boolean;
+          lat: number;
+          lng: number;
+          message: string;
+          resolved_at: string;
+          user_id: string;
+        }[];
+      };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_old_check_ins: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_sos_alerts: { Args: Record<PropertyKey, never>; Returns: undefined };
       register_device: {
         Args: { p_app_version?: string; p_platform: string; p_token: string };
         Returns: undefined;
       };
+      remove_emergency_contact: { Args: { p_contact_id: string }; Returns: undefined };
       remove_friendship: { Args: { p_other: string }; Returns: undefined };
       remove_group_member: { Args: { p_group_id: string; p_user_id: string }; Returns: undefined };
       report_user: {
@@ -1644,6 +1878,8 @@ export type Database = {
         };
         Returns: string;
       };
+      request_check_in: { Args: { p_user_id: string }; Returns: undefined };
+      resolve_sos: { Args: Record<PropertyKey, never>; Returns: undefined };
       respond_friend_request: {
         Args: { p_accept: boolean; p_requester: string };
         Returns: undefined;
@@ -1657,6 +1893,19 @@ export type Database = {
         Returns: undefined;
       };
       revoke_invite_link: { Args: { p_token: string }; Returns: undefined };
+      send_check_in: {
+        Args: {
+          p_accuracy_m?: number;
+          p_group_id?: string;
+          p_kind: string;
+          p_lat?: number;
+          p_lng?: number;
+          p_message?: string;
+          p_place_label?: string;
+          p_recipient_ids?: string[];
+        };
+        Returns: string;
+      };
       send_friend_request: {
         Args: { p_target: string };
         Returns: Database['public']['Enums']['friendship_status'];
@@ -1681,6 +1930,10 @@ export type Database = {
       transfer_group_ownership: {
         Args: { p_group_id: string; p_new_owner: string };
         Returns: undefined;
+      };
+      trigger_sos: {
+        Args: { p_accuracy_m?: number; p_lat?: number; p_lng?: number; p_message?: string };
+        Returns: string;
       };
       unblock_user: { Args: { p_user_id: string }; Returns: undefined };
       unregister_device: { Args: { p_token: string }; Returns: undefined };
@@ -1759,7 +2012,12 @@ export type Database = {
         | 'location_share_started'
         | 'location_share_ended'
         | 'expense_added'
-        | 'low_battery';
+        | 'low_battery'
+        | 'check_in'
+        | 'check_in_request'
+        | 'sos'
+        | 'sos_resolved'
+        | 'emergency_contact_added';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -1900,6 +2158,11 @@ export const Constants = {
         'location_share_ended',
         'expense_added',
         'low_battery',
+        'check_in',
+        'check_in_request',
+        'sos',
+        'sos_resolved',
+        'emergency_contact_added',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

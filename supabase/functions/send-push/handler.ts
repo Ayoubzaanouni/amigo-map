@@ -15,8 +15,15 @@ export interface ExpoPushMessage {
   body: string;
   data: Record<string, unknown>;
   sound: 'default';
-  channelId: 'default';
+  channelId: 'default' | 'sos';
+  priority: 'default' | 'high';
 }
+
+/**
+ * Alertes urgentes : toujours envoyées (impossible de les désactiver), en
+ * priorité haute et sur le canal Android « sos » (importance maximale).
+ */
+export const URGENT_TYPES: ReadonlySet<string> = new Set(['sos']);
 
 export interface ExpoPushTicket {
   status: 'ok' | 'error';
@@ -67,7 +74,8 @@ export function createSendPushHandler(deps: SendPushDeps) {
     if (!notification) {
       return json({ sent: 0, reason: 'not_found' });
     }
-    if (!(await deps.isPushEnabled(notification.user_id, notification.type))) {
+    const urgent = URGENT_TYPES.has(notification.type);
+    if (!urgent && !(await deps.isPushEnabled(notification.user_id, notification.type))) {
       return json({ sent: 0, reason: 'disabled_by_user' });
     }
     const tokens = await deps.getDeviceTokens(notification.user_id);
@@ -81,7 +89,8 @@ export function createSendPushHandler(deps: SendPushDeps) {
       body: notification.body,
       data: { ...notification.data, notificationId: notification.id, type: notification.type },
       sound: 'default',
-      channelId: 'default',
+      channelId: urgent ? 'sos' : 'default',
+      priority: urgent ? 'high' : 'default',
     }));
     const tickets = await deps.sendToExpo(messages);
     // Jetons d'appareils désinstallés : on les oublie.

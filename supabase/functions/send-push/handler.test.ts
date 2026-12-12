@@ -82,6 +82,24 @@ Deno.test('respecte les préférences de l’utilisateur', async () => {
   assertEquals(sent.length, 0);
 });
 
+Deno.test('les alertes SOS ignorent les préférences et partent en priorité haute', async () => {
+  const { handler, sent } = setup({
+    isPushEnabled: () => Promise.resolve(false),
+    getNotification: () =>
+      Promise.resolve({
+        id: 'n2',
+        user_id: 'u1',
+        type: 'sos',
+        title: 'SOS',
+        body: 'Alice a besoin d’aide',
+        data: { sosId: 's1' },
+      }),
+  });
+  await handler(post('s3cret'));
+  assertEquals(sent[0]?.[0]?.priority, 'high');
+  assertEquals(sent[0]?.[0]?.channelId, 'sos');
+});
+
 Deno.test('ne fait rien sans appareil enregistré', async () => {
   const { handler } = setup({ getDeviceTokens: () => Promise.resolve([]) });
   assertEquals((await (await handler(post('s3cret'))).json()).reason, 'no_device');

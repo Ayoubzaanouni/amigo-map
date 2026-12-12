@@ -85,6 +85,19 @@ export default function ProfileScreen() {
         </Card>
 
         <Card>
+          <AppText variant="heading">Sécurité</AppText>
+          <AppText color="textMuted">
+            Contacts prévenus en cas d’alerte SOS, et check-ins récents.
+          </AppText>
+          <Link href="/safety" asChild>
+            <Button variant="secondary" icon="shield" label="Contacts d’urgence" />
+          </Link>
+          <Link href="/check-ins" asChild>
+            <Button variant="ghost" icon="checkIn" label="Mes check-ins" />
+          </Link>
+        </Card>
+
+        <Card>
           <AppText variant="heading">Notifications</AppText>
           <Link href="/profile/notifications" asChild>
             <Button variant="secondary" icon="notifications" label="Choisir mes notifications" />

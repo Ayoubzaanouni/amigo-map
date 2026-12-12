@@ -32,6 +32,7 @@ const POSTGRES_CODE_MAP: Record<string, AppErrorCode> = {
   PGRST116: 'not_found', // .single() sans résultat
   '23514': 'validation', // check_violation
   '22001': 'validation', // string_data_right_truncation
+  P0429: 'rate_limited', // limite applicative (ex. demande de nouvelles trop fréquente)
 };
 
 interface ErrorLike {

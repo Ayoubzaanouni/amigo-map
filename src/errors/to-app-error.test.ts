@@ -22,6 +22,7 @@ describe('toAppError', () => {
       'username_taken',
     ],
     [{ status: 429 }, 'rate_limited'],
+    [{ code: 'P0429' }, 'rate_limited'],
     [{ name: 'AuthRetryableFetchError', message: 'Network request failed' }, 'network'],
     [new TypeError('Network request failed'), 'network'],
     [{ code: 'something_new' }, 'unknown'],
