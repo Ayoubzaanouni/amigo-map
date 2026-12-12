@@ -18,6 +18,7 @@ import { getActionErrorMessage } from '@/features/auth';
 import { useOpenConversation } from '@/features/chat';
 import { useRequestCheckIn } from '@/features/check-ins';
 import { activeReceivedAlerts, useSosAlerts } from '@/features/safety';
+import { formatStatusUntil, statusLabel, useStatuses } from '@/features/status';
 import { useMyGroups } from '@/features/groups';
 import {
   formatShareEnd,
@@ -74,6 +75,12 @@ export default function MapScreen() {
   const sosAlerts = useSosAlerts();
   const sosReceived = activeReceivedAlerts(sosAlerts.data ?? []);
   const shares = useActiveShares();
+  const statuses = useStatuses();
+  const statusByUser = useMemo(
+    () => new Map((statuses.data ?? []).map((s) => [s.userId, s])),
+    [statuses.data],
+  );
+  const firstStatus = statuses.data?.[0];
   // Reprend / arrête le suivi GPS selon mes partages actifs.
   useTrackingSync();
 
@@ -164,6 +171,7 @@ export default function MapScreen() {
           }
           precise={l.precision === 'precise'}
           selected={isSelected}
+          statusEmoji={statusByUser.get(l.userId)?.emoji}
         />
       ),
     };
@@ -303,6 +311,17 @@ export default function MapScreen() {
                   onPress={() => router.push('/live-share')}
                 />
               ) : null}
+              {firstStatus ? (
+                <MapPill
+                  icon="celebration"
+                  label={
+                    (statuses.data ?? []).length > 1
+                      ? `${firstStatus.emoji} ${firstStatus.displayName} et ${(statuses.data ?? []).length - 1} autre${(statuses.data ?? []).length > 2 ? 's' : ''} ont un statut`
+                      : `${firstStatus.displayName} : ${statusLabel(firstStatus)}`
+                  }
+                  onPress={() => router.push('/status')}
+                />
+              ) : null}
               {myLocation.data === null ? (
                 <MapPill
                   icon="location"
@@ -354,6 +373,10 @@ export default function MapScreen() {
             }}
             onRequestCheckIn={() => requestCheckIn.mutate(selected.userId)}
             onMessage={() => openChat.mutate({ userId: selected.userId })}
+            status={(() => {
+              const s = statusByUser.get(selected.userId);
+              return s ? `${statusLabel(s)} · ${formatStatusUntil(s.expiresAt)}` : null;
+            })()}
             requestCheckInState={{
               pending: requestCheckIn.isPending,
               done: requestCheckIn.isSuccess && requestCheckIn.variables === selected.userId,

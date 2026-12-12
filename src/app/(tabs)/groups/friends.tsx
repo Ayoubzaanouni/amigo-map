@@ -27,12 +27,14 @@ import {
 } from '@/features/friends';
 import { InviteSheet } from '@/features/invites';
 import { ReportSheet, useModerationActions, type ModerationTarget } from '@/features/moderation';
+import { statusLabel, useStatuses } from '@/features/status';
 import { useTheme } from '@/theme';
 import { confirm } from '@/utils/confirm';
 
 export default function FriendsScreen() {
   const theme = useTheme();
   const friendships = useFriendships();
+  const statuses = useStatuses();
   const send = useSendFriendRequest();
   const respond = useRespondFriendRequest();
   const remove = useRemoveFriendship();
@@ -54,7 +56,10 @@ export default function FriendsScreen() {
     <ListItem
       key={f.userId}
       title={f.displayName}
-      subtitle={`@${f.username}`}
+      subtitle={(() => {
+        const status = statuses.data?.find((st) => st.userId === f.userId);
+        return status ? `@${f.username} · ${statusLabel(status)}` : `@${f.username}`;
+      })()}
       leading={<Avatar name={f.displayName} uri={f.avatarUrl} size={40} />}
       trailing={trailing}
     />

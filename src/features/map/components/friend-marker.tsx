@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { AppText, Avatar } from '@/components/ui';
+import { StatusBadge } from '@/features/status';
 import { useTheme } from '@/theme';
 
 export interface FriendMarkerProps {
@@ -11,6 +12,8 @@ export interface FriendMarkerProps {
   precise: boolean;
   selected: boolean;
   live?: boolean;
+  /** Emoji du statut en cours (« 🍻 »). */
+  statusEmoji?: string | null;
 }
 
 /**
@@ -24,6 +27,7 @@ export function FriendMarker({
   precise,
   selected,
   live,
+  statusEmoji,
 }: FriendMarkerProps) {
   const theme = useTheme();
   const size = selected ? 48 : 40;
@@ -63,6 +67,11 @@ export function FriendMarker({
             style={{ color: theme.colors.background, textAlign: 'center' }}>
             {colors.length}
           </AppText>
+        </View>
+      ) : null}
+      {statusEmoji ? (
+        <View style={{ position: 'absolute', left: -6, top: -6 }}>
+          <StatusBadge emoji={statusEmoji} size={22} />
         </View>
       ) : null}
       {live ? (

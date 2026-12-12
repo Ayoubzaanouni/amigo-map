@@ -16,6 +16,7 @@ import {
 import { UpdateCard } from '@/features/app-update';
 import { getActionErrorMessage, useSessionStore, useSignOut } from '@/features/auth';
 import { ProfileHeader, useMyProfile } from '@/features/profile';
+import { formatStatusUntil, statusLabel, useMyStatus } from '@/features/status';
 import { toAppError } from '@/errors';
 import { usePreferencesStore, type ThemePreference } from '@/store/preferences-store';
 import { useTheme } from '@/theme';
@@ -29,6 +30,7 @@ const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
 export default function ProfileScreen() {
   const theme = useTheme();
   const profile = useMyProfile();
+  const myStatus = useMyStatus();
   const email = useSessionStore((s) => s.session?.email);
   const themePreference = usePreferencesStore((s) => s.themePreference);
   const setThemePreference = usePreferencesStore((s) => s.setThemePreference);
@@ -51,6 +53,21 @@ export default function ProfileScreen() {
             <Link href="/profile/edit" asChild>
               <Button variant="secondary" icon="edit" label="Modifier le profil" />
             </Link>
+            <Card>
+              <AppText variant="heading">Statut</AppText>
+              <AppText color={myStatus.data ? 'text' : 'textMuted'}>
+                {myStatus.data
+                  ? `${statusLabel(myStatus.data)} · ${formatStatusUntil(myStatus.data.expiresAt)}`
+                  : 'Dites à vos amis si vous êtes dispo : « 🍻 Dispo pour un verre », « 😴 Ne pas déranger »…'}
+              </AppText>
+              <Link href="/status" asChild>
+                <Button
+                  variant="ghost"
+                  icon="celebration"
+                  label={myStatus.data ? 'Changer mon statut' : 'Publier un statut'}
+                />
+              </Link>
+            </Card>
             <Card>
               <AppText variant="heading">Confidentialité</AppText>
               <View style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center' }}>

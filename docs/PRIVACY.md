@@ -8,20 +8,21 @@ Amigo est une application qui aide des amis vivant dans des villes différentes 
 
 ## 1. Données traitées
 
-| Donnée                                                         | Pourquoi                            | Qui peut la voir                                                                                  |
-| -------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Adresse e-mail, mot de passe (haché)                           | Créer et sécuriser votre compte     | Personne (pas même les autres utilisateurs)                                                       |
-| Pseudo, nom affiché                                            | Vous identifier auprès de vos amis  | Toute personne qui connaît votre pseudo exact                                                     |
-| Prénom, nom, description, photo de profil                      | Personnaliser votre profil          | Vos relations (amis, membres de vos groupes), ou tous les utilisateurs si votre profil est public |
-| Ville de résidence                                             | Afficher vos amis sur la carte      | **Uniquement** les personnes ou groupes que vous autorisez                                        |
-| Adresse précise (facultative)                                  | Faciliter les rencontres            | **Uniquement** les personnes ou groupes autorisés au niveau « adresse précise »                   |
-| Position GPS en direct et niveau de batterie                   | Partage temporaire choisi par vous  | Uniquement les destinataires du partage, jusqu'à sa fin                                           |
-| Check-ins (« bien arrivé », lieu, position si vous la joignez) | Rassurer vos proches                | Les destinataires choisis, pendant 7 jours                                                        |
-| Groupes, amitiés, invitations                                  | Organiser vos cercles d'amis        | Les membres concernés                                                                             |
-| Sorties et réponses                                            | Organiser des rencontres            | L'organisateur et les invités                                                                     |
-| Messages, photos, réactions et votes aux sondages              | Discuter (sortie, groupe, privé)    | Les membres de la conversation                                                                    |
-| Dépenses partagées (montants, payeur, parts, remboursements)   | Répartir les frais d'une sortie     | Les participants de la sortie                                                                     |
-| Jeton de notification de l'appareil                            | Vous envoyer des notifications push | Personne                                                                                          |
+| Donnée                                                         | Pourquoi                              | Qui peut la voir                                                                                  |
+| -------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Adresse e-mail, mot de passe (haché)                           | Créer et sécuriser votre compte       | Personne (pas même les autres utilisateurs)                                                       |
+| Pseudo, nom affiché                                            | Vous identifier auprès de vos amis    | Toute personne qui connaît votre pseudo exact                                                     |
+| Prénom, nom, description, photo de profil                      | Personnaliser votre profil            | Vos relations (amis, membres de vos groupes), ou tous les utilisateurs si votre profil est public |
+| Ville de résidence                                             | Afficher vos amis sur la carte        | **Uniquement** les personnes ou groupes que vous autorisez                                        |
+| Adresse précise (facultative)                                  | Faciliter les rencontres              | **Uniquement** les personnes ou groupes autorisés au niveau « adresse précise »                   |
+| Position GPS en direct et niveau de batterie                   | Partage temporaire choisi par vous    | Uniquement les destinataires du partage, jusqu'à sa fin                                           |
+| Check-ins (« bien arrivé », lieu, position si vous la joignez) | Rassurer vos proches                  | Les destinataires choisis, pendant 7 jours                                                        |
+| Statut (« 🍻 Dispo pour un verre ») et sa date de fin          | Dire à vos proches si vous êtes dispo | Vos amis et les membres de vos groupes, jusqu'à la fin choisie                                    |
+| Groupes, amitiés, invitations                                  | Organiser vos cercles d'amis          | Les membres concernés                                                                             |
+| Sorties et réponses                                            | Organiser des rencontres              | L'organisateur et les invités                                                                     |
+| Messages, photos, réactions et votes aux sondages              | Discuter (sortie, groupe, privé)      | Les membres de la conversation                                                                    |
+| Dépenses partagées (montants, payeur, parts, remboursements)   | Répartir les frais d'une sortie       | Les participants de la sortie                                                                     |
+| Jeton de notification de l'appareil                            | Vous envoyer des notifications push   | Personne                                                                                          |
 
 Amigo ne contient **aucune publicité**, **aucun traceur publicitaire** et ne **vend aucune donnée**.
 

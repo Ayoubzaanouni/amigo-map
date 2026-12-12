@@ -15,6 +15,7 @@ export const NOTIFICATION_TYPE_LABELS: readonly { type: NotificationType; label:
   { type: 'emergency_contact_added', label: 'Choisi·e comme contact d’urgence' },
   { type: 'place_arrival', label: 'Arrivée d’un ami à un lieu' },
   { type: 'place_departure', label: 'Départ d’un ami d’un lieu' },
+  { type: 'friend_status', label: 'Statut d’un ami (« dispo pour un verre »…)' },
   { type: 'check_in', label: 'Check-in d’un ami (« bien arrivé »…)' },
   { type: 'check_in_request', label: 'Demande de nouvelles' },
   { type: 'low_battery', label: 'Batterie faible d’un ami qui partage sa position' },
