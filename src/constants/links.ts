@@ -9,3 +9,6 @@ export const WEB_BASE_URL = (
 
 export const PRIVACY_URL = `${WEB_BASE_URL}/PRIVACY.html`;
 export const TERMS_URL = `${WEB_BASE_URL}/TERMS.html`;
+
+/** Dépôt GitHub dont les releases servent de canal de mise à jour (APK). */
+export const UPDATE_REPO = process.env.EXPO_PUBLIC_UPDATE_REPO || 'Ayoubzaanouni/amigo-map';

@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { ErrorState, Screen } from '@/components/ui';
+import { UpdatePrompt } from '@/features/app-update';
 import { useAuthListener, useSessionStore } from '@/features/auth';
 // Définit la tâche de localisation en arrière-plan au démarrage (obligatoire).
 import '@/features/live-location/services/location-tracking';
@@ -98,6 +99,7 @@ export default function RootLayout() {
       {envResult.ok ? (
         <QueryClientProvider client={queryClient}>
           <RootNavigator />
+          <UpdatePrompt />
         </QueryClientProvider>
       ) : (
         <ConfigurationError message={envResult.error} />

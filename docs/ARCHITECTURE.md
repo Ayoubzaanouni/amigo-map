@@ -335,3 +335,21 @@ Scanner (expo-camera) ou ouverture du lien ──▶ écran invite/[token]
   1. dans les fonctions de visibilité (`are_connected`, `location_access_level`, `can_see_live_position`, `list_messages`, notifications de messages) ;
   2. par des triggers `before insert` sur les amitiés (refus), les invitations et les destinataires de partage (personne ignorée). Toutes les voies d'entrée sont ainsi couvertes, y compris les liens d'invitation.
 - Procédure de traitement des signalements : [MODERATION.md](MODERATION.md).
+
+## 21. Mises à jour de l'application (APK)
+
+```
+Lancement de l'app (Android, canal « github ») ── au plus toutes les 6 h ──▶ API GitHub /releases/latest
+        │  compareVersions(tag, version installée) + APK de la bonne variante
+        │  (amigo-dev-vX.apk pour « Amigo Dev », amigo-vX.apk pour « Amigo »)
+        ▼
+UpdatePrompt : « Télécharger la mise à jour » → le navigateur télécharge l'APK → installation par-dessus
+Profil → Application : version installée + « Rechercher une mise à jour »
+```
+
+| Sujet                   | Choix                                                                                                                                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canal                   | `UPDATE_CHANNEL` (dans `app.config.ts`, `extra.updateChannel`). `github` par défaut, pour les APK des releases. `store` pour les builds EAS de production : Google Play interdit l'auto-mise à jour hors Play, et c'est le store qui met à jour |
+| Installation par-dessus | `versionCode` Android et `buildNumber` iOS sont dérivés de la version (1.2.0 donne 10200), et la clé de signature est identique d'une release à l'autre                                                                                         |
+| « Plus tard »           | Masque cette version précise ; la suivante sera proposée                                                                                                                                                                                        |
+| iOS                     | Pas de proposition : les mises à jour passent par TestFlight ou l'App Store                                                                                                                                                                     |

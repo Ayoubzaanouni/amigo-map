@@ -119,6 +119,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     appEnv: APP_ENV,
+    // Mises à jour : « github » = l'app vérifie les releases GitHub et propose
+    // l'APK (distribution directe) ; « store » = désactivé (Google Play / App
+    // Store gèrent les mises à jour et interdisent l'auto-mise à jour).
+    updateChannel: process.env.UPDATE_CHANNEL === 'store' ? 'store' : 'github',
     // Identifiant EAS (créé par `eas init`) : requis pour les notifications push.
     ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
   },
