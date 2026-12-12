@@ -10,7 +10,9 @@ export type NotificationType =
   | 'location_share_started'
   | 'location_share_ended'
   | 'expense_added'
-  | 'low_battery';
+  | 'low_battery'
+  | 'check_in'
+  | 'check_in_request';
 
 export interface AppNotification {
   id: string;

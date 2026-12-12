@@ -18,10 +18,21 @@ export interface FriendCardProps {
   liveInfo?: string | null;
   /** Batterie de l'ami pendant un partage en direct (« 🔋 54 % »). */
   battery?: { label: string; low: boolean } | null;
+  /** « Demander des nouvelles » (absent pour soi-même). */
+  onRequestCheckIn?: () => void;
+  requestCheckInState?: { pending: boolean; done: boolean; error: string | null };
 }
 
 /** Fiche affichée quand on touche un ami sur la carte. */
-export function FriendCard({ location, groupNames, onClose, liveInfo, battery }: FriendCardProps) {
+export function FriendCard({
+  location,
+  groupNames,
+  onClose,
+  liveInfo,
+  battery,
+  onRequestCheckIn,
+  requestCheckInState,
+}: FriendCardProps) {
   const theme = useTheme();
   return (
     <Card style={{ gap: theme.spacing.sm }}>
@@ -55,6 +66,21 @@ export function FriendCard({ location, groupNames, onClose, liveInfo, battery }:
           label="Itinéraire"
           onPress={() => Linking.openURL(directionsUrl(location.lat, location.lng, Platform.OS))}
         />
+      ) : null}
+      {onRequestCheckIn && !location.isMe ? (
+        <Button
+          variant="ghost"
+          icon="checkIn"
+          label={requestCheckInState?.done ? 'Demande envoyée' : 'Demander des nouvelles'}
+          disabled={requestCheckInState?.done}
+          loading={requestCheckInState?.pending}
+          onPress={onRequestCheckIn}
+        />
+      ) : null}
+      {requestCheckInState?.error ? (
+        <AppText variant="caption" color="danger">
+          {requestCheckInState.error}
+        </AppText>
       ) : null}
     </Card>
   );

@@ -56,6 +56,10 @@ export const ICONS = {
   public: { ios: 'globe', android: 'public' },
   layers: { ios: 'square.3.layers.3d', android: 'layers' },
   cancel: { ios: 'xmark.circle', android: 'cancel' },
+  checkIn: { ios: 'checkmark.seal', android: 'where_to_vote' },
+  sos: { ios: 'sos', android: 'sos' },
+  place: { ios: 'house', android: 'home_pin' },
+  phone: { ios: 'phone.fill', android: 'call' },
 } as const satisfies Record<string, SymbolName>;
 
 export type IconName = keyof typeof ICONS;

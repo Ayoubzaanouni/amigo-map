@@ -13,6 +13,13 @@ export function routeForNotification(
   if (conversationId) {
     return { pathname: '/messages/[conversationId]', params: { conversationId } };
   }
+  if (str('checkInId')) {
+    return '/check-ins';
+  }
+  const askedBy = str('checkInRequestFrom');
+  if (askedBy) {
+    return { pathname: '/check-in', params: { to: askedBy } };
+  }
   const eventId = str('eventId');
   if (eventId && data.expenses === true) {
     return { pathname: '/events/[eventId]/expenses', params: { eventId } };

@@ -10,6 +10,7 @@ export {
 } from './hooks/use-live-location';
 export {
   requestBackgroundPermission,
+  requestForegroundPermission,
   startTracking,
   stopTracking,
 } from './services/location-tracking';

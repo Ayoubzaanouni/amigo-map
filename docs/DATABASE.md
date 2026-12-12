@@ -210,3 +210,13 @@ Migration `20261218100000_live_battery.sql`. Fonctionnalité inspirée des appli
 - Visibles par les seuls destinataires du partage (`get_visible_live_positions`).
 - **Alerte `low_battery`** quand la batterie passe sous 15 % hors charge. Une seule par descente : il faut repasser au-dessus de 15 % pour en déclencher une autre. Elle prévient que la position risque de s'arrêter.
 - Tests : `011_live_battery.test.sql`.
+
+## Check-ins (implémenté)
+
+Migration `20261219100000_check_ins.sql`.
+
+- `check_ins` (`arrived` / `safe` / `on_my_way`) avec un message, un lieu et une **position facultative** : l'utilisateur choisit de la joindre, l'option est désactivée par défaut. `check_in_recipients` liste les destinataires.
+- Envoi par `send_check_in` à des amis ou co-membres et/ou à un groupe, en excluant les personnes bloquées. Chaque destinataire reçoit une notification `check_in`.
+- Lecture par l'auteur et les destinataires (`list_check_ins`). Seul l'auteur voit la liste des destinataires. **Effacé après 7 jours** (pg_cron `purge-old-check-ins`).
+- `request_check_in(user)` : « Des nouvelles ? ». Limité à une demande toutes les 10 minutes par personne (code `P0429`, limite applicative), refusé en cas de blocage.
+- Tests : `012_check_ins.test.sql`.

@@ -32,6 +32,7 @@ Application mobile **Android et iOS** pour garder le contact avec des amis dispe
 | Carte                   | Ville ou adresse précise de ses amis **selon leurs autorisations**, recherche d'un ami ou d'une ville, filtre par groupe, couleurs multi-groupes, itinéraire |
 | Partage de localisation | Autorisations explicites par personne ou par groupe, niveau ville ou précis, révocation immédiate                                                            |
 | Position en direct      | Partage temporaire (15 min → 24 h ou jusqu'à l'arrêt) avec des personnes, des membres choisis ou un groupe, en temps réel, arrière-plan optionnel            |
+| Sécurité entre amis     | Batterie visible pendant le partage en direct (alerte sous 15 %), check-ins « Je suis bien arrivé·e », demande de nouvelles                                  |
 | Sorties                 | Création, invitations (personnes ou groupe), réponses Oui / Peut-être / Non, modification, annulation, rappels                                               |
 | Chat                    | Conversation automatique par sortie, temps réel, photos, réponses et changements affichés, non-lus, sourdine                                                 |
 | Dépenses partagées      | Carnet par sortie (type Tricount) : dépenses, parts égales ou montants libres, soldes, remboursements suggérés et enregistrés                                |

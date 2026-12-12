@@ -50,6 +50,7 @@ Deno.serve(
       const notificationPreferences = await select('notification_preferences');
       const devices = await select('devices');
       const messagesSent = await select('messages', 'sender_id');
+      const checkInsSent = await select('check_ins');
       const expensesPaid = await select('expenses', 'paid_by');
       const expenseShares = await select('expense_shares');
       const settlementsSent = await select('expense_settlements', 'from_user');
@@ -88,6 +89,7 @@ Deno.serve(
         notification_preferences: notificationPreferences,
         devices,
         messages_sent: messagesSent,
+        check_ins_sent: checkInsSent,
         expenses_paid: expensesPaid,
         expense_shares: expenseShares,
         expense_settlements: { sent: settlementsSent, received: settlementsReceived },

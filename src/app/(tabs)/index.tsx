@@ -14,6 +14,8 @@ import {
   TextField,
 } from '@/components/ui';
 import { toAppError } from '@/errors';
+import { getActionErrorMessage } from '@/features/auth';
+import { useRequestCheckIn } from '@/features/check-ins';
 import { useMyGroups } from '@/features/groups';
 import {
   formatShareEnd,
@@ -65,6 +67,7 @@ export default function MapScreen() {
   const myLocation = useMyLocation();
   const locations = useVisibleLocations(groupId);
   const live = useLivePositions();
+  const requestCheckIn = useRequestCheckIn();
   const shares = useActiveShares();
   // Reprend / arrête le suivi GPS selon mes partages actifs.
   useTrackingSync();
@@ -310,12 +313,19 @@ export default function MapScreen() {
                 />
               ) : null}
             </View>
-            <MapFab
-              icon="liveLocation"
-              label="Partager ma position en direct"
-              active={(shares.data ?? []).length > 0}
-              onPress={() => router.push('/live-share')}
-            />
+            <View style={{ gap: theme.spacing.sm }}>
+              <MapFab
+                icon="checkIn"
+                label="Envoyer un check-in"
+                onPress={() => router.push('/check-in')}
+              />
+              <MapFab
+                icon="liveLocation"
+                label="Partager ma position en direct"
+                active={(shares.data ?? []).length > 0}
+                onPress={() => router.push('/live-share')}
+              />
+            </View>
           </View>
         ) : null}
         {selected ? (
@@ -324,7 +334,16 @@ export default function MapScreen() {
             groupNames={selected.sharedGroupIds
               .map((id) => groupNames[id])
               .filter((n): n is string => Boolean(n))}
-            onClose={() => setSelectedId(null)}
+            onClose={() => {
+              setSelectedId(null);
+              requestCheckIn.reset();
+            }}
+            onRequestCheckIn={() => requestCheckIn.mutate(selected.userId)}
+            requestCheckInState={{
+              pending: requestCheckIn.isPending,
+              done: requestCheckIn.isSuccess && requestCheckIn.variables === selected.userId,
+              error: getActionErrorMessage(requestCheckIn.error),
+            }}
             battery={
               selectedLive
                 ? describeBattery(selectedLive.batteryLevel, selectedLive.batteryCharging)

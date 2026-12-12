@@ -61,6 +61,8 @@ function RootNavigator() {
           <Stack.Screen name="live-share" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="notifications" options={{ headerShown: true }} />
           <Stack.Screen name="scan" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="check-in" options={{ headerShown: true, presentation: 'modal' }} />
+          <Stack.Screen name="check-ins" options={{ headerShown: true }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />
