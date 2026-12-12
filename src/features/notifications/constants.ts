@@ -13,6 +13,8 @@ export const NOTIFICATION_TYPE_LABELS: readonly { type: NotificationType; label:
   { type: 'expense_added', label: 'Nouvelle dépense partagée' },
   { type: 'sos_resolved', label: 'Fin d’une alerte SOS d’un proche' },
   { type: 'emergency_contact_added', label: 'Choisi·e comme contact d’urgence' },
+  { type: 'place_arrival', label: 'Arrivée d’un ami à un lieu' },
+  { type: 'place_departure', label: 'Départ d’un ami d’un lieu' },
   { type: 'check_in', label: 'Check-in d’un ami (« bien arrivé »…)' },
   { type: 'check_in_request', label: 'Demande de nouvelles' },
   { type: 'low_battery', label: 'Batterie faible d’un ami qui partage sa position' },

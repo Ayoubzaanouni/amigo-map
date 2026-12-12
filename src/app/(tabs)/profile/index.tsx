@@ -92,6 +92,9 @@ export default function ProfileScreen() {
           <Link href="/safety" asChild>
             <Button variant="secondary" icon="shield" label="Contacts d’urgence" />
           </Link>
+          <Link href="/places" asChild>
+            <Button variant="ghost" icon="place" label="Mes lieux (alertes d’arrivée)" />
+          </Link>
           <Link href="/check-ins" asChild>
             <Button variant="ghost" icon="checkIn" label="Mes check-ins" />
           </Link>

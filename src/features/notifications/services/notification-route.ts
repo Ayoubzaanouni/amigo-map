@@ -16,6 +16,9 @@ export function routeForNotification(
   if (str('sosId')) {
     return '/sos-alerts';
   }
+  if (str('route') === 'place-alerts') {
+    return '/places';
+  }
   if (str('route') === 'safety') {
     return '/safety';
   }

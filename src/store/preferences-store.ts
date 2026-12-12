@@ -18,6 +18,9 @@ interface PreferencesState {
   setLastUpdateCheckAt: (at: number) => void;
   dismissedUpdateVersion: string | null;
   setDismissedUpdateVersion: (version: string) => void;
+  /** Alertes de lieux actives sur CE téléphone (géorepérage). */
+  placeAlertsEnabled: boolean;
+  setPlaceAlertsEnabled: (enabled: boolean) => void;
 }
 
 /**
@@ -41,6 +44,8 @@ export const usePreferencesStore = create<PreferencesState>()(
       setLastUpdateCheckAt: (lastUpdateCheckAt) => set({ lastUpdateCheckAt }),
       dismissedUpdateVersion: null,
       setDismissedUpdateVersion: (dismissedUpdateVersion) => set({ dismissedUpdateVersion }),
+      placeAlertsEnabled: false,
+      setPlaceAlertsEnabled: (placeAlertsEnabled) => set({ placeAlertsEnabled }),
     }),
     {
       name: 'amigo.preferences',
