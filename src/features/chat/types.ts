@@ -24,6 +24,26 @@ export interface Conversation {
   groupColor: string | null;
 }
 
+/** Réactions proposées (une par personne et par message). */
+export const REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🎉'] as const;
+
+export interface MessageReaction {
+  emoji: string;
+  count: number;
+  /** La personne connectée a choisi cet emoji. */
+  mine: boolean;
+}
+
+/** Message cité par une réponse. */
+export interface MessageQuote {
+  id: string;
+  /** Faux si le message cité a été supprimé, masqué ou écrit par une personne bloquée. */
+  available: boolean;
+  senderName: string | null;
+  kind: MessageKind | null;
+  body: string | null;
+}
+
 export interface Message {
   id: string;
   senderId: string | null;
@@ -34,6 +54,8 @@ export interface Message {
   imagePath: string | null;
   createdAt: string;
   deleted: boolean;
+  replyTo: MessageQuote | null;
+  reactions: MessageReaction[];
 }
 
 export interface ConversationMember {

@@ -1,4 +1,4 @@
-import { renderWithProviders, screen } from '@/test-utils/render';
+import { fireEvent, renderWithProviders, screen } from '@/test-utils/render';
 
 import type { Message } from '../types';
 import { MessageBubble } from './message-bubble';
@@ -13,6 +13,8 @@ const base: Message = {
   imagePath: null,
   createdAt: '2026-12-09T19:45:00Z',
   deleted: false,
+  replyTo: null,
+  reactions: [],
 };
 
 describe('<MessageBubble />', () => {
@@ -39,5 +41,61 @@ describe('<MessageBubble />', () => {
     );
     expect(screen.getByText('Bruno participe à la sortie.')).toBeTruthy();
     expect(screen.queryByText('Bruno')).toBeNull();
+  });
+
+  it('affiche le message cité par une réponse', async () => {
+    await renderWithProviders(
+      <MessageBubble
+        message={{
+          ...base,
+          replyTo: {
+            id: 'm0',
+            available: true,
+            senderName: 'Léa',
+            kind: 'text',
+            body: 'On part à 20 h',
+          },
+        }}
+        mine={false}
+        showSender
+      />,
+    );
+    expect(screen.getByText('Léa')).toBeTruthy();
+    expect(screen.getByText('On part à 20 h')).toBeTruthy();
+  });
+
+  it('indique une citation indisponible', async () => {
+    await renderWithProviders(
+      <MessageBubble
+        message={{
+          ...base,
+          replyTo: { id: 'm0', available: false, senderName: null, kind: null, body: null },
+        }}
+        mine
+        showSender={false}
+      />,
+    );
+    expect(screen.getByText('Message indisponible')).toBeTruthy();
+  });
+
+  it('affiche les réactions et permet d’y répondre', async () => {
+    const onReact = jest.fn();
+    await renderWithProviders(
+      <MessageBubble
+        message={{
+          ...base,
+          reactions: [
+            { emoji: '👍', count: 2, mine: true },
+            { emoji: '😂', count: 1, mine: false },
+          ],
+        }}
+        mine={false}
+        showSender
+        onReact={onReact}
+      />,
+    );
+    expect(screen.getByText('2')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('😂 1'));
+    expect(onReact).toHaveBeenCalledWith('😂');
   });
 });

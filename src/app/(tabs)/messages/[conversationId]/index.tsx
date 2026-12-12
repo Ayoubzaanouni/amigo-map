@@ -1,6 +1,14 @@
+import * as Clipboard from 'expo-clipboard';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -17,6 +25,8 @@ import {
   buildChatItems,
   Composer,
   MessageBubble,
+  quoteText,
+  REACTION_EMOJIS,
   useConversations,
   useDeleteMessage,
   useMarkConversationRead,
@@ -24,6 +34,7 @@ import {
   useSendImage,
   useSendMessage,
   useSignedImageUrls,
+  useToggleReaction,
   type Message,
 } from '@/features/chat';
 import { ReportSheet, useModerationActions, type ModerationTarget } from '@/features/moderation';
@@ -41,10 +52,12 @@ export default function ConversationScreen() {
   const sendImage = useSendImage(conversationId);
   const deleteMessage = useDeleteMessage(conversationId);
   const markRead = useMarkConversationRead(conversationId);
+  const react = useToggleReaction(conversationId);
   const [selected, setSelected] = useState<Message | null>(null);
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
   const moderation = useModerationActions(setReportTarget);
-  const error = [send, sendImage, deleteMessage]
+  const error = [send, sendImage, deleteMessage, react]
     .map((m) => getActionErrorMessage(m.error))
     .find(Boolean);
 
@@ -120,12 +133,11 @@ export default function ConversationScreen() {
               showSender={item.showSender}
               imageUrl={item.message.imagePath ? imageUrls.data?.[item.message.imagePath] : null}
               onLongPress={
-                item.message.senderId === me &&
-                !item.message.deleted &&
-                item.message.kind !== 'system'
+                !item.message.deleted && item.message.kind !== 'system'
                   ? () => setSelected(item.message)
                   : undefined
               }
+              onReact={(emoji) => react.mutate({ messageId: item.message.id, emoji })}
             />
           )
         }
@@ -134,33 +146,113 @@ export default function ConversationScreen() {
         <Composer
           sending={send.isPending || sendImage.isPending}
           disabled={conversation?.eventCancelled}
-          onSend={(text) => send.mutate(text)}
+          onSend={(text) => {
+            send.mutate({ body: text, replyToId: replyTo?.id });
+            setReplyTo(null);
+          }}
           onPickImage={() => sendImage.mutate(undefined)}
+          replyTo={
+            replyTo
+              ? {
+                  senderName: replyTo.senderId === me ? 'vous' : (replyTo.senderName ?? '…'),
+                  text: quoteText({ available: true, kind: replyTo.kind, body: replyTo.body }),
+                }
+              : null
+          }
+          onCancelReply={() => setReplyTo(null)}
         />
       </View>
       <ActionSheet
         visible={selected !== null}
         onClose={() => setSelected(null)}
+        header={
+          selected ? (
+            <ReactionPicker
+              current={selected.reactions.find((r) => r.mine)?.emoji}
+              onPick={(emoji) => {
+                react.mutate({ messageId: selected.id, emoji });
+                setSelected(null);
+              }}
+            />
+          ) : null
+        }
         actions={
           !selected
             ? []
-            : selected.senderId === me
-              ? [
-                  {
-                    label: 'Supprimer le message',
-                    destructive: true,
-                    onPress: () => deleteMessage.mutate(selected.id),
-                  },
-                ]
-              : moderation.actionsFor({
-                  userId: selected.senderId!,
-                  displayName: selected.senderName ?? 'cette personne',
-                  messageId: selected.id,
-                })
+            : [
+                ...(conversation?.eventCancelled
+                  ? []
+                  : [{ label: 'Répondre', onPress: () => setReplyTo(selected) }]),
+                ...(selected.body
+                  ? [
+                      {
+                        label: 'Copier le texte',
+                        onPress: () => void Clipboard.setStringAsync(selected.body ?? ''),
+                      },
+                    ]
+                  : []),
+                ...(selected.senderId === me
+                  ? [
+                      {
+                        label: 'Supprimer le message',
+                        destructive: true,
+                        onPress: () => deleteMessage.mutate(selected.id),
+                      },
+                    ]
+                  : selected.senderId
+                    ? moderation.actionsFor({
+                        userId: selected.senderId,
+                        displayName: selected.senderName ?? 'cette personne',
+                        messageId: selected.id,
+                      })
+                    : []),
+              ]
         }
       />
       <ReportSheet target={reportTarget} onClose={() => setReportTarget(null)} />
     </KeyboardAvoidingView>
+  );
+}
+
+function ReactionPicker({
+  current,
+  onPick,
+}: {
+  current: string | undefined;
+  onPick: (emoji: string) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        paddingBottom: theme.spacing.sm,
+      }}>
+      {REACTION_EMOJIS.map((emoji) => (
+        <Pressable
+          key={emoji}
+          accessibilityRole="button"
+          accessibilityLabel={current === emoji ? `Retirer ${emoji}` : `Réagir avec ${emoji}`}
+          accessibilityState={{ selected: current === emoji }}
+          onPress={() => onPick(emoji)}
+          style={({ pressed }) => ({
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor:
+              current === emoji
+                ? theme.colors.surfaceMuted
+                : pressed
+                  ? theme.colors.border
+                  : 'transparent',
+          })}>
+          <AppText style={{ fontSize: 26, lineHeight: 32 }}>{emoji}</AppText>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 

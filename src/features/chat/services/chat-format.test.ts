@@ -1,5 +1,12 @@
 import type { Conversation, Message } from '../types';
-import { buildChatItems, conversationPreview, dayLabel, mergeMessages } from './chat-format';
+import {
+  buildChatItems,
+  conversationPreview,
+  dayLabel,
+  mergeMessages,
+  quoteText,
+  toggleReaction,
+} from './chat-format';
 
 const msg = (
   id: string,
@@ -16,6 +23,8 @@ const msg = (
   imagePath: null,
   createdAt,
   deleted: false,
+  replyTo: null,
+  reactions: [],
 });
 
 const now = new Date(2026, 11, 9, 15, 0);
@@ -80,5 +89,40 @@ describe('mise en forme du chat', () => {
         lastSenderName: 'Léa',
       }),
     ).toBe('Léa : Salut');
+  });
+
+  it('texte d’une citation', () => {
+    expect(quoteText({ available: false, kind: 'text', body: null })).toBe('Message indisponible');
+    expect(quoteText({ available: true, kind: 'image', body: null })).toBe('Photo');
+    expect(quoteText({ available: true, kind: 'text', body: 'Salut' })).toBe('Salut');
+    expect(quoteText({ available: true, kind: 'text', body: 'x'.repeat(200) })).toHaveLength(120);
+  });
+
+  describe('réactions (mise à jour optimiste)', () => {
+    it('ajoute une réaction', () => {
+      expect(toggleReaction([], '👍')).toEqual([{ emoji: '👍', count: 1, mine: true }]);
+      expect(toggleReaction([{ emoji: '👍', count: 2, mine: false }], '👍')).toEqual([
+        { emoji: '👍', count: 3, mine: true },
+      ]);
+    });
+
+    it('retire la réaction quand on choisit le même emoji', () => {
+      expect(toggleReaction([{ emoji: '👍', count: 1, mine: true }], '👍')).toEqual([]);
+      expect(toggleReaction([{ emoji: '👍', count: 2, mine: true }], '👍')).toEqual([
+        { emoji: '👍', count: 1, mine: false },
+      ]);
+    });
+
+    it('remplace la réaction par un autre emoji', () => {
+      expect(
+        toggleReaction(
+          [
+            { emoji: '👍', count: 1, mine: true },
+            { emoji: '🎉', count: 1, mine: false },
+          ],
+          '🎉',
+        ),
+      ).toEqual([{ emoji: '🎉', count: 2, mine: true }]);
+    });
   });
 });

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,12 +15,14 @@ export interface ActionSheetAction {
 export interface ActionSheetProps {
   visible: boolean;
   title?: string;
+  /** Contenu libre affiché au-dessus des actions (ex. : choix d'une réaction). */
+  header?: ReactNode;
   actions: readonly ActionSheetAction[];
   onClose: () => void;
 }
 
 /** Feuille d'actions en bas d'écran (nombre d'actions illimité, iOS et Android). */
-export function ActionSheet({ visible, title, actions, onClose }: ActionSheetProps) {
+export function ActionSheet({ visible, title, header, actions, onClose }: ActionSheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -48,6 +51,7 @@ export function ActionSheet({ visible, title, actions, onClose }: ActionSheetPro
             {title}
           </AppText>
         ) : null}
+        {header}
         {actions.map((action) => (
           <Pressable
             key={action.label}

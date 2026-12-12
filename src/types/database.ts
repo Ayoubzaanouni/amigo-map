@@ -1087,6 +1087,43 @@ export type Database = {
           },
         ];
       };
+      message_reactions: {
+        Row: {
+          created_at: string;
+          emoji: string;
+          message_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          emoji: string;
+          message_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          emoji?: string;
+          message_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'message_reactions_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'message_reactions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       messages: {
         Row: {
           body: string | null;
@@ -1097,6 +1134,8 @@ export type Database = {
           id: string;
           image_path: string | null;
           kind: Database['public']['Enums']['message_kind'];
+          reactions_updated_at: string | null;
+          reply_to_id: string | null;
           sender_id: string | null;
         };
         ComputedFields: never;
@@ -1109,6 +1148,8 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           kind?: Database['public']['Enums']['message_kind'];
+          reactions_updated_at?: string | null;
+          reply_to_id?: string | null;
           sender_id?: string | null;
         };
         Update: {
@@ -1120,6 +1161,8 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           kind?: Database['public']['Enums']['message_kind'];
+          reactions_updated_at?: string | null;
+          reply_to_id?: string | null;
           sender_id?: string | null;
         };
         Relationships: [
@@ -1128,6 +1171,13 @@ export type Database = {
             columns: ['conversation_id'];
             isOneToOne: false;
             referencedRelation: 'conversations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'messages_reply_to_id_fkey';
+            columns: ['reply_to_id'];
+            isOneToOne: false;
+            referencedRelation: 'messages';
             referencedColumns: ['id'];
           },
           {
@@ -1802,6 +1852,11 @@ export type Database = {
           id: string;
           image_path: string;
           kind: Database['public']['Enums']['message_kind'];
+          reactions: Json;
+          reply_body: string;
+          reply_kind: Database['public']['Enums']['message_kind'];
+          reply_sender_name: string;
+          reply_to_id: string;
           sender_avatar_path: string;
           sender_id: string;
           sender_name: string;
@@ -2052,7 +2107,12 @@ export type Database = {
         Returns: Database['public']['Enums']['friendship_status'];
       };
       send_message: {
-        Args: { p_body?: string; p_conversation_id: string; p_image_path?: string };
+        Args: {
+          p_body?: string;
+          p_conversation_id: string;
+          p_image_path?: string;
+          p_reply_to?: string;
+        };
         Returns: string;
       };
       set_group_member_role: {
@@ -2068,6 +2128,7 @@ export type Database = {
         Returns: string;
       };
       stop_location_share: { Args: { p_share_id: string }; Returns: undefined };
+      toggle_message_reaction: { Args: { p_emoji: string; p_message_id: string }; Returns: string };
       transfer_group_ownership: {
         Args: { p_group_id: string; p_new_owner: string };
         Returns: undefined;

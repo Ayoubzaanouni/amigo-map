@@ -6,7 +6,7 @@ import { publicStorageUrl } from '@/lib/supabase/storage';
 import { unwrap } from '@/lib/supabase/unwrap';
 import type { PreparedImage } from '@/services/images';
 
-import type { Conversation, ConversationMember, Message } from '../types';
+import type { Conversation, ConversationMember, Message, MessageReaction } from '../types';
 
 const BUCKET = 'chat-images';
 export const MESSAGES_PAGE_SIZE = 50;
@@ -15,7 +15,9 @@ export interface ChatRepository {
   listConversations(): Promise<Conversation[]>;
   listMembers(conversationId: string): Promise<ConversationMember[]>;
   listMessages(conversationId: string, before?: string): Promise<Message[]>;
-  sendText(conversationId: string, body: string): Promise<void>;
+  sendText(conversationId: string, body: string, replyToId?: string): Promise<void>;
+  /** Ajoute, remplace ou retire (même emoji) sa réaction à un message. */
+  toggleReaction(messageId: string, emoji: string): Promise<void>;
   sendImage(
     conversationId: string,
     userId: string,
@@ -95,14 +97,34 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
         imagePath: r.image_path,
         createdAt: r.created_at,
         deleted: r.deleted_at !== null,
+        replyTo: r.reply_to_id
+          ? {
+              id: r.reply_to_id,
+              available: r.reply_kind !== null,
+              senderName: r.reply_sender_name,
+              kind: r.reply_kind,
+              body: r.reply_body,
+            }
+          : null,
+        reactions: Array.isArray(r.reactions) ? (r.reactions as unknown as MessageReaction[]) : [],
       }));
     },
 
-    async sendText(conversationId, body) {
+    async sendText(conversationId, body, replyToId) {
       const text = body.trim();
       if (!text) throw new AppError('validation', { userMessage: 'Le message est vide.' });
       await unwrap(() =>
-        getClient().rpc('send_message', { p_conversation_id: conversationId, p_body: text }),
+        getClient().rpc('send_message', {
+          p_conversation_id: conversationId,
+          p_body: text,
+          p_reply_to: replyToId,
+        }),
+      );
+    },
+
+    async toggleReaction(messageId, emoji) {
+      await unwrap(() =>
+        getClient().rpc('toggle_message_reaction', { p_message_id: messageId, p_emoji: emoji }),
       );
     },
 

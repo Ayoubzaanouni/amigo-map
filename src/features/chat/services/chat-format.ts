@@ -1,4 +1,4 @@
-import type { ChatItem, Conversation, Message } from '../types';
+import type { ChatItem, Conversation, Message, MessageQuote, MessageReaction } from '../types';
 
 const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -62,4 +62,31 @@ export function buildChatItems(
     }
   });
   return items;
+}
+
+/** Texte court d'un message cité (bandeau de réponse). */
+export function quoteText(quote: Pick<MessageQuote, 'available' | 'kind' | 'body'>): string {
+  if (!quote.available) return 'Message indisponible';
+  if (quote.body) return quote.body.length > 120 ? `${quote.body.slice(0, 119)}…` : quote.body;
+  return quote.kind === 'image' ? 'Photo' : '';
+}
+
+/**
+ * Applique localement un appui sur un emoji (mise à jour optimiste) : une
+ * seule réaction par personne, le même emoji la retire, un autre la remplace.
+ */
+export function toggleReaction(
+  reactions: readonly MessageReaction[],
+  emoji: string,
+): MessageReaction[] {
+  const previous = reactions.find((r) => r.mine)?.emoji;
+  const next = reactions
+    .map((r) => (r.mine ? { ...r, count: r.count - 1, mine: false } : r))
+    .filter((r) => r.count > 0);
+  if (previous === emoji) return next;
+  const existing = next.find((r) => r.emoji === emoji);
+  if (existing) {
+    return next.map((r) => (r.emoji === emoji ? { ...r, count: r.count + 1, mine: true } : r));
+  }
+  return [...next, { emoji, count: 1, mine: true }];
 }

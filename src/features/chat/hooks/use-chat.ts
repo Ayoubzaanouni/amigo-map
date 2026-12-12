@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 
@@ -6,7 +12,8 @@ import { useCurrentUserId } from '@/features/auth';
 import { pickPhoto, preparePhoto } from '@/services/images';
 
 import { chatRepository, MESSAGES_PAGE_SIZE } from '../repositories/chat-repository';
-import { mergeMessages } from '../services/chat-format';
+import { mergeMessages, toggleReaction } from '../services/chat-format';
+import type { Message } from '../types';
 
 export const chatKeys = {
   all: ['chat'] as const,
@@ -120,7 +127,40 @@ function useChatMutation<TVariables>(
 }
 
 export const useSendMessage = (conversationId: string) =>
-  useChatMutation(conversationId, (body: string) => chatRepository.sendText(conversationId, body));
+  useChatMutation(conversationId, ({ body, replyToId }: { body: string; replyToId?: string }) =>
+    chatRepository.sendText(conversationId, body, replyToId),
+  );
+
+/** Réagir à un message (mise à jour optimiste, annulée en cas d'erreur). */
+export function useToggleReaction(conversationId: string) {
+  const queryClient = useQueryClient();
+  const key = chatKeys.messages(conversationId);
+  return useMutation({
+    mutationFn: ({ messageId, emoji }: { messageId: string; emoji: string }) =>
+      chatRepository.toggleReaction(messageId, emoji),
+    onMutate: async ({ messageId, emoji }) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<InfiniteData<Message[]>>(key);
+      queryClient.setQueryData<InfiniteData<Message[]>>(key, (data) =>
+        data
+          ? {
+              ...data,
+              pages: data.pages.map((page) =>
+                page.map((m) =>
+                  m.id === messageId ? { ...m, reactions: toggleReaction(m.reactions, emoji) } : m,
+                ),
+              ),
+            }
+          : data,
+      );
+      return { previous };
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}
 
 export function useSendImage(conversationId: string) {
   const userId = useCurrentUserId();
