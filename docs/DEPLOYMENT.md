@@ -138,6 +138,15 @@ npx supabase functions deploy   # déploie toutes les Edge Functions
 
 Ne jamais exécuter `supabase/seed.sql` en production.
 
+Sur le projet de développement, les comptes de démonstration (mot de passe public) doivent figurer dans `public.locked_accounts`. Le seed les y ajoute ; sur un projet seedé avant cette table, exécuter une fois dans l'éditeur SQL :
+
+```sql
+insert into public.locked_accounts (user_id)
+select id from auth.users
+where email in ('alice@example.com', 'bruno@example.com', 'chloe@example.com', 'david@example.com')
+on conflict do nothing;
+```
+
 ### Authentification
 
 Tableau de bord Supabase (**Authentication → URL Configuration**) :

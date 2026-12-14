@@ -19,6 +19,12 @@ async function toFunctionError(error: unknown): Promise<AppError> {
     if (status === 401) {
       return new AppError('session_expired', { cause: error });
     }
+    if (status === 403) {
+      return new AppError('permission_denied', {
+        userMessage: 'Ce compte de démonstration ne peut pas être supprimé.',
+        cause: error,
+      });
+    }
     if (status === 429) {
       return new AppError('rate_limited', { cause: error });
     }

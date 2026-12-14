@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'method_not_allowed'
   | 'unauthorized'
   | 'confirmation_required'
+  | 'account_locked'
   | 'internal_error';
 
 export function errorResponse(code: ErrorCode, status: number): Response {

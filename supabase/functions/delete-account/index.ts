@@ -13,6 +13,15 @@ const admin = createAdminClient();
 Deno.serve(
   createDeleteAccountHandler({
     getUserId: getUserIdFromToken,
+    async isLocked(userId) {
+      const { data, error } = await admin
+        .from('locked_accounts')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data !== null;
+    },
     buckets: USER_FILE_BUCKETS,
     listUserFiles: (bucket, userId) => listUserStoragePaths(admin, bucket, userId),
     async removeFiles(bucket, paths) {

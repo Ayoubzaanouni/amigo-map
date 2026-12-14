@@ -349,3 +349,12 @@ Migration `20270101100000_location_history.sql`.
 - Lecture : la table n'est lisible que par son propriétaire. `list_location_history(user_id, from, to)` renvoie au plus 5000 points. Pour un proche, elle exige `share_trail`, un partage actif vers lui et l'absence de bulle, et ne renvoie que les points postérieurs au début de ce partage. `get_visible_live_positions` expose `trail_visible`.
 - `clear_location_history()` efface les points. La tâche pg_cron `purge-location-history` (toutes les heures) applique la durée choisie. Les données sont incluses dans l'export RGPD et supprimées avec le compte.
 - Tests : `024_location_history.test.sql`.
+
+## Comptes verrouillés
+
+Migration `20270103100000_locked_accounts.sql`.
+
+- `locked_accounts` (PK `user_id`) : comptes de démonstration dont le mot de passe est public. Aucun accès depuis l'API. Remplie par `seed.sql` ; vide en production.
+- Le trigger `protect_locked_accounts` sur `auth.users` refuse pour ces comptes tout changement de mot de passe, d'e-mail (y compris une demande en attente) ou de téléphone, ainsi que la suppression. La connexion et les métadonnées restent possibles.
+- L'Edge Function `delete-account` répond `403 account_locked` avant de toucher aux fichiers.
+- Tests : `026_locked_accounts.test.sql`.
