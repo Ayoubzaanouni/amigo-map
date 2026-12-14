@@ -70,6 +70,7 @@ function RootNavigator() {
           <Stack.Screen name="places" options={{ headerShown: true }} />
           <Stack.Screen name="place-edit" options={{ headerShown: true, presentation: 'modal' }} />
           <Stack.Screen name="status" options={{ headerShown: true }} />
+          <Stack.Screen name="trip" options={{ headerShown: true }} />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />

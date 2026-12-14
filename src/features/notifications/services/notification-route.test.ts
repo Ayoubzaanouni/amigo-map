@@ -14,6 +14,7 @@ describe('routeForNotification', () => {
     [{ route: 'safety' }, '/safety'],
     [{ route: 'status', userId: 'u1' }, '/status'],
     [{ route: 'live-share' }, '/live-share'],
+    [{ route: 'trip', tripId: 't1', userId: 'u1' }, '/trip'],
     [{ route: 'place-alerts' }, '/places'],
     [{ checkInId: 'c1' }, '/check-ins'],
     [{ checkInRequestFrom: 'u1' }, { pathname: '/check-in', params: { to: 'u1' } }],

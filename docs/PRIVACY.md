@@ -16,6 +16,7 @@ Amigo est une application qui aide des amis vivant dans des villes différentes 
 | Ville de résidence                                             | Afficher vos amis sur la carte        | **Uniquement** les personnes ou groupes que vous autorisez                                        |
 | Adresse précise (facultative)                                  | Faciliter les rencontres              | **Uniquement** les personnes ou groupes autorisés au niveau « adresse précise »                   |
 | Position GPS en direct et niveau de batterie                   | Partage temporaire choisi par vous    | Uniquement les destinataires du partage, jusqu'à sa fin                                           |
+| Trajets « Je rentre » (destination, heure d'arrivée prévue)    | Rassurer vos proches sur un trajet    | Les destinataires choisis, pendant le trajet                                                      |
 | Check-ins (« bien arrivé », lieu, position si vous la joignez) | Rassurer vos proches                  | Les destinataires choisis, pendant 7 jours                                                        |
 | Statut (« 🍻 Dispo pour un verre ») et sa date de fin          | Dire à vos proches si vous êtes dispo | Vos amis et les membres de vos groupes, jusqu'à la fin choisie                                    |
 | Groupes, amitiés, invitations                                  | Organiser vos cercles d'amis          | Les membres concernés                                                                             |

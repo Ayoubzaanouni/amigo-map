@@ -19,6 +19,7 @@ import { useOpenConversation } from '@/features/chat';
 import { useRequestCheckIn } from '@/features/check-ins';
 import { activeReceivedAlerts, useSosAlerts } from '@/features/safety';
 import { formatStatusUntil, statusLabel, useStatuses } from '@/features/status';
+import { isLate, useTrips } from '@/features/trips';
 import { useMyGroups } from '@/features/groups';
 import {
   formatShareEnd,
@@ -76,6 +77,9 @@ export default function MapScreen() {
   const sosReceived = activeReceivedAlerts(sosAlerts.data ?? []);
   const shares = useActiveShares();
   const statuses = useStatuses();
+  const trips = useTrips();
+  const myTrip = trips.data?.find((t) => t.isMine);
+  const followedTrips = (trips.data ?? []).filter((t) => !t.isMine);
   const statusByUser = useMemo(
     () => new Map((statuses.data ?? []).map((s) => [s.userId, s])),
     [statuses.data],
@@ -311,6 +315,23 @@ export default function MapScreen() {
                   onPress={() => router.push('/live-share')}
                 />
               ) : null}
+              {myTrip ? (
+                <MapPill
+                  icon="place"
+                  iconColor="success"
+                  label={`En route vers ${myTrip.destinationLabel}`}
+                  onPress={() => router.push('/trip')}
+                />
+              ) : null}
+              {followedTrips.map((trip) => (
+                <MapPill
+                  key={trip.id}
+                  icon="place"
+                  iconColor={isLate(trip) ? 'danger' : 'primary'}
+                  label={`${trip.displayName} rentre${isLate(trip) ? ' · en retard' : ''}`}
+                  onPress={() => router.push('/trip')}
+                />
+              ))}
               {firstStatus ? (
                 <MapPill
                   icon="celebration"
@@ -347,6 +368,7 @@ export default function MapScreen() {
             </View>
             <View style={{ gap: theme.spacing.sm }}>
               <MapFab icon="sos" label="Alerte SOS" danger onPress={() => router.push('/sos')} />
+              <MapFab icon="place" label="Je rentre" onPress={() => router.push('/trip')} />
               <MapFab
                 icon="checkIn"
                 label="Envoyer un check-in"

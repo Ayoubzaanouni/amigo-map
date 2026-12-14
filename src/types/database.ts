@@ -1639,6 +1639,64 @@ export type Database = {
           },
         ];
       };
+      trips: {
+        Row: {
+          arrived_at: string | null;
+          cancelled_at: string | null;
+          dest_lat: number;
+          dest_lng: number;
+          destination_label: string;
+          expected_arrival_at: string;
+          id: string;
+          late_notified_at: string | null;
+          owner_id: string;
+          share_id: string;
+          started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          arrived_at?: string | null;
+          cancelled_at?: string | null;
+          dest_lat: number;
+          dest_lng: number;
+          destination_label: string;
+          expected_arrival_at: string;
+          id?: string;
+          late_notified_at?: string | null;
+          owner_id: string;
+          share_id: string;
+          started_at?: string;
+        };
+        Update: {
+          arrived_at?: string | null;
+          cancelled_at?: string | null;
+          dest_lat?: number;
+          dest_lng?: number;
+          destination_label?: string;
+          expected_arrival_at?: string;
+          id?: string;
+          late_notified_at?: string | null;
+          owner_id?: string;
+          share_id?: string;
+          started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trips_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'trips_share_id_fkey';
+            columns: ['share_id'];
+            isOneToOne: true;
+            referencedRelation: 'location_shares';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       user_blocks: {
         Row: {
           blocked_id: string;
@@ -1806,6 +1864,7 @@ export type Database = {
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       check_lost_positions: { Args: Record<PropertyKey, never>; Returns: number };
+      check_trips: { Args: Record<PropertyKey, never>; Returns: undefined };
       claim_event_item: { Args: { p_claim: boolean; p_item_id: string }; Returns: undefined };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_poll: { Args: { p_poll_id: string }; Returns: undefined };
@@ -1854,6 +1913,7 @@ export type Database = {
       delete_message: { Args: { p_message_id: string }; Returns: undefined };
       delete_place: { Args: { p_place_id: string }; Returns: undefined };
       delete_settlement: { Args: { p_settlement_id: string }; Returns: undefined };
+      extend_trip: { Args: { p_minutes: number; p_trip_id: string }; Returns: undefined };
       find_profile_by_username: {
         Args: { search_username: string };
         Returns: {
@@ -1863,6 +1923,7 @@ export type Database = {
           username: string;
         }[];
       };
+      finish_trip: { Args: { p_arrived: boolean; p_trip_id: string }; Returns: undefined };
       geocode_rate_hit: { Args: { p_limit?: number; p_user_id: string }; Returns: boolean };
       get_event: {
         Args: { p_event_id: string };
@@ -1983,6 +2044,7 @@ export type Database = {
       is_expense_participant: { Args: { p_event_id: string; p_user_id: string }; Returns: boolean };
       is_group_admin: { Args: { p_group_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
+      is_share_recipient: { Args: { p_share_id: string }; Returns: boolean };
       is_sos_recipient: { Args: { p_alert_id: string }; Returns: boolean };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
       leave_emergency_contacts: { Args: { p_owner_id: string }; Returns: undefined };
@@ -2305,6 +2367,23 @@ export type Database = {
           username: string;
         }[];
       };
+      list_trips: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          avatar_path: string;
+          dest_lat: number;
+          dest_lng: number;
+          destination_label: string;
+          display_name: string;
+          expected_arrival_at: string;
+          id: string;
+          is_mine: boolean;
+          owner_id: string;
+          position_at: string;
+          remaining_m: number;
+          started_at: string;
+        }[];
+      };
       location_access_level: { Args: { p_owner: string; p_viewer?: string }; Returns: string };
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
@@ -2398,6 +2477,17 @@ export type Database = {
       };
       start_location_share: {
         Args: { p_duration_minutes?: number; p_group_id?: string; p_recipient_ids?: string[] };
+        Returns: string;
+      };
+      start_trip: {
+        Args: {
+          p_dest_lat: number;
+          p_dest_lng: number;
+          p_destination_label: string;
+          p_expected_minutes: number;
+          p_group_id?: string;
+          p_recipient_ids?: string[];
+        };
         Returns: string;
       };
       stop_location_share: { Args: { p_share_id: string }; Returns: undefined };
@@ -2497,7 +2587,8 @@ export type Database = {
         | 'place_arrival'
         | 'place_departure'
         | 'friend_status'
-        | 'location_lost';
+        | 'location_lost'
+        | 'trip';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -2647,6 +2738,7 @@ export const Constants = {
         'place_departure',
         'friend_status',
         'location_lost',
+        'trip',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

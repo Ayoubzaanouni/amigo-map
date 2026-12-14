@@ -19,7 +19,8 @@ export type NotificationType =
   | 'place_arrival'
   | 'place_departure'
   | 'friend_status'
-  | 'location_lost';
+  | 'location_lost'
+  | 'trip';
 
 export interface AppNotification {
   id: string;
