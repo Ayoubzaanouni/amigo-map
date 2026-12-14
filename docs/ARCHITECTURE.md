@@ -135,6 +135,8 @@ La table `locations` n'est lisible que par son propriétaire. Les autres utilisa
 
 Supabase Realtime (`postgres_changes`, filtré par la RLS) pour les messages et les positions. Si la charge augmente, migration prévue vers les canaux _Broadcast_ privés (autorisation via RLS sur `realtime.messages`).
 
+Les canaux sont ouverts **une seule fois** par `useRealtimeSync` (layout des onglets) : notifications, messages et positions en direct. Les écrans se contentent de lire le cache TanStack Query. Une notification reçue en temps réel rafraîchit les données qu'elle concerne (`queryRootsForNotification` : un trajet recharge les trajets, un SOS les alertes…). Les rafraîchissements périodiques ne servent donc que de secours : 2 min pour les SOS, et pour les positions et trajets seulement quand il y en a en cours.
+
 ## 8. Évolutivité
 
 - Supabase peut être auto-hébergé (docker-compose) ou passé en offre payante sans changer de code.

@@ -2,6 +2,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useTotalUnread } from '@/features/chat';
 import { useGeofenceSync } from '@/features/saved-places';
+import { useRealtimeSync } from '@/hooks/use-realtime-sync';
 import { useTheme } from '@/theme';
 
 /** Navigation principale : Carte, Groupes, Sorties, Messages, Profil. */
@@ -10,6 +11,8 @@ export default function TabsLayout() {
   const unread = useTotalUnread();
   // Alertes de lieux : surveillance alignée sur les lieux enregistrés.
   useGeofenceSync();
+  // Un seul jeu de canaux temps réel pour toute l'app.
+  useRealtimeSync();
 
   return (
     // Toutes les couleurs sont explicites : sinon les onglets non sélectionnés

@@ -10,12 +10,15 @@ export const safetyKeys = {
 export const useEmergencyContacts = () =>
   useQuery({ queryKey: safetyKeys.contacts, queryFn: () => safetyRepository.listContacts() });
 
-/** Alertes SOS (rafraîchies toutes les 30 s : une alerte doit apparaître vite). */
+/**
+ * Alertes SOS. Une nouvelle alerte arrive par la notification temps réel
+ * (useRealtimeSync) ; le rafraîchissement de 2 min n'est qu'un secours.
+ */
 export const useSosAlerts = () =>
   useQuery({
     queryKey: safetyKeys.alerts,
     queryFn: () => safetyRepository.listAlerts(),
-    refetchInterval: 30_000,
+    refetchInterval: 2 * 60_000,
   });
 
 function useSafetyMutation<T>(fn: (v: T) => Promise<unknown>) {

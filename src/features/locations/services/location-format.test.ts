@@ -1,6 +1,7 @@
 import type { VisibleLocation } from '../types';
 import {
   boundsOf,
+  framingKey,
   directionsUrl,
   filterLocations,
   formatElapsed,
@@ -72,5 +73,12 @@ describe('formatage des localisations', () => {
     expect(filterLocations(list, 'lis').map((l) => l.userId)).toEqual(['b']);
     expect(filterLocations(list, 'LÉA').map((l) => l.userId)).toEqual(['a']);
     expect(filterLocations(list, ' ')).toHaveLength(2);
+  });
+
+  it('ne recadre pas la carte quand quelqu’un se déplace', () => {
+    const a = framingKey(null, [{ userId: 'b' }, { userId: 'a' }]);
+    expect(a).toBe(framingKey(null, [{ userId: 'a' }, { userId: 'b' }]));
+    expect(a).not.toBe(framingKey('g1', [{ userId: 'a' }, { userId: 'b' }]));
+    expect(a).not.toBe(framingKey(null, [{ userId: 'a' }]));
   });
 });

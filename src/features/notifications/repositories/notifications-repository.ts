@@ -16,7 +16,8 @@ export interface NotificationsRepository {
     appVersion: string | null,
   ): Promise<void>;
   unregisterDevice(token: string): Promise<void>;
-  subscribe(userId: string, onChange: () => void): () => void;
+  /** Temps réel ; `type` vaut null pour une mise à jour (lecture, suppression). */
+  subscribe(userId: string, onChange: (change: { type: string | null }) => void): () => void;
 }
 
 export function createNotificationsRepository(
@@ -95,7 +96,10 @@ export function createNotificationsRepository(
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-          onChange,
+          (payload) => {
+            const row = payload.eventType === 'INSERT' ? (payload.new as { type?: string }) : null;
+            onChange({ type: row?.type ?? null });
+          },
         )
         .subscribe();
       return () => {

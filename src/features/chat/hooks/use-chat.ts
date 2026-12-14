@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { useCurrentUserId } from '@/features/auth';
 import { pickPhoto, preparePhoto } from '@/services/images';
@@ -24,16 +24,8 @@ export const chatKeys = {
   eventConversation: (eventId: string) => ['chat', 'event', eventId] as const,
 };
 
-/** Conversations, mises à jour en temps réel à chaque nouveau message. */
+/** Conversations (tenues à jour en temps réel par useRealtimeSync). */
 export function useConversations() {
-  const queryClient = useQueryClient();
-  useEffect(
-    () =>
-      chatRepository.subscribe(() =>
-        queryClient.invalidateQueries({ queryKey: chatKeys.conversations() }),
-      ),
-    [queryClient],
-  );
   return useQuery({
     queryKey: chatKeys.conversations(),
     queryFn: () => chatRepository.listConversations(),
@@ -45,19 +37,11 @@ export function useTotalUnread(): number {
   return (conversations.data ?? []).reduce((sum, c) => sum + (c.muted ? 0 : c.unreadCount), 0);
 }
 
-/** Messages paginés (50 par page), du plus récent au plus ancien, en temps réel. */
+/**
+ * Messages paginés (50 par page), du plus récent au plus ancien. Le temps réel
+ * passe par useRealtimeSync ; l'écran marque la conversation comme lue.
+ */
 export function useMessages(conversationId: string) {
-  const queryClient = useQueryClient();
-  useEffect(
-    () =>
-      chatRepository.subscribe(() => {
-        void queryClient.invalidateQueries({ queryKey: chatKeys.messages(conversationId) });
-        void chatRepository
-          .markRead(conversationId)
-          .then(() => queryClient.invalidateQueries({ queryKey: chatKeys.conversations() }));
-      }, conversationId),
-    [conversationId, queryClient],
-  );
   const query = useInfiniteQuery({
     queryKey: chatKeys.messages(conversationId),
     queryFn: ({ pageParam }) => chatRepository.listMessages(conversationId, pageParam),

@@ -1,6 +1,7 @@
 // API publique de la feature « chat ».
 export { Composer } from './components/composer';
 export { MessageBubble } from './components/message-bubble';
+export { chatRepository } from './repositories/chat-repository';
 export {
   chatKeys,
   useClosePoll,

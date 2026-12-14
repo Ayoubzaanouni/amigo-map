@@ -330,3 +330,11 @@ Migration `20261229100000_location_bubbles.sql`.
 - La bulle éclate si une position reçue sort de la zone (trigger `live_positions_bubble_exit`) ou si un SOS est déclenché (trigger sur `sos_alerts`).
 - Tâche pg_cron `purge-expired-bubbles` (toutes les 15 min).
 - Tests : `022_location_bubbles.test.sql`.
+
+## Performance (implémenté)
+
+Migration `20261231100000_performance.sql`.
+
+- Index sur les 18 clés étrangères qui n'en avaient pas (`messages.sender_id`, `expenses.paid_by`, `events.group_id`…). Les suppressions en cascade (compte, groupe, sortie) et les jointures n'imposent plus de parcours complet de table.
+- 7 politiques RLS réécrites avec `(select auth.uid())` : la valeur est calculée une fois par requête au lieu d'une fois par ligne. Les règles d'accès sont inchangées.
+- Le test `023_performance.test.sql` échoue si une clé étrangère non indexée ou un `auth.uid()` non enveloppé est ajouté plus tard.
