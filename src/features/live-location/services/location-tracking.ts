@@ -6,6 +6,7 @@ import { AppError, toAppError } from '@/errors';
 
 import { TRACKING_OPTIONS } from '../constants';
 import { liveLocationRepository } from '../repositories/live-location-repository';
+import { shouldSendPosition, type SentPoint } from './heartbeat';
 import { useTrackingStore } from '../tracking-store';
 import type { PositionSample, TrackingMode } from '../types';
 
@@ -22,6 +23,8 @@ import type { PositionSample, TrackingMode } from '../types';
 export const LIVE_LOCATION_TASK = 'amigo-live-location';
 
 let foregroundSubscription: Location.LocationSubscription | null = null;
+/** Dernière position envoyée (réinitialisée quand le système relance la tâche). */
+let lastSent: SentPoint | null = null;
 
 /** État de la batterie (null si indisponible : simulateur, refus du système…). */
 async function readBattery(): Promise<{ level: number | null; charging: boolean | null }> {
@@ -53,11 +56,18 @@ function toSample(
   };
 }
 
-export async function sendPosition(location: Location.LocationObject): Promise<void> {
+export async function sendPosition(
+  location: Location.LocationObject,
+  options: { force?: boolean } = {},
+): Promise<void> {
+  const point = { lat: location.coords.latitude, lng: location.coords.longitude };
+  const now = Date.now();
+  if (!options.force && !shouldSendPosition(lastSent, point, now)) return;
   try {
     const active = await liveLocationRepository.pushPosition(
       toSample(location, await readBattery()),
     );
+    lastSent = { ...point, at: now };
     useTrackingStore.getState().set({ lastSentAt: new Date().toISOString(), lastError: null });
     if (!active) {
       // Plus aucun partage actif (expiré ou arrêté ailleurs) : on coupe le GPS.
@@ -107,7 +117,7 @@ export async function startTracking(): Promise<TrackingMode> {
   }
   // Première position immédiate, pour que les destinataires vous voient tout de suite.
   const first = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-  await sendPosition(first);
+  await sendPosition(first, { force: true });
 
   const background = (await Location.getBackgroundPermissionsAsync()).granted;
   if (background) {
@@ -115,8 +125,10 @@ export async function startTracking(): Promise<TrackingMode> {
       await Location.startLocationUpdatesAsync(LIVE_LOCATION_TASK, {
         accuracy: Location.Accuracy.Balanced,
         timeInterval: TRACKING_OPTIONS.timeIntervalMs,
-        distanceInterval: TRACKING_OPTIONS.distanceIntervalM,
-        pausesUpdatesAutomatically: true,
+        // Lecture même à l'arrêt : le filtrage (50 m ou signal de vie) se fait
+        // dans sendPosition. iOS ne doit pas suspendre les mises à jour.
+        distanceInterval: 0,
+        pausesUpdatesAutomatically: false,
         activityType: Location.ActivityType.Other,
         showsBackgroundLocationIndicator: true,
         foregroundService: {
@@ -135,7 +147,7 @@ export async function startTracking(): Promise<TrackingMode> {
       {
         accuracy: Location.Accuracy.Balanced,
         timeInterval: TRACKING_OPTIONS.timeIntervalMs,
-        distanceInterval: TRACKING_OPTIONS.distanceIntervalM,
+        distanceInterval: 0,
       },
       (location) => void sendPosition(location),
     );
@@ -147,6 +159,7 @@ export async function startTracking(): Promise<TrackingMode> {
 export async function stopTracking(): Promise<void> {
   foregroundSubscription?.remove();
   foregroundSubscription = null;
+  lastSent = null;
   if (await TaskManager.isTaskRegisteredAsync(LIVE_LOCATION_TASK)) {
     await Location.stopLocationUpdatesAsync(LIVE_LOCATION_TASK);
   }

@@ -294,3 +294,13 @@ Migration `20261226100000_event_items.sql`.
 - `add_event_item(event, label, assign_to_me)`, `claim_event_item(item, claim)` (on ne prend pas un élément déjà pris, on ne désiste que soi-même, et se désister décoche l'élément), `set_event_item_done(item, done)`, `delete_event_item(item)` (auteur ou organisateur), `list_event_items(event)`.
 - Suppression d'un compte : `created_by` et `assigned_to` passent à `null`.
 - Tests : `019_event_items.test.sql`.
+
+## Alerte « position perdue » (implémenté)
+
+Migration `20261227100000_location_lost.sql`.
+
+- `live_positions.lost_notified_at` : coupure déjà signalée.
+- Tâche pg_cron `check-lost-positions` (toutes les 5 min, fonction `check_lost_positions`) : quand un partage est actif mais qu'aucune position n'a été reçue depuis 15 min (`updated_at`), les destinataires reçoivent une notification `location_lost` « Position perdue ». Elle précise la batterie si elle était faible au dernier envoi. La personne elle-même est aussi prévenue (lien vers le partage). Il n'y a qu'une alerte par coupure.
+- `update_live_position` remet `lost_notified_at` à zéro. Si une coupure avait été signalée, les destinataires reçoivent « Position retrouvée ». Un envoi plus ancien que la dernière position connue est ignoré et ne compte pas comme un retour.
+- Côté app, une position est envoyée après 50 m de déplacement et au moins toutes les 4 min à l'arrêt (signal de vie), pour qu'un téléphone immobile ne passe pas pour éteint.
+- Tests : `020_location_lost.test.sql`.

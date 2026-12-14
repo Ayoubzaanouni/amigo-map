@@ -18,6 +18,7 @@ export const NOTIFICATION_TYPE_LABELS: readonly { type: NotificationType; label:
   { type: 'friend_status', label: 'Statut d’un ami (« dispo pour un verre »…)' },
   { type: 'check_in', label: 'Check-in d’un ami (« bien arrivé »…)' },
   { type: 'check_in_request', label: 'Demande de nouvelles' },
+  { type: 'location_lost', label: 'Position d’un proche perdue ou retrouvée' },
   { type: 'low_battery', label: 'Batterie faible d’un ami qui partage sa position' },
   { type: 'location_share_started', label: 'Début d’un partage de position' },
   { type: 'location_share_ended', label: 'Fin d’un partage de position' },
