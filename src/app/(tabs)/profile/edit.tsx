@@ -104,7 +104,7 @@ function EditProfileForm({ profile }: { profile: Profile }) {
         />
         <AppText variant="caption" color="textMuted">
           {visibility === 'private'
-            ? 'Seules vos relations (amis, membres de vos groupes) voient votre profil complet. Les autres peuvent seulement vous trouver par votre pseudo exact pour vous inviter.'
+            ? 'Votre profil complet n’est visible que par vos amis et les membres de vos groupes.'
             : 'Tout utilisateur connecté peut voir votre profil complet.'}{' '}
           Dans les deux cas, votre localisation reste privée.
         </AppText>

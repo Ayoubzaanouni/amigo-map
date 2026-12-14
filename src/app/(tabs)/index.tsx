@@ -333,7 +333,7 @@ export default function MapScreen() {
                 <MapPill
                   icon="sos"
                   iconColor="danger"
-                  label={`🆘 ${sosReceived[0]!.displayName} a besoin d’aide`}
+                  label={`${sosReceived[0]!.displayName} a besoin d’aide`}
                   onPress={() => router.push('/sos-alerts')}
                 />
               ) : null}
@@ -435,9 +435,9 @@ export default function MapScreen() {
             }
             liveInfo={
               selectedLive?.bubbleRadiusM
-                ? `🫧 Position approximative : quelque part dans une zone de ${formatRadius(selectedLive.bubbleRadiusM)}${selectedLive.bubbleExpiresAt ? ` (bulle jusqu’à ${formatClock(selectedLive.bubbleExpiresAt)})` : ''} · mise à jour ${formatElapsed(selectedLive.recordedAt)}`
+                ? `Zone de ${formatRadius(selectedLive.bubbleRadiusM)}${selectedLive.bubbleExpiresAt ? ` (jusqu’à ${formatClock(selectedLive.bubbleExpiresAt)})` : ''} · mise à jour ${formatElapsed(selectedLive.recordedAt)}`
                 : selectedLive
-                  ? `Position en direct · mise à jour ${formatElapsed(selectedLive.recordedAt)}${isStale(selectedLive.recordedAt) ? ' (peut-être ancienne : l’app de votre ami est sans doute en veille)' : ''} · ${formatShareEnd(selectedLive.expiresAt)}`
+                  ? `Position en direct · mise à jour ${formatElapsed(selectedLive.recordedAt)}${isStale(selectedLive.recordedAt) ? ' (ancienne)' : ''} · ${formatShareEnd(selectedLive.expiresAt)}`
                   : null
             }
           />

@@ -56,8 +56,7 @@ export function UpdatePrompt() {
           {available.sizeMb ? ` Téléchargement d’environ ${available.sizeMb} Mo.` : ''}
         </AppText>
         <AppText variant="caption" color="textMuted" align="center">
-          Une fois le fichier téléchargé, ouvrez-le pour installer la mise à jour : vos données sont
-          conservées.
+          Ouvrez le fichier téléchargé pour installer. Vos données sont conservées.
         </AppText>
         <Button
           icon="refresh"

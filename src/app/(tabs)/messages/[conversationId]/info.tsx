@@ -118,8 +118,7 @@ export default function ConversationInfoScreen() {
           })}
         </Card>
         <AppText variant="caption" color="textMuted">
-          La conversation reste accessible après la sortie. Elle est supprimée si l’organisateur
-          supprime la sortie.
+          La conversation est supprimée avec la sortie.
         </AppText>
       </View>
     </Screen>

@@ -49,9 +49,7 @@ export default function SafetyScreen() {
       <Stack.Screen options={{ title: 'Contacts d’urgence', headerShown: true }} />
       <View style={{ gap: theme.spacing.lg }}>
         <AppText color="textMuted">
-          En cas d’alerte SOS, ces personnes reçoivent une notification prioritaire avec votre
-          position, puis votre position en direct pendant 1 h. Elles sont prévenues quand vous les
-          ajoutez.
+          Prévenus en cas d’alerte SOS, avec votre position en direct pendant 1 h.
         </AppText>
         {error ? <InlineMessage tone="error" message={error} /> : null}
 

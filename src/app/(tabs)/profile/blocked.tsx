@@ -36,13 +36,12 @@ export default function BlockedUsersScreen() {
         <EmptyState
           icon="shield"
           title="Personne n’est bloqué"
-          description="Vous pouvez bloquer quelqu’un depuis une conversation, un groupe ou votre liste d’amis."
+          description="Aucune personne bloquée."
         />
       ) : (
         <View style={{ gap: theme.spacing.md }}>
           <AppText color="textMuted">
-            Ces personnes ne peuvent ni vous contacter, ni vous inviter, ni voir votre localisation,
-            et vous ne voyez plus leurs messages.
+            Ces personnes ne peuvent plus vous contacter ni voir votre position.
           </AppText>
           {error ? <InlineMessage tone="error" message={error} /> : null}
           <Card>

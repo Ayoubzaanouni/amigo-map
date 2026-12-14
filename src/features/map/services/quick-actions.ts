@@ -1,8 +1,10 @@
 import type { Href } from 'expo-router';
 
+import type { IconName } from '@/components/ui';
+
 export interface QuickAction {
   key: string;
-  emoji: string;
+  icon: IconName;
   label: string;
   /** Ce que fait l'action, en quelques mots. */
   hint: string;
@@ -29,23 +31,23 @@ export function quickActionSections(state: {
       actions: [
         {
           key: 'trip',
-          emoji: '🏠',
+          icon: 'place',
           label: state.onTrip ? 'Mon trajet' : 'Je rentre',
           hint: state.onTrip ? 'En cours' : 'Trajet suivi',
           href: '/trip',
         },
         {
           key: 'live',
-          emoji: '📍',
+          icon: 'liveLocation',
           label: state.sharing ? 'Mon partage' : 'En direct',
           hint: state.sharing ? 'En cours' : 'Partager ma position',
           href: '/live-share',
         },
         {
           key: 'check-in',
-          emoji: '✅',
+          icon: 'checkIn',
           label: 'Check-in',
-          hint: 'Bien arrivé·e',
+          hint: 'Rassurer',
           href: '/check-in',
         },
       ],
@@ -55,22 +57,34 @@ export function quickActionSections(state: {
       actions: [
         {
           key: 'status',
-          emoji: '🍻',
+          icon: 'celebration',
           label: state.hasStatus ? 'Mon statut' : 'Statut',
           hint: state.hasStatus ? 'Actif' : 'Je suis dispo',
           href: '/status',
         },
-        { key: 'event', emoji: '🎉', label: 'Sortie', hint: 'Proposer', href: '/events/new' },
-        { key: 'message', emoji: '💬', label: 'Message', hint: 'Écrire', href: '/messages/new' },
-        { key: 'friend', emoji: '🤝', label: 'Ajouter', hint: 'Un ami', href: '/groups/friends' },
+        { key: 'event', icon: 'events', label: 'Sortie', hint: 'Proposer', href: '/events/new' },
+        {
+          key: 'message',
+          icon: 'messages',
+          label: 'Message',
+          hint: 'Écrire',
+          href: '/messages/new',
+        },
+        {
+          key: 'friend',
+          icon: 'personAdd',
+          label: 'Ajouter',
+          hint: 'Un ami',
+          href: '/groups/friends',
+        },
         {
           key: 'places',
-          emoji: '📌',
+          icon: 'pin',
           label: 'Mes lieux',
           hint: 'Alertes d’arrivée',
           href: '/places',
         },
-        { key: 'location', emoji: '🗺️', label: 'Ma ville', hint: 'Qui la voit', href: '/location' },
+        { key: 'location', icon: 'map', label: 'Ma ville', hint: 'Qui la voit', href: '/location' },
       ],
     },
   ];

@@ -53,13 +53,13 @@ export default function EventsScreen() {
             <EmptyState
               icon="schedule"
               title="Aucune sortie passée"
-              description="Vos sorties terminées apparaîtront ici, avec leur conversation."
+              description="Aucune sortie passée."
             />
           ) : (
             <EmptyState
               icon="celebration"
               title="Aucune sortie prévue"
-              description="Restaurant vendredi soir, week-end à Barcelone, randonnée dimanche… Proposez une sortie à vos amis."
+              description="Proposez une sortie à vos amis."
               actionLabel="Proposer une sortie"
               onAction={() => router.push('/events/new')}
             />

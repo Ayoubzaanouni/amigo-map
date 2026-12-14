@@ -86,7 +86,7 @@ export function FriendMarker({
             backgroundColor: approximate ? theme.colors.primary : theme.colors.success,
           }}>
           <AppText variant="caption" style={{ color: '#FFFFFF' }}>
-            {approximate ? '🫧 ZONE' : 'EN DIRECT'}
+            {approximate ? 'ZONE' : 'EN DIRECT'}
           </AppText>
         </View>
       ) : null}

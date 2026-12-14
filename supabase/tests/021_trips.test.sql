@@ -41,10 +41,10 @@ update public.trips set expected_arrival_at = now() - interval '15 minutes' wher
 select public.check_trips();
 select public.check_trips();
 select tests.authenticate_as(:'f_id');
-select is((select count(*)::int from public.notifications where type = 'trip' and title like '% n''est pas encore arrivé·e'), 1, 'une alerte de retard, une seule fois');
+select is((select count(*)::int from public.notifications where type = 'trip' and title like '% est en retard'), 1, 'une alerte de retard, une seule fois');
 select ok(exists(select 1 from public.notifications where type = 'trip' and body like '%Encore 1.1 km à vol d''oiseau%'), 'avec la distance restante');
 select tests.authenticate_as(:'w_id');
-select ok(exists(select 1 from public.notifications where type = 'trip' and title = 'Tout va bien ?'), 'la personne en route est relancée');
+select ok(exists(select 1 from public.notifications where type = 'trip' and title = 'Trajet en retard'), 'la personne en route est relancée');
 
 select public.extend_trip(:'trip_id', 15);
 select ok((select expected_arrival_at > now() + interval '14 minutes' from public.trips where id = :'trip_id'), 'prolonger repousse l''arrivée prévue');
@@ -56,7 +56,7 @@ select isnt((select arrived_at from public.trips where id = :'trip_id'), null, '
 select tests.clear_authentication();
 select ok((select stopped_at is not null from public.location_shares s join public.trips t on t.share_id = s.id where t.id = :'trip_id'), 'le partage s''arrête');
 select tests.authenticate_as(:'f_id');
-select ok(exists(select 1 from public.notifications where type = 'trip' and title like '% est bien arrivé·e'), 'le destinataire est rassuré');
+select ok(exists(select 1 from public.notifications where type = 'trip' and title like '% vient d''arriver'), 'le destinataire est rassuré');
 select is((select count(*)::int from public.notifications where type = 'location_share_ended'), 0, 'sans notification générique de fin');
 
 -- ===== Annulation via l'arrêt du partage ======================================

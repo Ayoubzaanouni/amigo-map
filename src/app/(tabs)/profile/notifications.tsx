@@ -21,14 +21,11 @@ export default function NotificationSettingsScreen() {
   return (
     <Screen edges={['bottom']}>
       <View style={{ gap: theme.spacing.lg }}>
-        <AppText color="textMuted">
-          Choisissez les notifications push que vous souhaitez recevoir sur ce téléphone. Toutes
-          restent consultables dans le centre de notifications de l’app.
-        </AppText>
+        <AppText color="textMuted">Notifications push reçues sur ce téléphone.</AppText>
         {getEasProjectId() === null ? (
           <InlineMessage
             tone="info"
-            message="Les notifications push ne sont pas encore activées pour cette version de l’app : vous les retrouvez dans le centre de notifications."
+            message="Les notifications push ne sont pas disponibles dans cette version."
           />
         ) : null}
         {error ? <InlineMessage tone="error" message={error} /> : null}

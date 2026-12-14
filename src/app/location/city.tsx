@@ -16,8 +16,7 @@ export default function CityScreen() {
     <Screen edges={['bottom']}>
       <View style={{ gap: theme.spacing.lg }}>
         <AppText color="textMuted">
-          Les personnes autorisées au niveau « ville » voient uniquement le centre de votre ville,
-          jamais votre adresse.
+          Au niveau « ville », seul le centre de la ville est visible.
         </AppText>
         {current.data?.addressLine ? (
           <InlineMessage

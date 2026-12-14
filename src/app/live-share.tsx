@@ -80,10 +80,10 @@ export default function LiveShareScreen() {
               tone={tracking.mode === 'off' ? 'error' : 'info'}
               message={
                 tracking.mode === 'background'
-                  ? 'Suivi actif, y compris app fermée. Le système peut toutefois le suspendre : vos amis voient l’heure de votre dernière position.'
+                  ? 'Suivi actif, même app fermée.'
                   : tracking.mode === 'foreground'
-                    ? 'Suivi actif uniquement quand Amigo est ouvert. Autorisez « Toujours » pour continuer app fermée.'
-                    : 'Le suivi est arrêté sur ce téléphone : rouvrez l’app ou vérifiez l’autorisation de localisation.'
+                    ? 'Suivi actif seulement quand Amigo est ouvert.'
+                    : 'Suivi arrêté. Vérifiez l’autorisation de localisation.'
               }
             />
             {tracking.mode === 'foreground' && !backgroundAsked ? (
@@ -141,9 +141,7 @@ export default function LiveShareScreen() {
           onPress={onStart}
         />
         <AppText variant="caption" color="textMuted">
-          Votre position est envoyée au plus toutes les 30 secondes et seulement si vous vous
-          déplacez, pour économiser la batterie. Le partage s’arrête automatiquement à la fin de la
-          durée choisie.
+          Le partage s’arrête à la fin de la durée choisie.
         </AppText>
       </View>
     </Screen>

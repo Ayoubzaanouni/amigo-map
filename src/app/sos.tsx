@@ -104,7 +104,7 @@ export default function SosScreen() {
         {active ? (
           <Card style={{ gap: theme.spacing.md, borderColor: theme.colors.danger, borderWidth: 2 }}>
             <AppText variant="heading" color="danger">
-              🆘 Alerte en cours
+              Alerte en cours
             </AppText>
             <AppText>
               Vos contacts d’urgence ont été prévenus
@@ -121,10 +121,7 @@ export default function SosScreen() {
         ) : mine.length === 0 ? (
           <Card style={{ gap: theme.spacing.sm }}>
             <AppText variant="bodyStrong">Aucun contact d’urgence</AppText>
-            <AppText color="textMuted">
-              Choisissez les amis à prévenir en cas de problème. Ils recevront une alerte avec votre
-              position.
-            </AppText>
+            <AppText color="textMuted">Choisissez les amis à prévenir en cas de problème.</AppText>
             <Button
               icon="personAdd"
               label="Choisir mes contacts d’urgence"

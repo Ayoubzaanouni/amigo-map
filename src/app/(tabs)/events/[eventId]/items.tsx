@@ -108,7 +108,7 @@ export default function EventItemsScreen() {
           <EmptyState
             icon="celebration"
             title="Rien pour l’instant"
-            description="Ajoutez ce qu’il faut apporter : chacun pourra dire ce qu’il ramène."
+            description="Ajoutez ce qu’il faut apporter."
           />
         ) : (
           <Card>

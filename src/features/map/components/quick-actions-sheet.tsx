@@ -16,7 +16,7 @@ export interface QuickActionsSheetProps {
 }
 
 /**
- * Feuille « Que voulez-vous faire ? » : toutes les actions de l'app en
+ * Feuille d'actions : toutes les actions de l'app en
  * grandes tuiles libellées, ouvertes par le bouton + de la carte.
  */
 export function QuickActionsSheet({
@@ -61,7 +61,6 @@ export function QuickActionsSheet({
         ]}>
         <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
         <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}>
-          <AppText variant="heading">Que voulez-vous faire ?</AppText>
           {sections.map((section) => (
             <View key={section.title} style={{ gap: theme.spacing.sm }}>
               <AppText variant="label" color="textMuted">
@@ -81,13 +80,25 @@ export function QuickActionsSheet({
                         {
                           borderRadius: theme.radius.lg,
                           borderColor: active ? theme.colors.success : theme.colors.border,
-                          backgroundColor: active
-                            ? theme.colors.primaryMuted
-                            : theme.colors.background,
+                          backgroundColor: theme.colors.background,
                           opacity: pressed ? 0.7 : 1,
                         },
                       ]}>
-                      <AppText style={styles.emoji}>{action.emoji}</AppText>
+                      <View
+                        style={[
+                          styles.iconCircle,
+                          {
+                            backgroundColor: active
+                              ? theme.colors.success
+                              : theme.colors.primaryMuted,
+                          },
+                        ]}>
+                        <Icon
+                          name={action.icon}
+                          size={22}
+                          color={active ? 'onPrimary' : 'primary'}
+                        />
+                      </View>
                       <AppText variant="bodyStrong" align="center" numberOfLines={1}>
                         {action.label}
                       </AppText>
@@ -119,7 +130,7 @@ export function QuickActionsSheet({
             ]}>
             <Icon name="sos" color="onPrimary" />
             <AppText variant="bodyStrong" style={{ color: '#FFFFFF' }}>
-              Alerte SOS à mes contacts d’urgence
+              Alerte SOS
             </AppText>
           </Pressable>
         </ScrollView>
@@ -143,7 +154,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     gap: 2,
   },
-  emoji: { fontSize: 28, lineHeight: 36 },
+  iconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
   sos: {
     flexDirection: 'row',
     alignItems: 'center',

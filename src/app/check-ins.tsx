@@ -41,7 +41,7 @@ export default function CheckInsScreen() {
           <EmptyState
             icon="checkIn"
             title="Aucun check-in"
-            description="Prévenez vos amis que vous êtes bien arrivé·e, en un geste. Les check-ins sont effacés après 7 jours."
+            description="Rassurez vos amis en un message. Effacé après 7 jours."
           />
         ) : (
           (checkIns.data ?? []).map((c) => (
@@ -58,7 +58,7 @@ export default function CheckInsScreen() {
                   </AppText>
                 </View>
               </View>
-              {c.placeLabel ? <AppText>📍 {c.placeLabel}</AppText> : null}
+              {c.placeLabel ? <AppText>{c.placeLabel}</AppText> : null}
               {c.message ? <AppText color="textMuted">« {c.message} »</AppText> : null}
               {c.lat !== null && c.lng !== null ? (
                 <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>

@@ -35,9 +35,8 @@ export default function PrivacyScreen() {
         <Card>
           <AppText variant="heading">Ce que nous protégeons</AppText>
           <AppText color="textMuted">
-            Votre profil est privé par défaut et votre localisation n’est jamais partagée sans votre
-            autorisation explicite. Les photos envoyées sont débarrassées de leurs métadonnées (dont
-            la position GPS).
+            Profil privé par défaut. Position partagée uniquement avec votre accord. Les photos sont
+            envoyées sans leurs données GPS.
           </AppText>
         </Card>
 
@@ -63,9 +62,7 @@ export default function PrivacyScreen() {
 
         <Card>
           <AppText variant="heading">Exporter mes données</AppText>
-          <AppText color="textMuted">
-            Recevez un fichier JSON contenant toutes les données associées à votre compte.
-          </AppText>
+          <AppText color="textMuted">Toutes vos données dans un fichier JSON.</AppText>
           {exportError ? <InlineMessage tone="error" message={exportError} /> : null}
           <Button
             variant="secondary"
@@ -77,9 +74,7 @@ export default function PrivacyScreen() {
 
         <Card>
           <AppText variant="heading">Supprimer mon compte</AppText>
-          <AppText color="textMuted">
-            Suppression immédiate et définitive de votre compte et de toutes vos données.
-          </AppText>
+          <AppText color="textMuted">Suppression immédiate et définitive.</AppText>
           {deleteError ? <InlineMessage tone="error" message={deleteError} /> : null}
           <Button
             variant="danger"

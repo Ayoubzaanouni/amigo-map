@@ -19,7 +19,7 @@ import { CHECK_IN_KINDS, useSendCheckIn, type CheckInKind } from '@/features/che
 import { requestForegroundPermission } from '@/features/live-location';
 import { useTheme } from '@/theme';
 
-/** Envoyer un check-in (« Je suis bien arrivé·e »…) à des amis ou à un groupe. */
+/** Envoyer un check-in (« Je suis sur place »…) à des amis ou à un groupe. */
 export default function CheckInScreen() {
   const theme = useTheme();
   const { to } = useLocalSearchParams<{ to?: string }>();
@@ -97,7 +97,7 @@ export default function CheckInScreen() {
                   backgroundColor: active ? theme.colors.primaryMuted : theme.colors.surface,
                 }}>
                 <AppText variant="bodyStrong" color={active ? 'primary' : 'text'}>
-                  {k.emoji} {k.label}
+                  {k.label}
                 </AppText>
               </Pressable>
             );
@@ -145,7 +145,7 @@ export default function CheckInScreen() {
           onPress={() => void onSend()}
         />
         <AppText variant="caption" color="textMuted" align="center">
-          Un check-in est un message ponctuel : votre position n’est pas suivie ensuite.
+          Message ponctuel, sans suivi de position.
         </AppText>
       </View>
     </Screen>

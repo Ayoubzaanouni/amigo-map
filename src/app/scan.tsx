@@ -26,7 +26,7 @@ export default function ScanScreen() {
         <EmptyState
           icon="camera"
           title="Accès à l’appareil photo"
-          description="L’appareil photo sert uniquement à lire le QR code d’invitation. Rien n’est enregistré."
+          description="L’appareil photo sert à lire le QR code d’invitation."
           actionLabel={permission.canAskAgain ? 'Autoriser' : undefined}
           onAction={permission.canAskAgain ? () => void requestPermission() : undefined}
         />

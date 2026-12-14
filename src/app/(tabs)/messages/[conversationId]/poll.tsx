@@ -115,8 +115,7 @@ export default function NewPollScreen() {
           }
         />
         <AppText variant="caption" color="textMuted" align="center">
-          Les membres de la conversation voient qui a voté pour quoi. Vous pourrez clore le sondage
-          à tout moment.
+          Les votes sont visibles par tous les membres.
         </AppText>
       </View>
     </Screen>

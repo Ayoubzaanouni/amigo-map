@@ -109,7 +109,7 @@ export default function GroupsScreen() {
           <EmptyState
             icon="groups"
             title="Aucun groupe pour l’instant"
-            description="Amis d’enfance, famille, amis de voyage… Créez un groupe et invitez vos proches grâce à leur pseudo."
+            description="Créez un groupe et invitez vos proches."
             actionLabel="Créer un groupe"
             onAction={() => router.push('/groups/new')}
           />
@@ -142,8 +142,7 @@ export default function GroupsScreen() {
           </Card>
         )}
         <AppText variant="caption" color="textMuted" align="center">
-          Faire partie d’un groupe ne partage jamais votre localisation : vous choisissez qui la
-          voit.
+          Un groupe ne partage pas votre position.
         </AppText>
       </View>
     </Screen>
