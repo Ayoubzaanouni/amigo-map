@@ -304,3 +304,16 @@ Migration `20261227100000_location_lost.sql`.
 - `update_live_position` remet `lost_notified_at` à zéro. Si une coupure avait été signalée, les destinataires reçoivent « Position retrouvée ». Un envoi plus ancien que la dernière position connue est ignoré et ne compte pas comme un retour.
 - Côté app, une position est envoyée après 50 m de déplacement et au moins toutes les 4 min à l'arrêt (signal de vie), pour qu'un téléphone immobile ne passe pas pour éteint.
 - Tests : `020_location_lost.test.sql`.
+
+## Trajet « Je rentre » (implémenté)
+
+Migration `20261228100000_trips.sql`.
+
+- `trips` : un trajet repose sur un partage en direct (`share_id`, sans limite de durée), avec une destination (libellé, coordonnées) et une heure d'arrivée prévue. Il ne peut y en avoir qu'un actif par personne (index unique partiel). Lecture par l'auteur et les destinataires du partage, via la fonction d'aide `is_share_recipient` qui évite la récursion entre les politiques des partages.
+- `start_trip(destination, lat, lng, minutes, recipient_ids, group_id)` : 5 à 720 minutes. La fonction réutilise `start_location_share`. Les notifications génériques du partage (« Position partagée », « Partage terminé ») sont remplacées par celles du trajet (type `trip`). Le paramètre de transaction `amigo.trip_share` désactive la première, et `notify_share_end` ignore les partages liés à un trajet.
+- Arrivée : le trigger `live_positions_trip_arrival` détecte une position reçue à moins de 150 m de la destination (`private.distance_m`, haversine). L'arrivée peut aussi être déclarée avec `finish_trip(trip, true)`. Les destinataires sont prévenus et le partage s'arrête.
+- `extend_trip(trip, minutes)` repousse l'heure prévue et réarme l'alerte de retard. `finish_trip(trip, false)` annule le trajet. Arrêter le partage depuis l'écran de partage annule aussi le trajet.
+- Tâche pg_cron `check-trips` (toutes les 5 min) : 10 min après l'heure prévue, les destinataires reçoivent une alerte de retard avec la distance restante à vol d'oiseau, et la personne en route est relancée. Il n'y a qu'une alerte par échéance. Un trajet oublié depuis plus de 24 h est arrêté sans notification.
+- `list_trips()` : trajets en cours (les siens et ceux qu'on suit, hors blocage), avec la distance restante.
+- Les heures des notifications sont à l'heure de Paris.
+- Tests : `021_trips.test.sql`.
