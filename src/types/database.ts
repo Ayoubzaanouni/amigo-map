@@ -1051,6 +1051,78 @@ export type Database = {
           },
         ];
       };
+      location_history: {
+        Row: {
+          accuracy_m: number | null;
+          arrived_at: string;
+          id: number;
+          lat: number;
+          left_at: string;
+          lng: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracy_m?: number | null;
+          arrived_at: string;
+          id?: never;
+          lat: number;
+          left_at: string;
+          lng: number;
+          user_id: string;
+        };
+        Update: {
+          accuracy_m?: number | null;
+          arrived_at?: string;
+          id?: never;
+          lat?: number;
+          left_at?: string;
+          lng?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_history_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      location_history_settings: {
+        Row: {
+          created_at: string;
+          retention_days: number;
+          share_trail: boolean;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          retention_days?: number;
+          share_trail?: boolean;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          retention_days?: number;
+          share_trail?: boolean;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_history_settings_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       location_share_recipients: {
         Row: {
           recipient_id: string;
@@ -1902,6 +1974,7 @@ export type Database = {
       check_lost_positions: { Args: Record<PropertyKey, never>; Returns: number };
       check_trips: { Args: Record<PropertyKey, never>; Returns: undefined };
       claim_event_item: { Args: { p_claim: boolean; p_item_id: string }; Returns: undefined };
+      clear_location_history: { Args: Record<PropertyKey, never>; Returns: undefined };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_poll: { Args: { p_poll_id: string }; Returns: undefined };
       create_event: {
@@ -2041,6 +2114,7 @@ export type Database = {
           lat: number;
           lng: number;
           recorded_at: string;
+          trail_visible: boolean;
           user_id: string;
           username: string;
         }[];
@@ -2195,6 +2269,17 @@ export type Database = {
           id: string;
           invitee_id: string;
           username: string;
+        }[];
+      };
+      list_location_history: {
+        Args: { p_from: string; p_to: string; p_user_id: string };
+        Returns: {
+          accuracy_m: number;
+          arrived_at: string;
+          id: number;
+          lat: number;
+          left_at: string;
+          lng: number;
         }[];
       };
       list_messages: {
@@ -2430,8 +2515,13 @@ export type Database = {
       purge_expired_bubbles: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_expired_statuses: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_location_history: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_old_check_ins: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_sos_alerts: { Args: Record<PropertyKey, never>; Returns: undefined };
+      record_location_history: {
+        Args: { p_accuracy_m?: number; p_lat: number; p_lng: number; p_recorded_at?: string };
+        Returns: boolean;
+      };
       register_device: {
         Args: { p_app_version?: string; p_platform: string; p_token: string };
         Returns: undefined;
@@ -2509,6 +2599,10 @@ export type Database = {
           p_role: Database['public']['Enums']['group_role'];
           p_user_id: string;
         };
+        Returns: undefined;
+      };
+      set_location_history: {
+        Args: { p_enabled: boolean; p_retention_days?: number; p_share_trail?: boolean };
         Returns: undefined;
       };
       set_my_status: {

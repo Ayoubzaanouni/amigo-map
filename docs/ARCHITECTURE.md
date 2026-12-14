@@ -251,10 +251,12 @@ startTracking()                       location_shares + location_share_recipient
   └─ sinon → watchPositionAsync (app ouverte uniquement)
         │  lecture toutes les 30 s ; envoi après 50 m OU toutes les 4 min à l'arrêt (signal de vie)
         ▼
-update_live_position() ── false si plus de partage actif → stopTracking()
+update_live_position() ── false si plus de partage actif
+        │                    → record_location_history() si l'historique est activé
+        │                    → sinon stopTracking()
         │
         ▼
-live_positions (1 ligne / personne, pas d'historique)
+live_positions (1 ligne / personne) ── trigger → location_history (si activé)
         │  Supabase Realtime (postgres_changes, filtré par la RLS)
         ▼
 Carte des destinataires : marqueur « EN DIRECT », heure de dernière mise à jour, fin du partage

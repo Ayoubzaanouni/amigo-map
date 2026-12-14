@@ -26,6 +26,8 @@ export interface LivePosition {
   /** Bulle active : lat/lng sont le centre (décalé) d'une zone de ce rayon. */
   bubbleRadiusM: number | null;
   bubbleExpiresAt: string | null;
+  /** La personne laisse voir son parcours depuis le début du partage. */
+  trailVisible: boolean;
 }
 
 /** Sa propre bulle (position approximative temporaire). */

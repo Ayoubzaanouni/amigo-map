@@ -50,6 +50,13 @@ export function quickActionSections(state: {
           hint: 'Rassurer',
           href: '/check-in',
         },
+        {
+          key: 'history',
+          icon: 'history',
+          label: 'Historique',
+          hint: 'Mes trajets',
+          href: '/history',
+        },
       ],
     },
     {

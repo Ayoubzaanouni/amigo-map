@@ -11,7 +11,7 @@ import { useTrackingStore } from '../tracking-store';
 import type { PositionSample, TrackingMode } from '../types';
 
 /**
- * Suivi de position pour le partage en temps réel.
+ * Suivi de position pour le partage en temps réel et l'historique.
  *
  * - Premier plan (par défaut) : watchPositionAsync, actif tant que l'app est ouverte.
  * - Arrière-plan (si l'utilisateur l'accorde) : tâche système (service de premier
@@ -25,6 +25,18 @@ export const LIVE_LOCATION_TASK = 'amigo-live-location';
 let foregroundSubscription: Location.LocationSubscription | null = null;
 /** Dernière position envoyée (réinitialisée quand le système relance la tâche). */
 let lastSent: SentPoint | null = null;
+
+/**
+ * Où envoyer les positions. Quand le système relance la tâche en arrière-plan,
+ * l'état est inconnu : on essaie les deux, le serveur répond s'il en veut.
+ */
+const targets = { live: true, history: true };
+
+/** Appelé par useTrackingSync quand les partages ou le réglage d'historique changent. */
+export function setTrackingTargets(next: { live: boolean; history: boolean }): void {
+  targets.live = next.live;
+  targets.history = next.history;
+}
 
 /** État de la batterie (null si indisponible : simulateur, refus du système…). */
 async function readBattery(): Promise<{ level: number | null; charging: boolean | null }> {
@@ -64,13 +76,22 @@ export async function sendPosition(
   const now = Date.now();
   if (!options.force && !shouldSendPosition(lastSent, point, now)) return;
   try {
-    const active = await liveLocationRepository.pushPosition(
-      toSample(location, await readBattery()),
-    );
+    const sample = toSample(location, await readBattery());
+    // Pendant un partage, le serveur alimente aussi l'historique.
+    let live = false;
+    if (targets.live) {
+      live = await liveLocationRepository.pushPosition(sample);
+      if (!live) targets.live = false;
+    }
+    let recording = false;
+    if (!live && targets.history) {
+      recording = await liveLocationRepository.recordHistory(sample);
+      if (!recording) targets.history = false;
+    }
     lastSent = { ...point, at: now };
     useTrackingStore.getState().set({ lastSentAt: new Date().toISOString(), lastError: null });
-    if (!active) {
-      // Plus aucun partage actif (expiré ou arrêté ailleurs) : on coupe le GPS.
+    if (!live && !recording) {
+      // Plus de partage ni d'historique (arrêtés ailleurs ou expirés) : on coupe le GPS.
       await stopTracking();
     }
   } catch (error) {
@@ -115,6 +136,9 @@ export async function startTracking(): Promise<TrackingMode> {
         'Autorisez l’accès à votre position dans les réglages du téléphone pour la partager.',
     });
   }
+  // Cibles inconnues au démarrage : le premier envoi les détermine.
+  targets.live = true;
+  targets.history = true;
   // Première position immédiate, pour que les destinataires vous voient tout de suite.
   const first = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
   await sendPosition(first, { force: true });
@@ -132,8 +156,8 @@ export async function startTracking(): Promise<TrackingMode> {
         activityType: Location.ActivityType.Other,
         showsBackgroundLocationIndicator: true,
         foregroundService: {
-          notificationTitle: 'Amigo partage votre position',
-          notificationBody: 'Ouvrez l’app pour arrêter le partage.',
+          notificationTitle: 'Amigo utilise votre position',
+          notificationBody: 'Partage ou historique en cours. Ouvrez l’app pour l’arrêter.',
           killServiceOnDestroy: false,
         },
       });

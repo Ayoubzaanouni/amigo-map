@@ -19,7 +19,7 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Autorisations          | RLS sur **toutes** les tables `public`, testée par pgTAP en CI                                                                               |
 | Validation             | Zod côté client ; contraintes `CHECK`, types et fonctions SQL côté serveur                                                                   |
 | Secrets                | Seule la clé `anon` est embarquée. `service_role` et clés tierces : secrets des Edge Functions et GitHub Secrets                             |
-| Coordonnées GPS        | Jamais journalisées ; pas d'historique des positions temps réel                                                                              |
+| Coordonnées GPS        | Jamais journalisées ; historique uniquement si la personne l'active (désactivé par défaut)                                                   |
 | Conversations          | Lecture/écriture réservées aux membres (`is_conversation_member`)                                                                            |
 | Fichiers               | Buckets Storage avec politiques par dossier utilisateur et taille/type limités                                                               |
 | Services externes      | Géocodage via proxy serveur (le fournisseur ne voit pas l'identité de l'utilisateur)                                                         |
@@ -31,7 +31,7 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 | Profils               | Privé par défaut ; profil complet visible par les relations uniquement ; identité minimale par pseudo exact                                                            | `001_profiles`                    |
 | Groupes               | Lecture membres et invités ; écriture par fonctions avec contrôle des rôles ; propriétaire unique et toujours présent                                                  | `003_friendships_groups`          |
 | Localisation          | Table lisible par le propriétaire seul ; `get_visible_locations` n'expose les coordonnées précises qu'au niveau « précis » ; un groupe ne donne rien sans autorisation | `004_locations`                   |
-| Position en direct    | Destinataires explicites ; expiration vérifiée à chaque lecture ; aucun historique ; Realtime filtré par RLS                                                           | `005_live_location`               |
+| Position en direct    | Destinataires explicites ; expiration vérifiée à chaque lecture ; historique sur option ; Realtime filtré par RLS                                                      | `005_live_location`               |
 | Sorties               | Organisateur et invités uniquement ; invités = amis ou co-membres                                                                                                      | `006_events_notifications`        |
 | Notifications         | Lecture des siennes uniquement ; création par triggers serveur ; push signé par secret partagé                                                                         | `006_events_notifications` + Deno |
 | Chat                  | Membres uniquement (y compris Realtime) ; écriture par fonction ; photos dans un bucket privé (URL signées)                                                            | `007_chat`                        |
@@ -49,14 +49,14 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 
 ## RGPD
 
-| Droit               | Mise en œuvre                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| Information         | Écran de confidentialité expliquant ce qui est partagé et avec qui                         |
-| Accès / portabilité | Export JSON de toutes ses données (Edge Function `export-data`)                            |
-| Rectification       | Édition du profil et de la localisation à tout moment                                      |
-| Effacement          | Suppression du compte (Edge Function `delete-account`) : suppression en cascade + fichiers |
-| Minimisation        | Pas d'historique de positions, rétentions limitées (voir `DATABASE.md`)                    |
-| Consentement        | Permissions de localisation demandées au moment de l'usage, avec explication               |
+| Droit               | Mise en œuvre                                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Information         | Écran de confidentialité expliquant ce qui est partagé et avec qui                                                     |
+| Accès / portabilité | Export JSON de toutes ses données (Edge Function `export-data`)                                                        |
+| Rectification       | Édition du profil et de la localisation à tout moment                                                                  |
+| Effacement          | Suppression du compte (Edge Function `delete-account`) : suppression en cascade + fichiers                             |
+| Minimisation        | Historique de positions désactivé par défaut et purgé selon la durée choisie, rétentions limitées (voir `DATABASE.md`) |
+| Consentement        | Permissions de localisation demandées au moment de l'usage, avec explication                                           |
 
 Politique de confidentialité destinée aux utilisateurs : [PRIVACY.md](PRIVACY.md) · Conditions d'utilisation : [TERMS.md](TERMS.md) · Modération : [MODERATION.md](MODERATION.md).
 

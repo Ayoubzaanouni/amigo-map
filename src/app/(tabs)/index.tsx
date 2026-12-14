@@ -21,6 +21,7 @@ import { activeReceivedAlerts, useSosAlerts } from '@/features/safety';
 import { formatStatusUntil, statusLabel, useMyStatus, useStatuses } from '@/features/status';
 import { isLate, useTrips } from '@/features/trips';
 import { useMyGroups } from '@/features/groups';
+import { useHistorySettings } from '@/features/location-history';
 import {
   formatRadius,
   formatShareEnd,
@@ -92,7 +93,8 @@ export default function MapScreen() {
   );
   const firstStatus = statuses.data?.[0];
   // Reprend / arrête le suivi GPS selon mes partages actifs.
-  useTrackingSync();
+  const historySettings = useHistorySettings();
+  useTrackingSync(historySettings.isSuccess ? historySettings.data !== null : undefined);
 
   // Arrivée depuis « Carte du groupe » : applique le filtre demandé (ajustement
   // d'état pendant le rendu, recommandé par React plutôt qu'un effet).
@@ -426,6 +428,15 @@ export default function MapScreen() {
             }}
             onRequestCheckIn={() => requestCheckIn.mutate(selected.userId)}
             onMessage={() => openChat.mutate({ userId: selected.userId })}
+            onShowTrail={
+              selectedLive?.trailVisible
+                ? () =>
+                    router.push({
+                      pathname: '/history',
+                      params: { userId: selected.userId, name: selected.displayName },
+                    })
+                : undefined
+            }
             status={(() => {
               const s = statusByUser.get(selected.userId);
               return s ? `${statusLabel(s)} · ${formatStatusUntil(s.expiresAt)}` : null;

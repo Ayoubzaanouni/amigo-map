@@ -20,6 +20,7 @@ import { toAppError } from '@/errors';
 import { UpdateCard } from '@/features/app-update';
 import { getActionErrorMessage, useSessionStore, useSignOut } from '@/features/auth';
 import { formatShareEnd, useActiveShares } from '@/features/live-location';
+import { RETENTION_OPTIONS, useHistorySettings } from '@/features/location-history';
 import { ProfileHeader, useMyProfile } from '@/features/profile';
 import { formatStatusUntil, statusLabel, useMyStatus } from '@/features/status';
 import { useTrips } from '@/features/trips';
@@ -66,6 +67,7 @@ export default function ProfileScreen() {
   const theme = useTheme();
   const profile = useMyProfile();
   const myStatus = useMyStatus();
+  const history = useHistorySettings();
   const shares = useActiveShares();
   const trips = useTrips();
   const myTrip = trips.data?.find((t) => t.isMine);
@@ -135,6 +137,14 @@ export default function ProfileScreen() {
                 ? `En route vers ${myTrip.destinationLabel}`
                 : 'Trajet suivi par vos proches',
               href: '/trip',
+            },
+            {
+              icon: 'history',
+              title: 'Historique',
+              subtitle: history.data
+                ? `Activé · ${RETENTION_OPTIONS.find((o) => o.value === history.data?.retentionDays)?.label ?? ''}`
+                : 'Revoir mes déplacements',
+              href: '/history',
             },
             {
               icon: 'pin',

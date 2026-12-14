@@ -32,8 +32,9 @@ Amigo ne contient **aucune publicité**, **aucun traceur publicitaire** et ne **
 - Votre localisation n'est **jamais** visible par défaut, pas même par vos amis ou les membres de vos groupes.
 - Vous choisissez explicitement chaque personne ou groupe autorisé, et le niveau de précision : **ville** (centre de la ville uniquement) ou **adresse précise**.
 - Le partage en direct est temporaire : de 15 minutes à 24 heures, ou jusqu'à ce que vous l'arrêtiez. Il s'arrête automatiquement à son terme.
-- **Aucun historique** de vos positions n'est conservé : seule la dernière position d'un partage en cours est stockée, puis effacée à la fin du partage.
-- L'accès à la position en arrière-plan n'est demandé que si vous souhaitez que le partage continue application fermée.
+- Sans historique activé, seule la dernière position d'un partage en cours est stockée, puis effacée à la fin du partage.
+- L'**historique des positions** est désactivé par défaut. Si vous l'activez, vos déplacements sont enregistrés, y compris hors partage, et conservés 24 h, 7 jours ou 30 jours selon votre choix. Vous seul le voyez, sauf si vous autorisez les personnes qui suivent votre position en direct à voir votre parcours depuis le début de ce partage (jamais pendant une bulle). Vous pouvez l'effacer à tout moment ; le désactiver l'efface entièrement.
+- L'accès à la position en arrière-plan n'est demandé que si vous souhaitez que le partage ou l'historique continue application fermée.
 - L'appareil photo sert uniquement à scanner les QR codes d'invitation : aucune image n'est enregistrée.
 - Les photos que vous envoyez sont **débarrassées de leurs métadonnées**, dont la position GPS de prise de vue.
 
@@ -53,6 +54,7 @@ Amigo ne contient **aucune publicité**, **aucun traceur publicitaire** et ne **
 | Compte, profil, groupes, localisation       | Jusqu'à la suppression du compte |
 | Position en direct (et niveau de batterie)  | Jusqu'à la fin du partage        |
 | Historique des partages terminés            | 30 jours                         |
+| Historique des positions (si activé)        | 24 h, 7 jours ou 30 jours        |
 | Notifications                               | 90 jours                         |
 | Conversations                               | Tant que la sortie existe        |
 | Cache de recherche de lieux (sans identité) | 30 jours                         |

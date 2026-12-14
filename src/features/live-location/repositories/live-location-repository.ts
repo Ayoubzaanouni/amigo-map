@@ -20,6 +20,8 @@ export interface LiveLocationRepository {
   listLivePositions(): Promise<LivePosition[]>;
   /** Envoie une position ; false = plus aucun partage actif (arrêter le suivi). */
   pushPosition(sample: PositionSample): Promise<boolean>;
+  /** Hors partage : alimente l'historique ; false = historique désactivé. */
+  recordHistory(sample: PositionSample): Promise<boolean>;
   /** Sa bulle en cours (null sans bulle ; peut être expirée mais pas encore purgée). */
   getMyBubble(userId: string): Promise<MyBubble | null>;
   /** Crée ou remplace sa bulle autour de sa position ; renvoie sa date de fin. */
@@ -83,6 +85,7 @@ export function createLiveLocationRepository(
         expiresAt: r.expires_at,
         bubbleRadiusM: r.bubble_radius_m,
         bubbleExpiresAt: r.bubble_expires_at,
+        trailVisible: r.trail_visible === true,
       }));
     },
 
@@ -127,6 +130,18 @@ export function createLiveLocationRepository(
         }),
       );
       return active === true;
+    },
+
+    async recordHistory(sample) {
+      const recording = await unwrap(() =>
+        getClient().rpc('record_location_history', {
+          p_lat: sample.lat,
+          p_lng: sample.lng,
+          p_accuracy_m: sample.accuracyM ?? undefined,
+          p_recorded_at: sample.recordedAt,
+        }),
+      );
+      return recording === true;
     },
 
     subscribe(onChange) {
