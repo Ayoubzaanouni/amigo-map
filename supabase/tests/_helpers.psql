@@ -60,5 +60,26 @@ begin
 end;
 $$;
 
+-- Fonctions d'aide internes (non exposées à l'API), appelées pour vérifier un état.
+create or replace function tests.are_friends(user_a uuid, user_b uuid)
+returns boolean language sql security definer set search_path = ''
+as $$ select public.are_friends(user_a, user_b) $$;
+
+create or replace function tests.are_connected(user_a uuid, user_b uuid)
+returns boolean language sql security definer set search_path = ''
+as $$ select public.are_connected(user_a, user_b) $$;
+
+create or replace function tests.is_blocked_between(user_a uuid, user_b uuid)
+returns boolean language sql security definer set search_path = ''
+as $$ select public.is_blocked_between(user_a, user_b) $$;
+
+create or replace function tests.group_role_of(p_group_id uuid, p_user_id uuid default auth.uid())
+returns public.group_role language sql security definer set search_path = ''
+as $$ select public.group_role_of(p_group_id, p_user_id) $$;
+
+create or replace function tests.location_access_level(p_owner uuid, p_viewer uuid default auth.uid())
+returns text language sql security definer set search_path = ''
+as $$ select public.location_access_level(p_owner, p_viewer) $$;
+
 grant usage on schema tests to anon, authenticated;
 grant execute on all functions in schema tests to anon, authenticated;

@@ -349,3 +349,14 @@ Migration `20270101100000_location_history.sql`.
 - Lecture : la table n'est lisible que par son propriétaire. `list_location_history(user_id, from, to)` renvoie au plus 5000 points. Pour un proche, elle exige `share_trail`, un partage actif vers lui et l'absence de bulle, et ne renvoie que les points postérieurs au début de ce partage. `get_visible_live_positions` expose `trail_visible`.
 - `clear_location_history()` efface les points. La tâche pg_cron `purge-location-history` (toutes les heures) applique la durée choisie. Les données sont incluses dans l'export RGPD et supprimées avec le compte.
 - Tests : `024_location_history.test.sql`.
+
+## Corrections de l'audit de sécurité
+
+Migration `20270102100000_security_fixes.sql`.
+
+- Historique : `location_history.in_bubble` marque les points enregistrés pendant une bulle. Ils ne sont jamais fusionnés avec les autres et `list_location_history` ne les renvoie qu'à leur propriétaire, même après la fin de la bulle. Sans utilisateur connecté, la fonction refuse.
+- Liens d'invitation : un lien de groupe n'est valable que si son créateur est encore propriétaire ou administrateur du groupe (organisateur pour une sortie). `get_invite` le présente alors comme `revoked` et `accept_invite` le refuse. Quitter le groupe, en être retiré ou redevenir simple membre révoque ses liens.
+- `delete_message` efface aussi `image_path` et le sondage du message, et renvoie le chemin de l'image : l'app supprime alors le fichier du bucket `chat-images`.
+- `block_user` retire aussi, dans les deux sens, les contacts d'urgence, les destinataires d'une alerte SOS et ceux des check-ins.
+- Les fonctions d'aide à deux personnes (`are_connected`, `are_friends`, `is_blocked_between`, `group_role_of`, `location_access_level`, `can_see_live_position`, `has_active_bubble`) ne sont plus exécutables depuis l'API : elles permettaient de savoir qui a bloqué qui ou qui partage sa position avec qui. Les politiques de `profiles` et `live_positions` utilisent `is_connected_with(other)` et `can_view_live_position(owner)`, qui ne concernent que l'utilisateur connecté.
+- Tests : `025_security_fixes.test.sql`.

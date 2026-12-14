@@ -26,17 +26,18 @@ La confidentialité est au cœur d'Amigo : l'application manipule des adresses e
 
 ## Contrôles par fonctionnalité
 
-| Fonctionnalité        | Garantie serveur                                                                                                                                                       | Tests                             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Profils               | Privé par défaut ; profil complet visible par les relations uniquement ; identité minimale par pseudo exact                                                            | `001_profiles`                    |
-| Groupes               | Lecture membres et invités ; écriture par fonctions avec contrôle des rôles ; propriétaire unique et toujours présent                                                  | `003_friendships_groups`          |
-| Localisation          | Table lisible par le propriétaire seul ; `get_visible_locations` n'expose les coordonnées précises qu'au niveau « précis » ; un groupe ne donne rien sans autorisation | `004_locations`                   |
-| Position en direct    | Destinataires explicites ; expiration vérifiée à chaque lecture ; historique sur option ; Realtime filtré par RLS                                                      | `005_live_location`               |
-| Sorties               | Organisateur et invités uniquement ; invités = amis ou co-membres                                                                                                      | `006_events_notifications`        |
-| Notifications         | Lecture des siennes uniquement ; création par triggers serveur ; push signé par secret partagé                                                                         | `006_events_notifications` + Deno |
-| Chat                  | Membres uniquement (y compris Realtime) ; écriture par fonction ; photos dans un bucket privé (URL signées)                                                            | `007_chat`                        |
-| Blocage               | Bloquer coupe dans les deux sens : amitié, invitations, partages, localisation, profil ; messages et notifications masqués ; garde-fous par triggers à l'insertion     | `009_moderation`                  |
-| Visiteur non connecté | Aucune fonction exécutable, sauf `is_username_available`                                                                                                               | `001`, `004`                      |
+| Fonctionnalité        | Garantie serveur                                                                                                                                                                    | Tests                             |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Profils               | Privé par défaut ; profil complet visible par les relations uniquement ; identité minimale par pseudo exact                                                                         | `001_profiles`                    |
+| Groupes               | Lecture membres et invités ; écriture par fonctions avec contrôle des rôles ; propriétaire unique et toujours présent                                                               | `003_friendships_groups`          |
+| Localisation          | Table lisible par le propriétaire seul ; `get_visible_locations` n'expose les coordonnées précises qu'au niveau « précis » ; un groupe ne donne rien sans autorisation              | `004_locations`                   |
+| Position en direct    | Destinataires explicites ; expiration vérifiée à chaque lecture ; historique sur option ; Realtime filtré par RLS                                                                   | `005_live_location`               |
+| Sorties               | Organisateur et invités uniquement ; invités = amis ou co-membres                                                                                                                   | `006_events_notifications`        |
+| Notifications         | Lecture des siennes uniquement ; création par triggers serveur ; push signé par secret partagé                                                                                      | `006_events_notifications` + Deno |
+| Chat                  | Membres uniquement (y compris Realtime) ; écriture par fonction ; photos dans un bucket privé (URL signées)                                                                         | `007_chat`                        |
+| Blocage               | Bloquer coupe dans les deux sens : amitié, invitations, partages, localisation, profil ; messages et notifications masqués ; garde-fous par triggers à l'insertion                  | `009_moderation`                  |
+| Fonctions d'aide      | Les vérifications entre deux personnes (blocage, amitié, partage) ne sont pas exécutables depuis l'API ; les politiques passent par des variantes limitées à l'utilisateur connecté | `025`                             |
+| Visiteur non connecté | Aucune fonction exécutable, sauf `is_username_available`                                                                                                                            | `001`, `004`                      |
 
 ## Compromis documentés
 

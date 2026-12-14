@@ -30,17 +30,17 @@ select is((select status from public.get_invite(:'friend_token')), 'valid', 'ape
 select is((select inviter_name from public.get_invite(:'friend_token')), 'host', 'l''aperçu montre qui invite');
 select is((select group_name from public.get_invite(:'group_token')), 'Voyage', 'l''aperçu montre le groupe');
 select is((select event_title from public.get_invite(:'event_token')), 'Rando', 'l''aperçu montre la sortie');
-select ok(not public.are_friends(:'guest_id', :'host_id'), 'ouvrir un lien ne crée aucune relation');
+select ok(not tests.are_friends(:'guest_id', :'host_id'), 'ouvrir un lien ne crée aucune relation');
 select is((select count(*)::int from public.get_invite('jeton-inexistant')), 0, 'un jeton inconnu ne révèle rien');
 
 -- ===== Acceptation ============================================================
 select is((public.accept_invite(:'friend_token'))->>'kind', 'friend', 'acceptation du lien ami');
-select ok(public.are_friends(:'guest_id', :'host_id'), 'les deux personnes sont amies');
+select ok(tests.are_friends(:'guest_id', :'host_id'), 'les deux personnes sont amies');
 select is((select status from public.get_invite(:'friend_token')), 'already', 'le lien indique « déjà amis »');
 
 select public.accept_invite(:'group_token');
-select is(public.group_role_of(:'group_id')::text, 'member', 'acceptation du lien de groupe : membre');
-select is(public.location_access_level(:'host_id'), 'none', 'rejoindre un groupe ne donne pas accès à la localisation');
+select is(tests.group_role_of(:'group_id')::text, 'member', 'acceptation du lien de groupe : membre');
+select is(tests.location_access_level(:'host_id'), 'none', 'rejoindre un groupe ne donne pas accès à la localisation');
 
 select public.accept_invite(:'event_token');
 select is((select my_status from public.get_event(:'event_id')), 'pending', 'acceptation du lien de sortie : invité, réponse à donner');

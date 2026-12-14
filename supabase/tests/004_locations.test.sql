@@ -39,7 +39,7 @@ select throws_ok(
 select tests.authenticate_as(:'mate_id');
 select is((select count(*)::int from public.locations where user_id = :'owner_id'), 0, 'la table locations n''est jamais lisible par un autre');
 select is((select count(*)::int from public.get_visible_locations() where user_id = :'owner_id'), 0, 'même groupe sans autorisation : aucune localisation');
-select is(public.location_access_level(:'owner_id'), 'none', 'niveau d''accès : aucun');
+select is(tests.location_access_level(:'owner_id'), 'none', 'niveau d''accès : aucun');
 
 select tests.authenticate_as(:'stranger_id');
 select is((select count(*)::int from public.get_visible_locations() where user_id = :'owner_id'), 0, 'un inconnu ne voit rien');
