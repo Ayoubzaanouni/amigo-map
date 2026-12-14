@@ -62,6 +62,22 @@ Deno.serve(
       const status = await select('user_statuses');
       const trips = await select('trips', 'owner_id');
       const bubble = await select('location_bubbles');
+      const locationHistorySettings = await select('location_history_settings');
+      // L'API renvoie 1000 lignes au plus : l'historique est lu par pages.
+      const locationHistory: unknown[] = [];
+      let page: unknown[] = [];
+      do {
+        const from = locationHistory.length;
+        const { data, error } = await client
+          .from('location_history')
+          .select('lat, lng, accuracy_m, arrived_at, left_at')
+          .eq('user_id', userId)
+          .order('arrived_at')
+          .range(from, from + 999);
+        if (error) throw error;
+        page = data ?? [];
+        locationHistory.push(...page);
+      } while (page.length === 1000);
       const expensesPaid = await select('expenses', 'paid_by');
       const expenseShares = await select('expense_shares');
       const settlementsSent = await select('expense_settlements', 'from_user');
@@ -111,6 +127,7 @@ Deno.serve(
         status,
         trips,
         bubble,
+        location_history: { settings: locationHistorySettings, points: locationHistory },
         expenses_paid: expensesPaid,
         expense_shares: expenseShares,
         expense_settlements: { sent: settlementsSent, received: settlementsReceived },

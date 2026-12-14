@@ -22,6 +22,8 @@ export interface FriendCardProps {
   onRequestCheckIn?: () => void;
   /** Ouvrir une discussion privée. */
   onMessage?: () => void;
+  /** Voir le parcours partagé (si la personne l'autorise). */
+  onShowTrail?: () => void;
   requestCheckInState?: { pending: boolean; done: boolean; error: string | null };
   /** Statut en cours (« 🍻 Dispo pour un verre · jusqu’à 23:59 »). */
   status?: string | null;
@@ -37,6 +39,7 @@ export function FriendCard({
   onRequestCheckIn,
   requestCheckInState,
   onMessage,
+  onShowTrail,
   status,
 }: FriendCardProps) {
   const theme = useTheme();
@@ -83,6 +86,9 @@ export function FriendCard({
           label="Itinéraire"
           onPress={() => Linking.openURL(directionsUrl(location.lat, location.lng, Platform.OS))}
         />
+      ) : null}
+      {onShowTrail && !location.isMe ? (
+        <Button variant="secondary" icon="history" label="Parcours" onPress={onShowTrail} />
       ) : null}
       {onMessage && !location.isMe ? (
         <Button variant="secondary" icon="messages" label="Message" onPress={onMessage} />

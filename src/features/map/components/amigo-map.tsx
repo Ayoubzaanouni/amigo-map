@@ -28,6 +28,14 @@ export interface MapArea {
   color: string;
 }
 
+/** Tracé (parcours de l'historique). */
+export interface MapLine {
+  id: string;
+  /** Coordonnées [lng, lat]. */
+  coordinates: readonly [number, number][];
+  color: string;
+}
+
 export interface AmigoMapHandle {
   flyTo(lat: number, lng: number, zoom?: number): void;
   fitBounds(bounds: [number, number, number, number]): void;
@@ -36,10 +44,16 @@ export interface AmigoMapHandle {
 export interface AmigoMapProps {
   points: readonly MapPoint[];
   areas?: readonly MapArea[];
+  lines?: readonly MapLine[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   initialCenter?: { lat: number; lng: number };
+  /** Marges de fitBounds : la carte plein écran laisse la place aux boutons. */
+  fitPadding?: { top: number; bottom: number; left: number; right: number };
+  accessibilityLabel?: string;
 }
+
+const FULL_SCREEN_PADDING = { top: 140, bottom: 220, left: 40, right: 40 };
 
 const FALLBACK_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -48,7 +62,16 @@ const FALLBACK_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
  * Le fournisseur de tuiles se change par configuration.
  */
 export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function AmigoMap(
-  { points, areas = [], selectedId, onSelect, initialCenter },
+  {
+    points,
+    areas = [],
+    lines = [],
+    selectedId,
+    onSelect,
+    initialCenter,
+    fitPadding = FULL_SCREEN_PADDING,
+    accessibilityLabel = 'Carte de vos amis',
+  },
   ref,
 ) {
   const areaShapes = useMemo<GeoJSON.FeatureCollection>(
@@ -63,6 +86,18 @@ export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function Amigo
     }),
     [areas],
   );
+  const lineShapes = useMemo<GeoJSON.FeatureCollection>(
+    () => ({
+      type: 'FeatureCollection',
+      features: lines.map((line) => ({
+        type: 'Feature',
+        id: line.id,
+        properties: { color: line.color },
+        geometry: { type: 'LineString', coordinates: line.coordinates.map((c) => [...c]) },
+      })),
+    }),
+    [lines],
+  );
   const camera = useRef<CameraRef>(null);
   // Carte toujours claire, même en thème sombre : plus lisible (choix produit).
   const style = envResult.ok ? envResult.env.mapStyleUrl : FALLBACK_STYLE;
@@ -71,10 +106,7 @@ export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function Amigo
     flyTo: (lat, lng, zoom = 10) =>
       camera.current?.flyTo({ center: [lng, lat], zoom, duration: 1200 }),
     fitBounds: (bounds) =>
-      camera.current?.fitBounds(bounds, {
-        padding: { top: 140, bottom: 220, left: 40, right: 40 },
-        duration: 800,
-      }),
+      camera.current?.fitBounds(bounds, { padding: fitPadding, duration: 800 }),
   }));
 
   return (
@@ -85,7 +117,7 @@ export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function Amigo
       attribution
       compass={false}
       onPress={() => onSelect(null)}
-      accessibilityLabel="Carte de vos amis">
+      accessibilityLabel={accessibilityLabel}>
       <Camera
         ref={camera}
         initialViewState={{
@@ -104,6 +136,16 @@ export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function Amigo
             type="line"
             id="amigo-areas-outline"
             paint={{ 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2, 2] }}
+          />
+        </GeoJSONSource>
+      ) : null}
+      {lines.length > 0 ? (
+        <GeoJSONSource id="amigo-lines" data={lineShapes}>
+          <Layer
+            type="line"
+            id="amigo-lines-stroke"
+            layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+            paint={{ 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 0.85 }}
           />
         </GeoJSONSource>
       ) : null}

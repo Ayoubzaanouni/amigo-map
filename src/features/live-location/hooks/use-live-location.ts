@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useCurrentUserId } from '@/features/auth';
 
 import { liveLocationRepository } from '../repositories/live-location-repository';
-import { startTracking, stopTracking } from '../services/location-tracking';
+import { setTrackingTargets, startTracking, stopTracking } from '../services/location-tracking';
 import { useTrackingStore } from '../tracking-store';
 import type { BubbleHours, BubbleRadius, StartShareInput } from '../types';
 
@@ -103,19 +103,22 @@ export function useStopShare() {
 }
 
 /**
- * Synchronise le suivi GPS avec les partages actifs : reprend le suivi au
- * premier plan après un redémarrage de l'app, l'arrête quand tout a expiré.
+ * Synchronise le suivi GPS avec les partages actifs et l'historique : reprend
+ * le suivi après un redémarrage de l'app, l'arrête quand plus rien n'en a besoin.
+ * `historyEnabled` vaut undefined tant que le réglage n'est pas chargé.
  */
-export function useTrackingSync() {
+export function useTrackingSync(historyEnabled: boolean | undefined) {
   const shares = useActiveShares();
   const mode = useTrackingStore((s) => s.mode);
   const count = shares.data?.length;
   useEffect(() => {
-    if (count === undefined) return;
-    if (count > 0 && mode === 'off') {
+    if (count === undefined || historyEnabled === undefined) return;
+    setTrackingTargets({ live: count > 0, history: historyEnabled });
+    const needed = count > 0 || historyEnabled;
+    if (needed && mode === 'off') {
       startTracking().catch(() => undefined);
-    } else if (count === 0 && mode !== 'off') {
+    } else if (!needed && mode !== 'off') {
       void stopTracking();
     }
-  }, [count, mode]);
+  }, [count, historyEnabled, mode]);
 }

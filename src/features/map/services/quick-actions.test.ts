@@ -9,6 +9,7 @@ describe('actions rapides', () => {
       'trip',
       'live',
       'check-in',
+      'history',
       'status',
       'event',
       'message',
