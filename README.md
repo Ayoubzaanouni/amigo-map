@@ -107,7 +107,7 @@ npx supabase db reset   # rejoue les migrations et les données de démo
 
 Interfaces locales : Studio http://127.0.0.1:54323 · e-mails de test (Mailpit) http://127.0.0.1:54324.
 
-**Comptes de démonstration** (créés par `supabase/seed.sql`, mot de passe `Amigo-demo-2026`) : `alice@example.com` (profil public), `bruno@example.com`, `chloe@example.com`, `david@example.com`.
+**Comptes de démonstration** (créés par `supabase/seed.sql`, mot de passe `Amigo-demo-2026`) : `alice@example.com` (profil public), `bruno@example.com`, `chloe@example.com`, `david@example.com`. Ces comptes sont partagés : ils sont **verrouillés** (`public.locked_accounts`), personne ne peut changer leur mot de passe, leur e-mail ni les supprimer.
 
 Les nouveaux comptes doivent confirmer leur e-mail : en local, ouvrez Mailpit et suivez le lien depuis l'appareil ou l'émulateur (le lien `127.0.0.1:54321` n'est joignable que depuis l'ordinateur : sur téléphone physique, configurez `EXPO_PUBLIC_SUPABASE_URL` et `auth.site_url` avec l'IP locale).
 

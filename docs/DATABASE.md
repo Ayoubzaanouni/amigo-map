@@ -360,3 +360,12 @@ Migration `20270102100000_security_fixes.sql`.
 - `block_user` retire aussi, dans les deux sens, les contacts d'urgence, les destinataires d'une alerte SOS et ceux des check-ins.
 - Les fonctions d'aide à deux personnes (`are_connected`, `are_friends`, `is_blocked_between`, `group_role_of`, `location_access_level`, `can_see_live_position`, `has_active_bubble`) ne sont plus exécutables depuis l'API : elles permettaient de savoir qui a bloqué qui ou qui partage sa position avec qui. Les politiques de `profiles` et `live_positions` utilisent `is_connected_with(other)` et `can_view_live_position(owner)`, qui ne concernent que l'utilisateur connecté.
 - Tests : `025_security_fixes.test.sql`.
+
+## Comptes verrouillés
+
+Migration `20270103100000_locked_accounts.sql`.
+
+- `locked_accounts` (PK `user_id`) : comptes de démonstration dont le mot de passe est public. Aucun accès depuis l'API. Remplie par `seed.sql` ; vide en production.
+- Le trigger `protect_locked_accounts` sur `auth.users` refuse pour ces comptes tout changement de mot de passe, d'e-mail (y compris une demande en attente) ou de téléphone, ainsi que la suppression. La connexion et les métadonnées restent possibles.
+- L'Edge Function `delete-account` répond `403 account_locked` avant de toucher aux fichiers.
+- Tests : `026_locked_accounts.test.sql`.

@@ -41,6 +41,9 @@ begin
       jsonb_build_object('sub', demo.id::text, 'email', demo.email, 'email_verified', true),
       'email', now(), now(), now()
     );
+
+    -- Mot de passe public : ni changement d'identifiants ni suppression.
+    insert into public.locked_accounts (user_id) values (demo.id);
   end loop;
 end;
 $$;

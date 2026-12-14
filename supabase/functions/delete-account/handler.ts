@@ -5,6 +5,8 @@ export const DELETE_CONFIRMATION = 'DELETE_MY_ACCOUNT';
 
 export interface DeleteAccountDeps {
   getUserId(accessToken: string): Promise<string | null>;
+  /** Compte de démonstration partagé (public.locked_accounts) : jamais supprimé. */
+  isLocked(userId: string): Promise<boolean>;
   buckets: readonly string[];
   listUserFiles(bucket: string, userId: string): Promise<string[]>;
   removeFiles(bucket: string, paths: string[]): Promise<void>;
@@ -33,6 +35,10 @@ export function createDeleteAccountHandler(deps: DeleteAccountDeps) {
     }
 
     try {
+      // Vérifié avant de toucher aux fichiers : rien n'est effacé.
+      if (await deps.isLocked(userId)) {
+        return errorResponse('account_locked', 403);
+      }
       for (const bucket of deps.buckets) {
         const paths = await deps.listUserFiles(bucket, userId);
         if (paths.length > 0) {

@@ -10,6 +10,7 @@ function setup(overrides: Partial<DeleteAccountDeps> = {}) {
   const calls = { removed: [] as [string, string[]][], deleted: [] as string[] };
   const deps: DeleteAccountDeps = {
     getUserId: (token) => Promise.resolve(token === 'valid' ? 'user-1' : null),
+    isLocked: () => Promise.resolve(false),
     buckets: ['avatars'],
     listUserFiles: (_bucket, userId) => Promise.resolve([`${userId}/a.jpg`]),
     removeFiles: (bucket, paths) => {
@@ -70,5 +71,14 @@ Deno.test("ne supprime pas l'utilisateur si le nettoyage des fichiers échoue", 
   });
   const res = await handler(request({ confirmation: DELETE_CONFIRMATION }));
   assertEquals(res.status, 500);
+  assertEquals(calls.deleted, []);
+});
+
+Deno.test('refuse de supprimer un compte de démonstration verrouillé', async () => {
+  const { handler, calls } = setup({ isLocked: () => Promise.resolve(true) });
+  const res = await handler(request({ confirmation: DELETE_CONFIRMATION }));
+  assertEquals(res.status, 403);
+  assertEquals(await res.json(), { error: 'account_locked' });
+  assertEquals(calls.removed, []);
   assertEquals(calls.deleted, []);
 });
