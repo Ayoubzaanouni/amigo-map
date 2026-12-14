@@ -18,7 +18,7 @@ import { getActionErrorMessage } from '@/features/auth';
 import { useOpenConversation } from '@/features/chat';
 import { useRequestCheckIn } from '@/features/check-ins';
 import { activeReceivedAlerts, useSosAlerts } from '@/features/safety';
-import { formatStatusUntil, statusLabel, useStatuses } from '@/features/status';
+import { formatStatusUntil, statusLabel, useMyStatus, useStatuses } from '@/features/status';
 import { isLate, useTrips } from '@/features/trips';
 import { useMyGroups } from '@/features/groups';
 import {
@@ -48,6 +48,7 @@ import {
   MapPill,
   FriendMarker,
   GroupFilter,
+  QuickActionsSheet,
   type AmigoMapHandle,
   type MapArea,
 } from '@/features/map';
@@ -63,6 +64,7 @@ export default function MapScreen() {
   const [groupId, setGroupId] = useState<string | null>(params.groupId ?? null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [searchMode, setSearchMode] = useState<SearchMode>('friend');
   const [friendQuery, setFriendQuery] = useState('');
   const map = useRef<AmigoMapHandle>(null);
@@ -79,6 +81,7 @@ export default function MapScreen() {
   const sosReceived = activeReceivedAlerts(sosAlerts.data ?? []);
   const shares = useActiveShares();
   const statuses = useStatuses();
+  const myStatus = useMyStatus();
   const trips = useTrips();
   const myTrip = trips.data?.find((t) => t.isMine);
   const followedTrips = (trips.data ?? []).filter((t) => !t.isMine);
@@ -395,17 +398,11 @@ export default function MapScreen() {
             </View>
             <View style={{ gap: theme.spacing.sm }}>
               <MapFab icon="sos" label="Alerte SOS" danger onPress={() => router.push('/sos')} />
-              <MapFab icon="place" label="Je rentre" onPress={() => router.push('/trip')} />
               <MapFab
-                icon="checkIn"
-                label="Envoyer un check-in"
-                onPress={() => router.push('/check-in')}
-              />
-              <MapFab
-                icon="liveLocation"
-                label="Partager ma position en direct"
-                active={(shares.data ?? []).length > 0}
-                onPress={() => router.push('/live-share')}
+                icon="add"
+                label="Actions : trajet, partage, check-in, statut, sortie…"
+                primary
+                onPress={() => setActionsOpen(true)}
               />
             </View>
           </View>
@@ -446,6 +443,13 @@ export default function MapScreen() {
           />
         ) : null}
       </View>
+      <QuickActionsSheet
+        visible={actionsOpen}
+        onClose={() => setActionsOpen(false)}
+        sharing={(shares.data ?? []).length > 0}
+        onTrip={Boolean(myTrip)}
+        hasStatus={Boolean(myStatus.data)}
+      />
     </View>
   );
 }

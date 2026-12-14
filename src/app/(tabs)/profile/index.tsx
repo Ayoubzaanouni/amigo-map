@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 
 import {
@@ -6,18 +6,21 @@ import {
   Button,
   Card,
   ErrorState,
-  Icon,
   InlineMessage,
+  ListItem,
   LoadingState,
   Screen,
+  SectionHeader,
   SegmentedControl,
   type SegmentedOption,
 } from '@/components/ui';
+import { toAppError } from '@/errors';
 import { UpdateCard } from '@/features/app-update';
 import { getActionErrorMessage, useSessionStore, useSignOut } from '@/features/auth';
+import { formatShareEnd, useActiveShares } from '@/features/live-location';
 import { ProfileHeader, useMyProfile } from '@/features/profile';
 import { formatStatusUntil, statusLabel, useMyStatus } from '@/features/status';
-import { toAppError } from '@/errors';
+import { useTrips } from '@/features/trips';
 import { usePreferencesStore, type ThemePreference } from '@/store/preferences-store';
 import { useTheme } from '@/theme';
 
@@ -27,15 +30,49 @@ const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
   { value: 'dark', label: 'Sombre' },
 ];
 
+interface MenuRow {
+  emoji: string;
+  title: string;
+  subtitle?: string;
+  href: Href;
+}
+
+/** Rubrique du menu : lignes cliquables avec emoji, sous-titre et chevron. */
+function MenuSection({ title, rows }: { title: string; rows: readonly MenuRow[] }) {
+  const theme = useTheme();
+  return (
+    <View style={{ gap: theme.spacing.sm }}>
+      <SectionHeader title={title} />
+      <Card>
+        {rows.map((row) => (
+          <ListItem
+            key={row.title}
+            title={row.title}
+            subtitle={row.subtitle}
+            leading={<AppText style={{ fontSize: 22, lineHeight: 28 }}>{row.emoji}</AppText>}
+            chevron
+            onPress={() => router.push(row.href)}
+          />
+        ))}
+      </Card>
+    </View>
+  );
+}
+
+/** Profil : un menu par rubriques, chaque fonction à un seul appui. */
 export default function ProfileScreen() {
   const theme = useTheme();
   const profile = useMyProfile();
   const myStatus = useMyStatus();
+  const shares = useActiveShares();
+  const trips = useTrips();
+  const myTrip = trips.data?.find((t) => t.isMine);
   const email = useSessionStore((s) => s.session?.email);
   const themePreference = usePreferencesStore((s) => s.themePreference);
   const setThemePreference = usePreferencesStore((s) => s.setThemePreference);
   const signOut = useSignOut();
   const signOutError = getActionErrorMessage(signOut.error);
+  const firstShare = shares.data?.[0];
 
   return (
     <Screen>
@@ -48,48 +85,108 @@ export default function ProfileScreen() {
             onRetry={() => profile.refetch()}
           />
         ) : (
-          <>
-            <ProfileHeader profile={profile.data} />
-            <Link href="/profile/edit" asChild>
-              <Button variant="secondary" icon="edit" label="Modifier le profil" />
-            </Link>
-            <Card>
-              <AppText variant="heading">Statut</AppText>
-              <AppText color={myStatus.data ? 'text' : 'textMuted'}>
-                {myStatus.data
-                  ? `${statusLabel(myStatus.data)} · ${formatStatusUntil(myStatus.data.expiresAt)}`
-                  : 'Dites à vos amis si vous êtes dispo : « 🍻 Dispo pour un verre », « 😴 Ne pas déranger »…'}
-              </AppText>
-              <Link href="/status" asChild>
-                <Button
-                  variant="ghost"
-                  icon="celebration"
-                  label={myStatus.data ? 'Changer mon statut' : 'Publier un statut'}
-                />
-              </Link>
-            </Card>
-            <Card>
-              <AppText variant="heading">Confidentialité</AppText>
-              <View style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'center' }}>
-                <Icon name={profile.data.visibility === 'private' ? 'lock' : 'eye'} size={18} />
-                <AppText style={{ flex: 1 }}>
-                  {profile.data.visibility === 'private'
-                    ? 'Profil privé : seules vos relations voient votre profil complet.'
-                    : 'Profil public : tout utilisateur connecté voit votre profil.'}
-                </AppText>
-              </View>
-              <AppText variant="caption" color="textMuted">
-                Votre localisation n’est jamais partagée sans votre autorisation explicite.
-              </AppText>
-              <Link href="/profile/privacy" asChild>
-                <Button variant="ghost" label="Données et confidentialité" icon="lock" />
-              </Link>
-            </Card>
-          </>
+          <ProfileHeader profile={profile.data} />
         )}
 
+        <MenuSection
+          title="Moi"
+          rows={[
+            { emoji: '✏️', title: 'Modifier mon profil', href: '/profile/edit' },
+            {
+              emoji: '🍻',
+              title: 'Mon statut',
+              subtitle: myStatus.data
+                ? `${statusLabel(myStatus.data)} · ${formatStatusUntil(myStatus.data.expiresAt)}`
+                : 'Dites à vos amis si vous êtes dispo',
+              href: '/status',
+            },
+            {
+              emoji: '🤝',
+              title: 'Mes amis',
+              subtitle: 'Ajouter, QR code',
+              href: '/groups/friends',
+            },
+          ]}
+        />
+
+        <MenuSection
+          title="Ma position"
+          rows={[
+            {
+              emoji: '🗺️',
+              title: 'Ma ville et qui la voit',
+              subtitle: 'Jamais partagée sans votre accord',
+              href: '/location',
+            },
+            {
+              emoji: '📍',
+              title: 'Position en direct',
+              subtitle: firstShare
+                ? `En cours ${formatShareEnd(firstShare.expiresAt)}`
+                : 'Partage temporaire, bulle',
+              href: '/live-share',
+            },
+            {
+              emoji: '🏠',
+              title: 'Je rentre',
+              subtitle: myTrip
+                ? `En route vers ${myTrip.destinationLabel}`
+                : 'Trajet suivi par vos proches',
+              href: '/trip',
+            },
+            {
+              emoji: '📌',
+              title: 'Mes lieux',
+              subtitle: 'Alertes d’arrivée et de départ',
+              href: '/places',
+            },
+          ]}
+        />
+
+        <MenuSection
+          title="Sécurité"
+          rows={[
+            {
+              emoji: '🆘',
+              title: 'Alerte SOS',
+              subtitle: 'Prévenir mes contacts d’urgence',
+              href: '/sos',
+            },
+            { emoji: '🛡️', title: 'Contacts d’urgence', href: '/safety' },
+            { emoji: '✅', title: 'Check-ins', subtitle: 'Envoyés et reçus', href: '/check-ins' },
+          ]}
+        />
+
+        <MenuSection
+          title="Réglages"
+          rows={[
+            { emoji: '🔔', title: 'Notifications', href: '/profile/notifications' },
+            {
+              emoji: '🔒',
+              title: 'Données et confidentialité',
+              subtitle:
+                profile.data?.visibility === 'private'
+                  ? 'Profil privé'
+                  : 'Export, suppression du compte',
+              href: '/profile/privacy',
+            },
+            { emoji: '🚫', title: 'Personnes bloquées', href: '/profile/blocked' },
+          ]}
+        />
+
+        <View style={{ gap: theme.spacing.sm }}>
+          <SectionHeader title="Apparence" />
+          <SegmentedControl
+            accessibilityLabel="Thème de l'application"
+            options={THEME_OPTIONS}
+            value={themePreference}
+            onChange={setThemePreference}
+          />
+        </View>
+
+        <UpdateCard />
+
         <Card>
-          <AppText variant="heading">Compte</AppText>
           {email ? <AppText color="textMuted">{email}</AppText> : null}
           {signOutError ? <InlineMessage tone="error" message={signOutError} /> : null}
           <Button
@@ -100,41 +197,6 @@ export default function ProfileScreen() {
             onPress={() => signOut.mutate()}
           />
         </Card>
-
-        <Card>
-          <AppText variant="heading">Sécurité</AppText>
-          <AppText color="textMuted">
-            Contacts prévenus en cas d’alerte SOS, et check-ins récents.
-          </AppText>
-          <Link href="/safety" asChild>
-            <Button variant="secondary" icon="shield" label="Contacts d’urgence" />
-          </Link>
-          <Link href="/places" asChild>
-            <Button variant="ghost" icon="place" label="Mes lieux (alertes d’arrivée)" />
-          </Link>
-          <Link href="/check-ins" asChild>
-            <Button variant="ghost" icon="checkIn" label="Mes check-ins" />
-          </Link>
-        </Card>
-
-        <Card>
-          <AppText variant="heading">Notifications</AppText>
-          <Link href="/profile/notifications" asChild>
-            <Button variant="secondary" icon="notifications" label="Choisir mes notifications" />
-          </Link>
-        </Card>
-
-        <Card>
-          <AppText variant="heading">Apparence</AppText>
-          <SegmentedControl
-            accessibilityLabel="Thème de l'application"
-            options={THEME_OPTIONS}
-            value={themePreference}
-            onChange={setThemePreference}
-          />
-        </Card>
-
-        <UpdateCard />
       </View>
     </Screen>
   );
