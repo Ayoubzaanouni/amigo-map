@@ -64,22 +64,15 @@ export function useActiveShares() {
 }
 
 /**
- * Positions en direct visibles : mises à jour par Supabase Realtime (filtré par
- * la RLS), avec un rafraîchissement périodique de secours.
+ * Positions en direct visibles : mises à jour par Supabase Realtime via
+ * useRealtimeSync. Le rafraîchissement périodique n'est qu'un secours, et
+ * seulement quand quelqu'un partage sa position.
  */
 export function useLivePositions() {
-  const queryClient = useQueryClient();
-  useEffect(
-    () =>
-      liveLocationRepository.subscribe(() =>
-        queryClient.invalidateQueries({ queryKey: liveKeys.positions() }),
-      ),
-    [queryClient],
-  );
   return useQuery({
     queryKey: liveKeys.positions(),
     queryFn: () => liveLocationRepository.listLivePositions(),
-    refetchInterval: 30_000,
+    refetchInterval: (query) => ((query.state.data?.length ?? 0) > 0 ? 60_000 : false),
   });
 }
 

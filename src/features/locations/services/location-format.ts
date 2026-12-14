@@ -74,3 +74,15 @@ export function filterLocations(
     ),
   );
 }
+
+/**
+ * Clé de cadrage de la carte : ne change que si le filtre ou l'ensemble des
+ * personnes visibles change, pas quand quelqu'un se déplace. Sans elle, la
+ * carte se recadrait à chaque position reçue en direct.
+ */
+export function framingKey(groupId: string | null, people: readonly { userId: string }[]): string {
+  return `${groupId ?? 'all'}|${people
+    .map((p) => p.userId)
+    .sort()
+    .join(',')}`;
+}

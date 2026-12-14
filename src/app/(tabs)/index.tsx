@@ -32,6 +32,7 @@ import {
 } from '@/features/live-location';
 import {
   boundsOf,
+  framingKey,
   filterLocations,
   formatElapsed,
   formatPlace,
@@ -154,13 +155,19 @@ export default function MapScreen() {
     }
   }, [params.focusLat, params.focusLng]);
 
-  // Cadre la carte sur les personnes visibles à chaque changement de filtre.
+  // Cadre la carte quand le filtre ou les personnes visibles changent, mais
+  // pas à chaque déplacement d'un ami en direct (sinon la carte « saute »).
+  const visibleRef = useRef(visible);
   useEffect(() => {
-    const bounds = boundsOf(visible);
+    visibleRef.current = visible;
+  }, [visible]);
+  const framing = framingKey(groupId, visible);
+  useEffect(() => {
+    const bounds = boundsOf(visibleRef.current);
     if (bounds) {
       map.current?.fitBounds(bounds);
     }
-  }, [visible]);
+  }, [framing]);
 
   const points = visible.map((l) => {
     const lp = liveByUser.get(l.userId);

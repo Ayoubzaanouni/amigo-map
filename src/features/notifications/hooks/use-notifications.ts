@@ -18,17 +18,9 @@ export const notificationKeys = {
   preferences: (userId: string) => ['notifications', userId, 'preferences'] as const,
 };
 
-/** Notifications de l'utilisateur, tenues à jour en temps réel. */
+/** Notifications de l'utilisateur (tenues à jour par useRealtimeSync). */
 export function useNotifications() {
   const userId = useCurrentUserId();
-  const queryClient = useQueryClient();
-  useEffect(
-    () =>
-      notificationsRepository.subscribe(userId, () =>
-        queryClient.invalidateQueries({ queryKey: notificationKeys.list(userId) }),
-      ),
-    [userId, queryClient],
-  );
   return useQuery({
     queryKey: notificationKeys.list(userId),
     queryFn: () => notificationsRepository.list(userId),

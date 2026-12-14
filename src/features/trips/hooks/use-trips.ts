@@ -12,12 +12,16 @@ import type { StartTripInput } from '../types';
 
 export const tripKeys = { all: ['trips'] as const };
 
-/** Trajets en cours, rafraîchis toutes les 30 s (distance restante). */
+/**
+ * Trajets en cours. Un nouveau trajet arrive par la notification temps réel ;
+ * la distance restante suit les positions en direct. Rafraîchissement de
+ * secours toutes les 30 s seulement pendant un trajet.
+ */
 export function useTrips() {
   return useQuery({
     queryKey: tripKeys.all,
     queryFn: () => tripsRepository.list(),
-    refetchInterval: 30_000,
+    refetchInterval: (query) => ((query.state.data?.length ?? 0) > 0 ? 30_000 : false),
   });
 }
 
