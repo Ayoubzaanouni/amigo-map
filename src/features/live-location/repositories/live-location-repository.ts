@@ -3,7 +3,15 @@ import { getSupabase, type AppSupabaseClient } from '@/lib/supabase/client';
 import { publicStorageUrl } from '@/lib/supabase/storage';
 import { unwrap } from '@/lib/supabase/unwrap';
 
-import type { ActiveShare, LivePosition, PositionSample, StartShareInput } from '../types';
+import type {
+  ActiveShare,
+  BubbleHours,
+  BubbleRadius,
+  LivePosition,
+  MyBubble,
+  PositionSample,
+  StartShareInput,
+} from '../types';
 
 export interface LiveLocationRepository {
   startShare(input: StartShareInput): Promise<string>;
@@ -12,6 +20,15 @@ export interface LiveLocationRepository {
   listLivePositions(): Promise<LivePosition[]>;
   /** Envoie une position ; false = plus aucun partage actif (arrêter le suivi). */
   pushPosition(sample: PositionSample): Promise<boolean>;
+  /** Sa bulle en cours (null sans bulle ; peut être expirée mais pas encore purgée). */
+  getMyBubble(userId: string): Promise<MyBubble | null>;
+  /** Crée ou remplace sa bulle autour de sa position ; renvoie sa date de fin. */
+  startBubble(
+    position: { lat: number; lng: number },
+    radiusM: BubbleRadius,
+    hours: BubbleHours,
+  ): Promise<string>;
+  stopBubble(): Promise<void>;
   /** Abonnement temps réel (filtré par la RLS) ; renvoie la fonction de désabonnement. */
   subscribe(onChange: () => void): () => void;
 }
@@ -64,7 +81,36 @@ export function createLiveLocationRepository(
         batteryLevel: r.battery_level,
         batteryCharging: r.battery_charging,
         expiresAt: r.expires_at,
+        bubbleRadiusM: r.bubble_radius_m,
+        bubbleExpiresAt: r.bubble_expires_at,
       }));
+    },
+
+    async getMyBubble(userId) {
+      const row = await unwrap(() =>
+        getClient()
+          .from('location_bubbles')
+          .select('radius_m, expires_at')
+          .eq('user_id', userId)
+          .maybeSingle(),
+      );
+      return row ? { radiusM: row.radius_m, expiresAt: row.expires_at } : null;
+    },
+
+    async startBubble(position, radiusM, hours) {
+      const expiresAt = await unwrap(() =>
+        getClient().rpc('start_bubble', {
+          p_lat: position.lat,
+          p_lng: position.lng,
+          p_radius_m: radiusM,
+          p_hours: hours,
+        }),
+      );
+      return expiresAt as string;
+    },
+
+    async stopBubble() {
+      await unwrap(() => getClient().rpc('stop_bubble'));
     },
 
     async pushPosition(sample) {

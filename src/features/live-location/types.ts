@@ -23,7 +23,19 @@ export interface LivePosition {
   /** Niveau de batterie (0–100) envoyé avec la position ; null si inconnu. */
   batteryLevel: number | null;
   batteryCharging: boolean | null;
+  /** Bulle active : lat/lng sont le centre (décalé) d'une zone de ce rayon. */
+  bubbleRadiusM: number | null;
+  bubbleExpiresAt: string | null;
 }
+
+/** Sa propre bulle (position approximative temporaire). */
+export interface MyBubble {
+  radiusM: number;
+  expiresAt: string;
+}
+
+export type BubbleRadius = 1000 | 3000 | 10000 | 25000;
+export type BubbleHours = 1 | 3 | 6;
 
 export interface StartShareInput {
   recipientIds: string[];

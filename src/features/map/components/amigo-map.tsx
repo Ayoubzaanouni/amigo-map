@@ -1,7 +1,15 @@
-import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
-import { forwardRef, useImperativeHandle, useRef, type ReactNode } from 'react';
+import {
+  Camera,
+  GeoJSONSource,
+  Layer,
+  Map,
+  Marker,
+  type CameraRef,
+} from '@maplibre/maplibre-react-native';
+import { forwardRef, useImperativeHandle, useMemo, useRef, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
+import { circlePolygon } from '@/features/live-location';
 import { envResult } from '@/lib/env';
 
 export interface MapPoint {
@@ -11,6 +19,15 @@ export interface MapPoint {
   render: (selected: boolean) => ReactNode;
 }
 
+/** Zone circulaire (bulle d'un ami : position approximative). */
+export interface MapArea {
+  id: string;
+  lat: number;
+  lng: number;
+  radiusM: number;
+  color: string;
+}
+
 export interface AmigoMapHandle {
   flyTo(lat: number, lng: number, zoom?: number): void;
   fitBounds(bounds: [number, number, number, number]): void;
@@ -18,6 +35,7 @@ export interface AmigoMapHandle {
 
 export interface AmigoMapProps {
   points: readonly MapPoint[];
+  areas?: readonly MapArea[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   initialCenter?: { lat: number; lng: number };
@@ -30,9 +48,21 @@ const FALLBACK_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
  * Le fournisseur de tuiles se change par configuration.
  */
 export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function AmigoMap(
-  { points, selectedId, onSelect, initialCenter },
+  { points, areas = [], selectedId, onSelect, initialCenter },
   ref,
 ) {
+  const areaShapes = useMemo<GeoJSON.FeatureCollection>(
+    () => ({
+      type: 'FeatureCollection',
+      features: areas.map((area) => ({
+        type: 'Feature',
+        id: area.id,
+        properties: { color: area.color },
+        geometry: circlePolygon(area.lat, area.lng, area.radiusM),
+      })),
+    }),
+    [areas],
+  );
   const camera = useRef<CameraRef>(null);
   // Carte toujours claire, même en thème sombre : plus lisible (choix produit).
   const style = envResult.ok ? envResult.env.mapStyleUrl : FALLBACK_STYLE;
@@ -63,6 +93,20 @@ export const AmigoMap = forwardRef<AmigoMapHandle, AmigoMapProps>(function Amigo
           zoom: initialCenter ? 4 : 2,
         }}
       />
+      {areas.length > 0 ? (
+        <GeoJSONSource id="amigo-areas" data={areaShapes}>
+          <Layer
+            type="fill"
+            id="amigo-areas-fill"
+            paint={{ 'fill-color': ['get', 'color'], 'fill-opacity': 0.15 }}
+          />
+          <Layer
+            type="line"
+            id="amigo-areas-outline"
+            paint={{ 'line-color': ['get', 'color'], 'line-width': 2, 'line-dasharray': [2, 2] }}
+          />
+        </GeoJSONSource>
+      ) : null}
       {points.map((point) => (
         <Marker
           key={point.id}

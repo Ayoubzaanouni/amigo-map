@@ -15,6 +15,7 @@ import {
 import { AudiencePicker, emptyAudience, isAudienceEmpty, type Audience } from '@/features/audience';
 import { getActionErrorMessage } from '@/features/auth';
 import {
+  BubbleCard,
   DURATION_OPTIONS,
   formatShareEnd,
   requestBackgroundPermission,
@@ -95,6 +96,7 @@ export default function LiveShareScreen() {
                 }}
               />
             ) : null}
+            <BubbleCard />
           </>
         ) : null}
 
