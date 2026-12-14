@@ -12,6 +12,8 @@ export interface FriendMarkerProps {
   precise: boolean;
   selected: boolean;
   live?: boolean;
+  /** Position en direct approximative (bulle). */
+  approximate?: boolean;
   /** Emoji du statut en cours (« 🍻 »). */
   statusEmoji?: string | null;
 }
@@ -27,6 +29,7 @@ export function FriendMarker({
   precise,
   selected,
   live,
+  approximate,
   statusEmoji,
 }: FriendMarkerProps) {
   const theme = useTheme();
@@ -80,10 +83,10 @@ export function FriendMarker({
             marginTop: 2,
             paddingHorizontal: 6,
             borderRadius: 8,
-            backgroundColor: theme.colors.success,
+            backgroundColor: approximate ? theme.colors.primary : theme.colors.success,
           }}>
           <AppText variant="caption" style={{ color: '#FFFFFF' }}>
-            EN DIRECT
+            {approximate ? '🫧 ZONE' : 'EN DIRECT'}
           </AppText>
         </View>
       ) : null}

@@ -317,3 +317,16 @@ Migration `20261228100000_trips.sql`.
 - `list_trips()` : trajets en cours (les siens et ceux qu'on suit, hors blocage), avec la distance restante.
 - Les heures des notifications sont à l'heure de Paris.
 - Tests : `021_trips.test.sql`.
+
+## Bulle : position approximative temporaire (implémenté)
+
+Migration `20261229100000_location_bubbles.sql`.
+
+- `location_bubbles` (PK `user_id`) : centre, rayon (1, 3, 10 ou 25 km) et fin (1, 3 ou 6 h). Lisible par son seul auteur. `start_bubble(lat, lng, radius, hours)` décale le centre au hasard, jusqu'à la moitié du rayon. `stop_bubble()` éclate la bulle.
+- Pendant une bulle, les destinataires ne reçoivent plus aucune coordonnée exacte :
+  - la politique de `live_positions`, aussi appliquée par Realtime, exclut les personnes en bulle (`has_active_bubble`) ;
+  - `get_visible_live_positions` renvoie le centre de la zone, avec `accuracy_m` égal au rayon, plus `bubble_radius_m` et `bubble_expires_at` ;
+  - `list_trips` et l'alerte de retard n'indiquent plus la distance restante aux proches.
+- La bulle éclate si une position reçue sort de la zone (trigger `live_positions_bubble_exit`) ou si un SOS est déclenché (trigger sur `sos_alerts`).
+- Tâche pg_cron `purge-expired-bubbles` (toutes les 15 min).
+- Tests : `022_location_bubbles.test.sql`.

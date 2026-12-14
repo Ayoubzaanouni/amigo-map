@@ -1,16 +1,58 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Location from 'expo-location';
 import { useEffect } from 'react';
+
+import { useCurrentUserId } from '@/features/auth';
 
 import { liveLocationRepository } from '../repositories/live-location-repository';
 import { startTracking, stopTracking } from '../services/location-tracking';
 import { useTrackingStore } from '../tracking-store';
-import type { StartShareInput } from '../types';
+import type { BubbleHours, BubbleRadius, StartShareInput } from '../types';
 
 export const liveKeys = {
   all: ['live'] as const,
   shares: () => ['live', 'shares'] as const,
   positions: () => ['live', 'positions'] as const,
+  bubble: (userId: string) => ['live', 'bubble', userId] as const,
 };
+
+/** Sa bulle en cours (null sans bulle ou après expiration). */
+export function useMyBubble() {
+  const userId = useCurrentUserId();
+  return useQuery({
+    queryKey: liveKeys.bubble(userId),
+    queryFn: () => liveLocationRepository.getMyBubble(userId),
+    select: (bubble) =>
+      bubble && new Date(bubble.expiresAt).getTime() > Date.now() ? bubble : null,
+    refetchInterval: 60_000,
+  });
+}
+
+/** Crée une bulle autour de sa position actuelle. */
+export function useStartBubble() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ radiusM, hours }: { radiusM: BubbleRadius; hours: BubbleHours }) => {
+      const here = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      return liveLocationRepository.startBubble(
+        { lat: here.coords.latitude, lng: here.coords.longitude },
+        radiusM,
+        hours,
+      );
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: liveKeys.all }),
+  });
+}
+
+export function useStopBubble() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => liveLocationRepository.stopBubble(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: liveKeys.all }),
+  });
+}
 
 export function useActiveShares() {
   return useQuery({

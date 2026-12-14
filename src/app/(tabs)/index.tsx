@@ -22,6 +22,7 @@ import { formatStatusUntil, statusLabel, useStatuses } from '@/features/status';
 import { isLate, useTrips } from '@/features/trips';
 import { useMyGroups } from '@/features/groups';
 import {
+  formatRadius,
   formatShareEnd,
   isStale,
   useActiveShares,
@@ -48,6 +49,7 @@ import {
   FriendMarker,
   GroupFilter,
   type AmigoMapHandle,
+  type MapArea,
 } from '@/features/map';
 import { NotificationBell } from '@/features/notifications';
 import { usePreferencesStore } from '@/store/preferences-store';
@@ -123,8 +125,8 @@ export default function MapScreen() {
             displayName: p.displayName,
             avatarUrl: p.avatarUrl,
             isMe: false,
-            precision: 'precise',
-            city: 'Position en direct',
+            precision: p.bubbleRadiusM ? 'city' : 'precise',
+            city: p.bubbleRadiusM ? 'Position approximative (bulle)' : 'Position en direct',
             region: null,
             country: '',
             countryCode: null,
@@ -166,6 +168,7 @@ export default function MapScreen() {
       render: (isSelected: boolean) => (
         <FriendMarker
           live={Boolean(lp)}
+          approximate={Boolean(lp?.bubbleRadiusM)}
           name={l.displayName}
           avatarUrl={l.avatarUrl}
           colors={
@@ -181,6 +184,24 @@ export default function MapScreen() {
     };
   });
 
+  const formatClock = (iso: string) =>
+    new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+  // Bulles : zones approximatives des amis qui en ont activé une.
+  const areas = useMemo<MapArea[]>(
+    () =>
+      (live.data ?? [])
+        .filter((p) => p.bubbleRadiusM !== null)
+        .map((p) => ({
+          id: p.userId,
+          lat: p.lat,
+          lng: p.lng,
+          radiusM: p.bubbleRadiusM!,
+          color: theme.colors.primary,
+        })),
+    [live.data, theme.colors.primary],
+  );
+
   const focus = (userId: string, lat: number, lng: number) => {
     setSelectedId(userId);
     setSearchOpen(false);
@@ -189,7 +210,13 @@ export default function MapScreen() {
 
   return (
     <View style={styles.root}>
-      <AmigoMap ref={map} points={points} selectedId={selectedId} onSelect={setSelectedId} />
+      <AmigoMap
+        ref={map}
+        points={points}
+        areas={areas}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+      />
 
       <SafeAreaView edges={['top']} style={styles.top} pointerEvents="box-none">
         <View style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.sm }}>
@@ -410,9 +437,11 @@ export default function MapScreen() {
                 : null
             }
             liveInfo={
-              selectedLive
-                ? `Position en direct · mise à jour ${formatElapsed(selectedLive.recordedAt)}${isStale(selectedLive.recordedAt) ? ' (peut-être ancienne : l’app de votre ami est sans doute en veille)' : ''} · ${formatShareEnd(selectedLive.expiresAt)}`
-                : null
+              selectedLive?.bubbleRadiusM
+                ? `🫧 Position approximative : quelque part dans une zone de ${formatRadius(selectedLive.bubbleRadiusM)}${selectedLive.bubbleExpiresAt ? ` (bulle jusqu’à ${formatClock(selectedLive.bubbleExpiresAt)})` : ''} · mise à jour ${formatElapsed(selectedLive.recordedAt)}`
+                : selectedLive
+                  ? `Position en direct · mise à jour ${formatElapsed(selectedLive.recordedAt)}${isStale(selectedLive.recordedAt) ? ' (peut-être ancienne : l’app de votre ami est sans doute en veille)' : ''} · ${formatShareEnd(selectedLive.expiresAt)}`
+                  : null
             }
           />
         ) : null}

@@ -965,6 +965,42 @@ export type Database = {
           },
         ];
       };
+      location_bubbles: {
+        Row: {
+          center_lat: number;
+          center_lng: number;
+          created_at: string;
+          expires_at: string;
+          radius_m: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          center_lat: number;
+          center_lng: number;
+          created_at?: string;
+          expires_at: string;
+          radius_m: number;
+          user_id: string;
+        };
+        Update: {
+          center_lat?: number;
+          center_lng?: number;
+          created_at?: string;
+          expires_at?: string;
+          radius_m?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'location_bubbles_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       location_grants: {
         Row: {
           created_at: string;
@@ -1998,6 +2034,8 @@ export type Database = {
           avatar_path: string;
           battery_charging: boolean;
           battery_level: number;
+          bubble_expires_at: string;
+          bubble_radius_m: number;
           display_name: string;
           expires_at: string;
           lat: number;
@@ -2031,6 +2069,7 @@ export type Database = {
         Args: { p_group_id: string; p_user_id?: string };
         Returns: Database['public']['Enums']['group_role'];
       };
+      has_active_bubble: { Args: { p_user_id: string }; Returns: boolean };
       invite_to_event: {
         Args: { p_event_id: string; p_invitee_ids?: string[]; p_whole_group_id?: string };
         Returns: number;
@@ -2388,6 +2427,7 @@ export type Database = {
       mark_all_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       mute_place_alert: { Args: { p_place_id: string }; Returns: undefined };
+      purge_expired_bubbles: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_expired_location_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_expired_statuses: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_old_check_ins: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -2475,6 +2515,10 @@ export type Database = {
         Args: { p_emoji: string; p_expires_at: string; p_notify_friends?: boolean; p_text: string };
         Returns: number;
       };
+      start_bubble: {
+        Args: { p_hours: number; p_lat: number; p_lng: number; p_radius_m: number };
+        Returns: string;
+      };
       start_location_share: {
         Args: { p_duration_minutes?: number; p_group_id?: string; p_recipient_ids?: string[] };
         Returns: string;
@@ -2490,6 +2534,7 @@ export type Database = {
         };
         Returns: string;
       };
+      stop_bubble: { Args: Record<PropertyKey, never>; Returns: undefined };
       stop_location_share: { Args: { p_share_id: string }; Returns: undefined };
       toggle_message_reaction: { Args: { p_emoji: string; p_message_id: string }; Returns: string };
       transfer_group_ownership: {
