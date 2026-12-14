@@ -922,6 +922,7 @@ export type Database = {
           heading: number | null;
           lat: number;
           lng: number;
+          lost_notified_at: string | null;
           recorded_at: string;
           speed: number | null;
           updated_at: string;
@@ -935,6 +936,7 @@ export type Database = {
           heading?: number | null;
           lat: number;
           lng: number;
+          lost_notified_at?: string | null;
           recorded_at: string;
           speed?: number | null;
           updated_at?: string;
@@ -947,6 +949,7 @@ export type Database = {
           heading?: number | null;
           lat?: number;
           lng?: number;
+          lost_notified_at?: string | null;
           recorded_at?: string;
           speed?: number | null;
           updated_at?: string;
@@ -1802,6 +1805,7 @@ export type Database = {
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      check_lost_positions: { Args: Record<PropertyKey, never>; Returns: number };
       claim_event_item: { Args: { p_claim: boolean; p_item_id: string }; Returns: undefined };
       clear_my_status: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_poll: { Args: { p_poll_id: string }; Returns: undefined };
@@ -2492,7 +2496,8 @@ export type Database = {
         | 'emergency_contact_added'
         | 'place_arrival'
         | 'place_departure'
-        | 'friend_status';
+        | 'friend_status'
+        | 'location_lost';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -2641,6 +2646,7 @@ export const Constants = {
         'place_arrival',
         'place_departure',
         'friend_status',
+        'location_lost',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],

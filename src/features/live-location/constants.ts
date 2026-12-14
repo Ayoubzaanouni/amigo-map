@@ -13,11 +13,14 @@ export const DURATION_OPTIONS: readonly { value: ShareDuration; label: string }[
 
 /**
  * Réglages économes en batterie : précision « équilibrée » (réseau + GPS),
- * une position au plus toutes les 30 s et seulement après 50 m de déplacement.
+ * une lecture toutes les 30 s, mais un envoi seulement après 50 m de
+ * déplacement ou, à l'arrêt, toutes les 4 minutes (signal de vie : le serveur
+ * prévient les proches après 15 minutes sans aucune position).
  */
 export const TRACKING_OPTIONS = {
   timeIntervalMs: 30_000,
   distanceIntervalM: 50,
+  heartbeatMs: 4 * 60_000,
 } as const;
 
 /** Au-delà, la position affichée est signalée comme ancienne. */

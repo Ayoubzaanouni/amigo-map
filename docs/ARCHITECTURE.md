@@ -129,7 +129,7 @@ La table `locations` n'est lisible que par son propriétaire. Les autres utilisa
 
 ### Géolocalisation en arrière-plan
 
-`expo-location` + `expo-task-manager`. Par défaut, le partage temps réel fonctionne au premier plan. L'arrière-plan est optionnel (permission « Toujours » sur iOS, service de premier plan avec notification persistante sur Android). Les systèmes peuvent suspendre l'application : l'interface affiche toujours l'heure de la dernière mise à jour et ne promet pas de suivi continu. Réglages économes : précision « Balanced », filtre de distance ~50 m, intervalle ~30 s.
+`expo-location` + `expo-task-manager`. Par défaut, le partage temps réel fonctionne au premier plan. L'arrière-plan est optionnel (permission « Toujours » sur iOS, service de premier plan avec notification persistante sur Android). Les systèmes peuvent suspendre l'application : l'interface affiche toujours l'heure de la dernière mise à jour et ne promet pas de suivi continu. Réglages économes : précision « Balanced », lecture toutes les ~30 s, envoi après ~50 m de déplacement ou, à l'arrêt, toutes les 4 min (signal de vie). Le serveur prévient les proches après 15 min sans aucune position (alerte « position perdue »).
 
 ### Temps réel
 
@@ -247,7 +247,7 @@ Ma localisation (/location) : ville (obligatoire) → adresse précise (facultat
 startTracking()                       location_shares + location_share_recipients
   ├─ autorisation « Toujours » → tâche système expo-task-manager (arrière-plan)
   └─ sinon → watchPositionAsync (app ouverte uniquement)
-        │  position toutes les 30 s max ET après 50 m, précision « équilibrée »
+        │  lecture toutes les 30 s ; envoi après 50 m OU toutes les 4 min à l'arrêt (signal de vie)
         ▼
 update_live_position() ── false si plus de partage actif → stopTracking()
         │

@@ -19,6 +19,9 @@ export function routeForNotification(
   if (str('route') === 'place-alerts') {
     return '/places';
   }
+  if (str('route') === 'live-share') {
+    return '/live-share';
+  }
   if (str('route') === 'status') {
     return '/status';
   }

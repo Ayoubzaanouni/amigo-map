@@ -18,7 +18,8 @@ export type NotificationType =
   | 'emergency_contact_added'
   | 'place_arrival'
   | 'place_departure'
-  | 'friend_status';
+  | 'friend_status'
+  | 'location_lost';
 
 export interface AppNotification {
   id: string;

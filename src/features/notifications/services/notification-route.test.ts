@@ -13,6 +13,7 @@ describe('routeForNotification', () => {
     [{ sosId: 's1' }, '/sos-alerts'],
     [{ route: 'safety' }, '/safety'],
     [{ route: 'status', userId: 'u1' }, '/status'],
+    [{ route: 'live-share' }, '/live-share'],
     [{ route: 'place-alerts' }, '/places'],
     [{ checkInId: 'c1' }, '/check-ins'],
     [{ checkInRequestFrom: 'u1' }, { pathname: '/check-in', params: { to: 'u1' } }],
