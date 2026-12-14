@@ -5,3 +5,4 @@ export { FriendMarker } from './components/friend-marker';
 export { GroupFilter, type GroupFilterOption } from './components/group-filter';
 export { MapFab } from './components/map-fab';
 export { MapPill, type MapPillProps } from './components/map-pill';
+export { QuickActionsSheet } from './components/quick-actions-sheet';

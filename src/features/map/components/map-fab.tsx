@@ -9,6 +9,7 @@ export function MapFab({
   label,
   active,
   danger,
+  primary,
   onPress,
 }: {
   icon: IconName;
@@ -16,6 +17,8 @@ export function MapFab({
   active?: boolean;
   /** Bouton d'alerte (rouge). */
   danger?: boolean;
+  /** Bouton principal : plus grand, couleur de la marque. */
+  primary?: boolean;
   onPress: () => void;
 }) {
   const theme = useTheme();
@@ -25,16 +28,18 @@ export function MapFab({
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 48,
-        height: 48,
-        borderRadius: 24,
+        width: primary ? 60 : 48,
+        height: primary ? 60 : 48,
+        borderRadius: 30,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: danger
           ? theme.colors.danger
-          : active
-            ? theme.colors.success
-            : theme.colors.surface,
+          : primary
+            ? theme.colors.primary
+            : active
+              ? theme.colors.success
+              : theme.colors.surface,
         borderWidth: 1,
         borderColor: theme.colors.border,
         opacity: pressed ? 0.8 : 1,
@@ -44,7 +49,11 @@ export function MapFab({
         shadowOffset: { width: 0, height: 2 },
         elevation: 4,
       })}>
-      <Icon name={icon} size={22} color={active || danger ? 'onPrimary' : 'primary'} />
+      <Icon
+        name={icon}
+        size={primary ? 28 : 22}
+        color={active || danger || primary ? 'onPrimary' : 'primary'}
+      />
     </Pressable>
   );
 }
