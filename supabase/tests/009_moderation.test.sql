@@ -39,19 +39,19 @@ select is((select count(*)::int from public.list_messages(:'conv_id') where body
 
 -- ===== Blocage ================================================================
 select lives_ok(format('select public.block_user(%L)', :'troll_id'), 'alice bloque troll');
-select ok(public.is_blocked_between(:'alice_id', :'troll_id'), 'le blocage est enregistré');
-select ok(not public.are_friends(:'alice_id', :'troll_id'), 'l''amitié est supprimée');
+select ok(tests.is_blocked_between(:'alice_id', :'troll_id'), 'le blocage est enregistré');
+select ok(not tests.are_friends(:'alice_id', :'troll_id'), 'l''amitié est supprimée');
 select is((select count(*)::int from public.location_grants where grantee_user_id = :'troll_id'), 0, 'les autorisations directes sont supprimées');
 select is((select count(*)::int from public.get_visible_locations() where username = 'troll'), 0, 'alice ne voit plus troll, même via le groupe');
 select is((select count(*)::int from public.list_messages(:'conv_id') where body = 'Message gênant'), 0, 'les messages de troll sont masqués pour alice');
 select is((select display_name from public.list_blocked_users()), 'troll', 'troll apparaît dans la liste des bloqués');
 
 select tests.authenticate_as(:'troll_id');
-select is(public.location_access_level(:'alice_id'), 'none', 'troll ne voit plus la localisation d''alice');
-select ok(not public.are_connected(:'troll_id', :'alice_id'), 'troll n''est plus en relation avec alice (profil)');
+select is(tests.location_access_level(:'alice_id'), 'none', 'troll ne voit plus la localisation d''alice');
+select ok(not tests.are_connected(:'troll_id', :'alice_id'), 'troll n''est plus en relation avec alice (profil)');
 select throws_ok(format('select public.send_friend_request(%L)', :'alice_id'), '42501', null, 'troll ne peut plus envoyer de demande d''ami');
 select throws_ok(format('select public.start_location_share(array[%L]::uuid[], null, 15)', :'alice_id'), '42501', null, 'troll ne peut pas partager sa position avec alice');
-select ok(not public.is_blocked_between(:'troll_id', :'r1_id'), 'le blocage ne concerne que les deux personnes');
+select ok(not tests.is_blocked_between(:'troll_id', :'r1_id'), 'le blocage ne concerne que les deux personnes');
 
 -- Pas de notification de message envoyée à alice.
 select tests.clear_authentication();
@@ -87,7 +87,7 @@ select is((select count(*)::int from public.user_reports where message_id = :'tr
 -- ===== Déblocage ==============================================================
 select tests.authenticate_as(:'alice_id');
 select lives_ok(format('select public.unblock_user(%L)', :'troll_id'), 'alice débloque troll');
-select ok(not public.is_blocked_between(:'alice_id', :'troll_id'), 'plus de blocage');
+select ok(not tests.is_blocked_between(:'alice_id', :'troll_id'), 'plus de blocage');
 
 select * from finish();
 rollback;

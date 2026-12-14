@@ -179,7 +179,12 @@ export function createChatRepository(getClient: () => AppSupabaseClient): ChatRe
     },
 
     async deleteMessage(messageId) {
-      await unwrap(() => getClient().rpc('delete_message', { p_message_id: messageId }));
+      const imagePath = await unwrap(() =>
+        getClient().rpc('delete_message', { p_message_id: messageId }),
+      );
+      // Le message est déjà supprimé : un échec ici laisse seulement un fichier
+      // orphelin, dont le chemin n'est plus lisible par personne.
+      if (imagePath) await getClient().storage.from(BUCKET).remove([imagePath]);
     },
 
     async markRead(conversationId) {
