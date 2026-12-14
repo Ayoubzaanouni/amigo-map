@@ -1056,6 +1056,7 @@ export type Database = {
           accuracy_m: number | null;
           arrived_at: string;
           id: number;
+          in_bubble: boolean;
           lat: number;
           left_at: string;
           lng: number;
@@ -1066,6 +1067,7 @@ export type Database = {
           accuracy_m?: number | null;
           arrived_at: string;
           id?: never;
+          in_bubble?: boolean;
           lat: number;
           left_at: string;
           lng: number;
@@ -1075,6 +1077,7 @@ export type Database = {
           accuracy_m?: number | null;
           arrived_at?: string;
           id?: never;
+          in_bubble?: boolean;
           lat?: number;
           left_at?: string;
           lng?: number;
@@ -1985,6 +1988,7 @@ export type Database = {
       can_access_chat_folder: { Args: { p_folder: string }; Returns: boolean };
       can_manage_group_folder: { Args: { p_folder: string }; Returns: boolean };
       can_see_live_position: { Args: { p_owner: string; p_viewer?: string }; Returns: boolean };
+      can_view_live_position: { Args: { p_owner: string }; Returns: boolean };
       cancel_event: { Args: { p_event_id: string }; Returns: undefined };
       cancel_group_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       check_lost_positions: { Args: Record<PropertyKey, never>; Returns: number };
@@ -2035,7 +2039,7 @@ export type Database = {
       delete_event_item: { Args: { p_item_id: string }; Returns: undefined };
       delete_expense: { Args: { p_expense_id: string }; Returns: undefined };
       delete_group: { Args: { p_group_id: string }; Returns: undefined };
-      delete_message: { Args: { p_message_id: string }; Returns: undefined };
+      delete_message: { Args: { p_message_id: string }; Returns: string };
       delete_place: { Args: { p_place_id: string }; Returns: undefined };
       delete_settlement: { Args: { p_settlement_id: string }; Returns: undefined };
       extend_trip: { Args: { p_minutes: number; p_trip_id: string }; Returns: undefined };
@@ -2167,6 +2171,7 @@ export type Database = {
       invite_to_group: { Args: { p_group_id: string; p_invitee: string }; Returns: string };
       is_blocked_between: { Args: { user_a: string; user_b: string }; Returns: boolean };
       is_check_in_recipient: { Args: { p_check_in_id: string }; Returns: boolean };
+      is_connected_with: { Args: { p_other: string }; Returns: boolean };
       is_conversation_member: { Args: { p_conversation_id: string }; Returns: boolean };
       is_event_organizer: { Args: { p_event_id: string }; Returns: boolean };
       is_event_participant: { Args: { p_event_id: string }; Returns: boolean };

@@ -24,15 +24,15 @@ select is(
   'le destinataire voit l''identité minimale du demandeur'
 );
 select lives_ok(format('select public.respond_friend_request(%L, true)', :'owner_id'), 'acceptation de la demande');
-select ok(public.are_friends(:'owner_id', :'outsider_id'), 'les deux personnes sont amies');
-select ok(public.are_connected(:'outsider_id', :'owner_id'), 'des amis sont en relation (visibilité des profils)');
+select ok(tests.are_friends(:'owner_id', :'outsider_id'), 'les deux personnes sont amies');
+select ok(tests.are_connected(:'outsider_id', :'owner_id'), 'des amis sont en relation (visibilité des profils)');
 select is(
   (select count(*)::int from public.profiles where id = :'owner_id'),
   1,
   'un ami voit le profil privé de son ami'
 );
 select lives_ok(format('select public.remove_friendship(%L)', :'owner_id'), 'suppression de l''ami');
-select ok(not public.are_friends(:'owner_id', :'outsider_id'), 'l''amitié est supprimée');
+select ok(not tests.are_friends(:'owner_id', :'outsider_id'), 'l''amitié est supprimée');
 
 -- Demande croisée : acceptation automatique.
 select tests.authenticate_as(:'member_id');
@@ -50,7 +50,7 @@ select throws_ok(
 -- ===== Groupes ===============================================================
 select tests.authenticate_as(:'owner_id');
 select public.create_group('Amis de Lyon', 'Description', '#FF7A59') as group_id \gset
-select is(public.group_role_of(:'group_id')::text, 'owner', 'le créateur est propriétaire');
+select is(tests.group_role_of(:'group_id')::text, 'owner', 'le créateur est propriétaire');
 select is((select member_count from public.list_my_groups() where id = :'group_id'), 1, 'le groupe compte 1 membre');
 
 select public.invite_to_group(:'group_id', :'admin_id') as inv_admin \gset
@@ -100,7 +100,7 @@ select throws_ok(format('select public.delete_group(%L)', :'group_id'), '42501',
 select tests.authenticate_as(:'owner_id');
 select lives_ok(format('select public.leave_group(%L)', :'group_id'), 'le propriétaire quitte le groupe');
 select tests.authenticate_as(:'admin_id');
-select is(public.group_role_of(:'group_id')::text, 'owner', 'l''administrateur le plus ancien devient propriétaire');
+select is(tests.group_role_of(:'group_id')::text, 'owner', 'l''administrateur le plus ancien devient propriétaire');
 
 -- Exclusion puis départ du dernier membre.
 select lives_ok(format('select public.remove_group_member(%L, %L)', :'group_id', :'member_id'), 'le propriétaire exclut un membre');
