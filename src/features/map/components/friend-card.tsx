@@ -16,7 +16,7 @@ export interface FriendCardProps {
   onClose: () => void;
   /** Info de partage temps réel éventuelle (phase 4). */
   liveInfo?: string | null;
-  /** Batterie de l'ami pendant un partage en direct (« 🔋 54 % »). */
+  /** Batterie de l'ami pendant un partage en direct (« Batterie 54 % »). */
   battery?: { label: string; low: boolean } | null;
   /** « Demander des nouvelles » (absent pour soi-même). */
   onRequestCheckIn?: () => void;

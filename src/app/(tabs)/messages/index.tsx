@@ -43,7 +43,7 @@ export default function MessagesScreen() {
         <EmptyState
           icon="messages"
           title="Aucune conversation"
-          description="Écrivez à un ami, discutez avec un groupe, ou proposez une sortie : elle aura automatiquement sa conversation."
+          description="Écrivez à un ami ou à un groupe."
           actionLabel="Écrire à un ami"
           onAction={() => router.push('/messages/new')}
         />

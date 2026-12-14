@@ -27,7 +27,7 @@ select public.send_check_in('arrived', array[:'b_id']::uuid[], :'group_id', 'Bie
 select is((select count(*)::int from public.check_in_recipients where check_in_id = :'ci'), 2, 'destinataires : ami + membres du groupe, sans doublon ni auteur');
 
 select tests.authenticate_as(:'b_id');
-select ok(exists(select 1 from public.notifications where type = 'check_in' and title like '%bien arrivé%' and body like '%Maison%Bien rentrée%'), 'bruno est notifié');
+select ok(exists(select 1 from public.notifications where type = 'check_in' and title like '%vient d''arriver%' and body like '%Maison%Bien rentrée%'), 'bruno est notifié');
 select is((select lat from public.list_check_ins() where id = :'ci'), 48.85::double precision, 'le destinataire voit la position jointe');
 select is((select recipient_names from public.list_check_ins() where id = :'ci'), null::text[], 'le destinataire ne voit pas la liste des autres destinataires');
 

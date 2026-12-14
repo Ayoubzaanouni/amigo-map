@@ -6,12 +6,14 @@ import {
   Button,
   Card,
   ErrorState,
+  Icon,
   InlineMessage,
   ListItem,
   LoadingState,
   Screen,
   SectionHeader,
   SegmentedControl,
+  type IconName,
   type SegmentedOption,
 } from '@/components/ui';
 import { toAppError } from '@/errors';
@@ -31,13 +33,13 @@ const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
 ];
 
 interface MenuRow {
-  emoji: string;
+  icon: IconName;
   title: string;
   subtitle?: string;
   href: Href;
 }
 
-/** Rubrique du menu : lignes cliquables avec emoji, sous-titre et chevron. */
+/** Rubrique du menu : lignes cliquables avec icône, sous-titre et chevron. */
 function MenuSection({ title, rows }: { title: string; rows: readonly MenuRow[] }) {
   const theme = useTheme();
   return (
@@ -49,7 +51,7 @@ function MenuSection({ title, rows }: { title: string; rows: readonly MenuRow[] 
             key={row.title}
             title={row.title}
             subtitle={row.subtitle}
-            leading={<AppText style={{ fontSize: 22, lineHeight: 28 }}>{row.emoji}</AppText>}
+            leading={<Icon name={row.icon} size={22} color="primary" />}
             chevron
             onPress={() => router.push(row.href)}
           />
@@ -91,9 +93,9 @@ export default function ProfileScreen() {
         <MenuSection
           title="Moi"
           rows={[
-            { emoji: '✏️', title: 'Modifier mon profil', href: '/profile/edit' },
+            { icon: 'edit', title: 'Modifier mon profil', href: '/profile/edit' },
             {
-              emoji: '🍻',
+              icon: 'celebration',
               title: 'Mon statut',
               subtitle: myStatus.data
                 ? `${statusLabel(myStatus.data)} · ${formatStatusUntil(myStatus.data.expiresAt)}`
@@ -101,7 +103,7 @@ export default function ProfileScreen() {
               href: '/status',
             },
             {
-              emoji: '🤝',
+              icon: 'personAdd',
               title: 'Mes amis',
               subtitle: 'Ajouter, QR code',
               href: '/groups/friends',
@@ -113,13 +115,13 @@ export default function ProfileScreen() {
           title="Ma position"
           rows={[
             {
-              emoji: '🗺️',
+              icon: 'map',
               title: 'Ma ville et qui la voit',
-              subtitle: 'Jamais partagée sans votre accord',
+              subtitle: 'Partagée uniquement avec votre accord',
               href: '/location',
             },
             {
-              emoji: '📍',
+              icon: 'liveLocation',
               title: 'Position en direct',
               subtitle: firstShare
                 ? `En cours ${formatShareEnd(firstShare.expiresAt)}`
@@ -127,7 +129,7 @@ export default function ProfileScreen() {
               href: '/live-share',
             },
             {
-              emoji: '🏠',
+              icon: 'place',
               title: 'Je rentre',
               subtitle: myTrip
                 ? `En route vers ${myTrip.destinationLabel}`
@@ -135,7 +137,7 @@ export default function ProfileScreen() {
               href: '/trip',
             },
             {
-              emoji: '📌',
+              icon: 'pin',
               title: 'Mes lieux',
               subtitle: 'Alertes d’arrivée et de départ',
               href: '/places',
@@ -147,22 +149,27 @@ export default function ProfileScreen() {
           title="Sécurité"
           rows={[
             {
-              emoji: '🆘',
+              icon: 'sos',
               title: 'Alerte SOS',
               subtitle: 'Prévenir mes contacts d’urgence',
               href: '/sos',
             },
-            { emoji: '🛡️', title: 'Contacts d’urgence', href: '/safety' },
-            { emoji: '✅', title: 'Check-ins', subtitle: 'Envoyés et reçus', href: '/check-ins' },
+            { icon: 'shield', title: 'Contacts d’urgence', href: '/safety' },
+            {
+              icon: 'checkIn',
+              title: 'Check-ins',
+              subtitle: 'Envoyés et reçus',
+              href: '/check-ins',
+            },
           ]}
         />
 
         <MenuSection
           title="Réglages"
           rows={[
-            { emoji: '🔔', title: 'Notifications', href: '/profile/notifications' },
+            { icon: 'notifications', title: 'Notifications', href: '/profile/notifications' },
             {
-              emoji: '🔒',
+              icon: 'lock',
               title: 'Données et confidentialité',
               subtitle:
                 profile.data?.visibility === 'private'
@@ -170,7 +177,7 @@ export default function ProfileScreen() {
                   : 'Export, suppression du compte',
               href: '/profile/privacy',
             },
-            { emoji: '🚫', title: 'Personnes bloquées', href: '/profile/blocked' },
+            { icon: 'cancel', title: 'Personnes bloquées', href: '/profile/blocked' },
           ]}
         />
 

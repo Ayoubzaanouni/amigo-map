@@ -90,7 +90,7 @@ export default function InviteScreen() {
         <EmptyState
           icon="personAdd"
           title="Connectez-vous pour accepter"
-          description="Votre invitation est gardée de côté : elle s’ouvrira automatiquement après la connexion ou la création de votre compte."
+          description="L’invitation s’ouvrira après la connexion."
           actionLabel="Se connecter"
           onAction={() => router.replace('/sign-in')}
         />
@@ -139,7 +139,7 @@ export default function InviteScreen() {
         </Card>
         {p.kind !== 'friend' ? (
           <AppText variant="caption" color="textMuted" align="center">
-            Rejoindre ne partage pas votre localisation : vous choisissez toujours qui la voit.
+            Rejoindre ne partage pas votre position.
           </AppText>
         ) : null}
         {p.status !== 'valid' ? (

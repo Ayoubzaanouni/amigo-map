@@ -28,7 +28,7 @@ select tests.authenticate_as(:'friend_id');
 select is(
   (select body from public.notifications where type = 'location_lost' and title = 'Position perdue'),
   'Plus de position de ' || (select display_name from public.profiles where id = :'sharer_id')
-    || ' depuis 20 min (téléphone éteint, sans réseau ou app fermée). Batterie à 9 % au dernier envoi.',
+    || ' depuis 20 min. Batterie à 9 % au dernier envoi.',
   'le destinataire est prévenu, avec la batterie faible'
 );
 select is(

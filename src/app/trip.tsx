@@ -78,14 +78,13 @@ function MyTrip({ trip }: { trip: Trip }) {
         <AppText variant="title">{trip.destinationLabel}</AppText>
         <AppText color={isLate(trip) ? 'danger' : 'text'}>{tripSummary(trip)}</AppText>
         <AppText variant="caption" color="textMuted">
-          Vos proches sont prévenus à votre arrivée (à moins de 150 m) ou si vous avez plus de 10
-          min de retard.
+          Vos proches sont prévenus à l’arrivée ou après 10 min de retard.
         </AppText>
       </Card>
       {error ? <InlineMessage tone="error" message={error} /> : null}
       <Button
         icon="check"
-        label="Je suis arrivé·e"
+        label="Je suis sur place"
         loading={finish.isPending && finish.variables?.arrived === true}
         onPress={() => finish.mutate({ tripId: trip.id, arrived: true })}
       />
@@ -124,10 +123,7 @@ function NewTripForm() {
 
   return (
     <View style={{ gap: theme.spacing.lg }}>
-      <AppText color="textMuted">
-        Partagez votre position jusqu’à destination. Vos proches sont prévenus à votre arrivée, ou
-        si vous avez du retard.
-      </AppText>
+      <AppText color="textMuted">Vos proches suivent votre trajet jusqu’à l’arrivée.</AppText>
 
       <SectionHeader title="Destination" />
       {destination ? (
@@ -208,8 +204,7 @@ function NewTripForm() {
         }
       />
       <AppText variant="caption" color="textMuted" align="center">
-        Votre position en direct est partagée jusqu’à votre arrivée, puis le partage s’arrête tout
-        seul.
+        Le partage s’arrête à l’arrivée.
       </AppText>
     </View>
   );

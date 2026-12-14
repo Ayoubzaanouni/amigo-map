@@ -33,8 +33,7 @@ export default function AddressScreen() {
     <Screen edges={['bottom']}>
       <View style={{ gap: theme.spacing.lg }}>
         <AppText color="textMuted">
-          Votre adresse n’est visible QUE par les personnes à qui vous accordez le niveau « adresse
-          précise ».
+          Visible uniquement par les personnes autorisées au niveau « adresse précise ».
         </AppText>
         {error ? <InlineMessage tone="error" message={error} /> : null}
         <PlaceSearch

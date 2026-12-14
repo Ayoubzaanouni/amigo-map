@@ -53,14 +53,14 @@ export default function PlacesScreen() {
       <Stack.Screen options={{ title: 'Mes lieux', headerShown: true }} />
       <View style={{ gap: theme.spacing.lg }}>
         <AppText color="textMuted">
-          Prévenez automatiquement les amis de votre choix quand vous arrivez ou partez d’un lieu
-          (maison, travail…). Ils ne reçoivent que le nom du lieu, jamais ses coordonnées.
+          Prévenez des amis quand vous arrivez ou partez d’un lieu. Ils voient son nom, pas ses
+          coordonnées.
         </AppText>
 
         <Card>
           <ListItem
             title="Alertes de lieux sur ce téléphone"
-            subtitle="Nécessite la localisation « Toujours autoriser ». Le téléphone détecte lui-même les arrivées et départs."
+            subtitle="Nécessite la localisation « Toujours autoriser »."
             trailing={
               <Switch
                 accessibilityLabel="Alertes de lieux sur ce téléphone"
@@ -74,7 +74,7 @@ export default function PlacesScreen() {
         {permissionDenied ? (
           <InlineMessage
             tone="error"
-            message="Autorisation « Toujours » refusée : ouvrez les réglages du téléphone (Localisation → Amigo → Toujours) pour activer les alertes."
+            message="Autorisation « Toujours » refusée. Activez-la dans Réglages → Localisation → Amigo."
           />
         ) : null}
 

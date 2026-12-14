@@ -26,7 +26,7 @@ select is((select count(*)::int from public.list_emergency_contacts() where dire
 
 select tests.authenticate_as(:'b_id');
 select is((select count(*)::int from public.list_emergency_contacts() where direction = 'of'), 1, 'bruno sait qu''il est contact d''alice');
-select ok(exists(select 1 from public.notifications where body like '%contact d''urgence%'), 'bruno est prévenu qu''il a été choisi');
+select ok(exists(select 1 from public.notifications where body like '%contacts d''urgence%'), 'bruno est prévenu qu''il a été choisi');
 
 -- chloé se retire de la liste d'alice.
 select tests.authenticate_as(:'c_id');

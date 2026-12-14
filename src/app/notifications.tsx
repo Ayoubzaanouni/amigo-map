@@ -64,7 +64,7 @@ export default function NotificationsScreen() {
         <EmptyState
           icon="notifications"
           title="Aucune notification"
-          description="Invitations, réponses à vos sorties, rappels et messages apparaîtront ici."
+          description="Rien de nouveau."
         />
       ) : (
         <Card>

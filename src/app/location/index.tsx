@@ -123,8 +123,7 @@ export default function MyLocationScreen() {
           <Card>
             <AppText variant="bodyStrong">Personne</AppText>
             <AppText color="textMuted">
-              Votre localisation est privée. Être ami ou membre d’un groupe ne suffit pas : vous
-              choisissez explicitement chaque personne ou groupe, et le niveau de précision.
+              Vous choisissez chaque personne ou groupe, et le niveau de précision.
             </AppText>
           </Card>
         ) : (
@@ -159,8 +158,7 @@ export default function MyLocationScreen() {
           </Card>
         )}
         <AppText variant="caption" color="textMuted">
-          Une révocation prend effet immédiatement. Si un membre quitte un groupe autorisé, il perd
-          l’accès.
+          Une révocation est immédiate.
         </AppText>
 
         {loc ? (

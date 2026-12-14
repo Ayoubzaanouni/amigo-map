@@ -47,7 +47,7 @@ function CreateBook({ eventId }: { eventId: string }) {
       <EmptyState
         icon="celebration"
         title="Partagez les dépenses de la sortie"
-        description="Notez qui a payé quoi, pour qui : Amigo calcule les soldes et le minimum de remboursements."
+        description="Notez qui a payé quoi. Les soldes sont calculés automatiquement."
       />
       <AppText variant="label" color="textMuted">
         Devise

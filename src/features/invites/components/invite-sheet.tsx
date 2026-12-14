@@ -29,8 +29,7 @@ const TITLES: Record<InviteKind, string> = {
 };
 
 const HINTS: Record<InviteKind, string> = {
-  friend:
-    'Faites scanner ce QR code ou envoyez le lien : la personne deviendra votre amie après confirmation.',
+  friend: 'Faites scanner ce QR code ou envoyez le lien.',
   group: 'Toute personne qui ouvre ce lien pourra rejoindre le groupe après confirmation.',
   event: 'Toute personne qui ouvre ce lien sera invitée à la sortie et pourra répondre.',
 };

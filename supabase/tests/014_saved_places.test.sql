@@ -32,7 +32,7 @@ select is(public.report_place_event(:'place', 'exit'), 1, 'départ signalé');
 select throws_ok(format('select public.report_place_event(%L, ''teleport'')', :'place'), '22023', null, 'événement inconnu refusé');
 
 select tests.authenticate_as(:'b_id');
-select ok(exists(select 1 from public.notifications where type = 'place_arrival' and body like '%arrivé·e à « Maison »%'), 'bruno est prévenu de l''arrivée');
+select ok(exists(select 1 from public.notifications where type = 'place_arrival' and body like '%vient d''arriver à « Maison »%'), 'bruno est prévenu de l''arrivée');
 select ok(exists(select 1 from public.notifications where type = 'place_departure'), 'bruno est prévenu du départ');
 
 -- Bruno ne veut plus être prévenu.

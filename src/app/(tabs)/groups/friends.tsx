@@ -140,9 +140,7 @@ export default function FriendsScreen() {
 
             <SectionHeader title={`Amis (${friends.length})`} />
             {friends.length === 0 ? (
-              <AppText color="textMuted">
-                Ajoutez vos amis grâce à leur pseudo. Être amis ne partage pas votre localisation.
-              </AppText>
+              <AppText color="textMuted">Ajoutez vos amis par leur pseudo.</AppText>
             ) : (
               <Card>
                 {friends.map((f) =>

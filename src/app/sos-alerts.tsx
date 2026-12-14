@@ -18,7 +18,7 @@ export default function SosAlertsScreen() {
       {alerts.isPending ? (
         <LoadingState />
       ) : received.length === 0 ? (
-        <EmptyState icon="shield" title="Aucune alerte" description="Vos proches vont bien." />
+        <EmptyState icon="shield" title="Aucune alerte" description="Aucune alerte en cours." />
       ) : (
         <View style={{ gap: theme.spacing.md }}>
           {received.map((a) => (
@@ -33,9 +33,7 @@ export default function SosAlertsScreen() {
                 <Avatar name={a.displayName} uri={a.avatarUrl} size={48} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="heading" color={a.resolvedAt ? 'text' : 'danger'}>
-                    {a.resolvedAt
-                      ? `✅ ${a.displayName} va bien`
-                      : `🆘 ${a.displayName} a besoin d’aide`}
+                    {a.resolvedAt ? `${a.displayName} va bien` : `${a.displayName} a besoin d’aide`}
                   </AppText>
                   <AppText variant="caption" color="textMuted">
                     Alerte {formatElapsed(a.createdAt)}

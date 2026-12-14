@@ -3,11 +3,11 @@ import type { StatusDuration } from '../types';
 /** Statuts proposés (modifiables avant publication). */
 export const STATUS_PRESETS: readonly { emoji: string; text: string }[] = [
   { emoji: '🍻', text: 'Dispo pour un verre' },
-  { emoji: '🎉', text: 'Partant·e pour sortir' },
+  { emoji: '🎉', text: 'Envie de sortir' },
   { emoji: '🍽️', text: 'Dispo pour manger' },
   { emoji: '🏠', text: 'À la maison' },
   { emoji: '💼', text: 'Au travail' },
-  { emoji: '📚', text: 'Occupé·e' },
+  { emoji: '📚', text: 'Pas dispo' },
   { emoji: '✈️', text: 'En voyage' },
   { emoji: '😴', text: 'Ne pas déranger' },
 ];

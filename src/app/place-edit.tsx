@@ -120,7 +120,7 @@ function PlaceForm({ initial }: { initial: SavedPlace | null }) {
       </View>
 
       <SectionHeader title="Emplacement" />
-      {coords ? <AppText variant="bodyStrong">📍 {coords.label}</AppText> : null}
+      {coords ? <AppText variant="bodyStrong">{coords.label}</AppText> : null}
       <Button
         variant="secondary"
         icon="myLocation"

@@ -150,8 +150,7 @@ export default function StatusScreen() {
           onPress={publish}
         />
         <AppText variant="caption" color="textMuted" align="center">
-          Visible par vos amis et les membres de vos groupes jusqu’à la fin choisie. Votre position
-          n’est pas partagée.
+          Visible par vos amis et vos groupes jusqu’à la fin choisie.
         </AppText>
 
         <SectionHeader title="Statuts de vos amis" />

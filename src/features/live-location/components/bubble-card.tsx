@@ -26,7 +26,7 @@ export function BubbleCard() {
 
   return (
     <Card style={{ gap: theme.spacing.sm }}>
-      <AppText variant="heading">🫧 Bulle</AppText>
+      <AppText variant="heading">Bulle</AppText>
       {bubble.data ? (
         <>
           <AppText>
@@ -34,7 +34,7 @@ export function BubbleCard() {
             {time.format(new Date(bubble.data.expiresAt))}.
           </AppText>
           <AppText variant="caption" color="textMuted">
-            La bulle éclate si vous sortez de la zone ou si vous déclenchez un SOS.
+            Elle disparaît si vous quittez la zone ou déclenchez un SOS.
           </AppText>
           <Button
             variant="secondary"
@@ -46,8 +46,7 @@ export function BubbleCard() {
       ) : (
         <>
           <AppText color="textMuted">
-            Besoin d’un peu d’intimité ? Montrez une zone approximative au lieu de votre position
-            exacte, sans arrêter le partage.
+            Affiche une zone approximative à la place de votre position exacte.
           </AppText>
           <View style={{ gap: theme.spacing.sm }}>
             <SegmentedControl
@@ -70,8 +69,7 @@ export function BubbleCard() {
             onPress={() => start.mutate({ radiusM: radius, hours })}
           />
           <AppText variant="caption" color="textMuted">
-            Le centre de la zone est décalé au hasard. Elle éclate si vous en sortez ou si vous
-            déclenchez un SOS.
+            La bulle disparaît si vous quittez la zone ou déclenchez un SOS.
           </AppText>
         </>
       )}
