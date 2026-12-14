@@ -65,7 +65,9 @@ Deno.serve(
       const locationHistorySettings = await select('location_history_settings');
       // L'API renvoie 1000 lignes au plus : l'historique est lu par pages.
       const locationHistory: unknown[] = [];
-      for (let from = 0; ; from += 1000) {
+      let page: unknown[] = [];
+      do {
+        const from = locationHistory.length;
         const { data, error } = await client
           .from('location_history')
           .select('lat, lng, accuracy_m, arrived_at, left_at')
@@ -73,9 +75,9 @@ Deno.serve(
           .order('arrived_at')
           .range(from, from + 999);
         if (error) throw error;
-        locationHistory.push(...(data ?? []));
-        if (!data || data.length < 1000) break;
-      }
+        page = data ?? [];
+        locationHistory.push(...page);
+      } while (page.length === 1000);
       const expensesPaid = await select('expenses', 'paid_by');
       const expenseShares = await select('expense_shares');
       const settlementsSent = await select('expense_settlements', 'from_user');
