@@ -5,6 +5,8 @@ describe('rafraîchissement déclenché par une notification', () => {
     ['trip', [['trips'], ['live']]],
     ['sos', [['safety'], ['live']]],
     ['friend_status', [['status']]],
+    ['friend_request', [['friends']]],
+    ['friend_request_accepted', [['friends'], ['status']]],
     ['location_lost', [['live']]],
     ['expense_added', [['expenses']]],
     ['event_updated', [['events'], ['event-items']]],

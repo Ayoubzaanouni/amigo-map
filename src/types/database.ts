@@ -2748,7 +2748,9 @@ export type Database = {
         | 'place_departure'
         | 'friend_status'
         | 'location_lost'
-        | 'trip';
+        | 'trip'
+        | 'friend_request'
+        | 'friend_request_accepted';
       profile_visibility: 'private' | 'public';
       report_reason: 'spam' | 'harassment' | 'inappropriate' | 'impersonation' | 'other';
       report_status: 'open' | 'resolved' | 'dismissed';
@@ -2899,6 +2901,8 @@ export const Constants = {
         'friend_status',
         'location_lost',
         'trip',
+        'friend_request',
+        'friend_request_accepted',
       ],
       profile_visibility: ['private', 'public'],
       report_reason: ['spam', 'harassment', 'inappropriate', 'impersonation', 'other'],
