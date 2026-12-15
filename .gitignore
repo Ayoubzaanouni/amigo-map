@@ -30,6 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# Firebase (fourni par secret)
+google-services.json
+
 # local env files
 .env*.local
 

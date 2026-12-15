@@ -19,6 +19,8 @@ env:
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
   GOOGLE_IOS_URL_SCHEME: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
+  # Projet EAS : identifiant public, requis pour obtenir un jeton Expo Push.
+  EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
   # Un APK par architecture (plugins/with-abi-splits.js) : ≈ 55 Mo au lieu de ≈ 165 Mo.
   ANDROID_ABI_SPLITS: '1'
 
@@ -46,6 +48,16 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
+      - name: Configuration Firebase (notifications push)
+        env:
+          GOOGLE_SERVICES_JSON_CONTENT: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_CONTENT" ]; then
+            echo "::warning::Secret GOOGLE_SERVICES_JSON absent : pas de notifications push Android"
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_CONTENT" > google-services.json
+          echo "GOOGLE_SERVICES_JSON=./google-services.json" >> "$GITHUB_ENV"
       - name: Génération du projet natif (production)
         run: npx expo prebuild --platform android --clean --no-install
       - name: Compilation APK + AAB (production)
