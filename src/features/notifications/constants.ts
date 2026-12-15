@@ -2,6 +2,8 @@ import type { NotificationType } from './types';
 
 /** Libellés des préférences, dans l'ordre d'affichage. */
 export const NOTIFICATION_TYPE_LABELS: readonly { type: NotificationType; label: string }[] = [
+  { type: 'friend_request', label: 'Demande d’ami' },
+  { type: 'friend_request_accepted', label: 'Nouvel ami' },
   { type: 'group_invitation', label: 'Invitation à un groupe' },
   { type: 'group_invitation_accepted', label: 'Invitation acceptée' },
   { type: 'event_invitation', label: 'Invitation à une sortie' },

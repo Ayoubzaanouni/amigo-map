@@ -14,6 +14,10 @@ export function queryRootsForNotification(type: string | null | undefined): stri
       return [['safety'], ['live']];
     case 'emergency_contact_added':
       return [['safety']];
+    case 'friend_request':
+      return [['friends']];
+    case 'friend_request_accepted':
+      return [['friends'], ['status']];
     case 'friend_status':
       return [['status']];
     case 'location_share_started':

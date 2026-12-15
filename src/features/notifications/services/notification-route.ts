@@ -28,6 +28,9 @@ export function routeForNotification(
   if (str('route') === 'status') {
     return '/status';
   }
+  if (str('route') === 'friends') {
+    return '/groups/friends';
+  }
   if (str('route') === 'safety') {
     return '/safety';
   }

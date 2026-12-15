@@ -369,3 +369,11 @@ Migration `20270103100000_locked_accounts.sql`.
 - Le trigger `protect_locked_accounts` sur `auth.users` refuse pour ces comptes tout changement de mot de passe, d'e-mail (y compris une demande en attente) ou de téléphone, ainsi que la suppression. La connexion et les métadonnées restent possibles.
 - L'Edge Function `delete-account` répond `403 account_locked` avant de toucher aux fichiers.
 - Tests : `026_locked_accounts.test.sql`.
+
+## Notifications d'amitié
+
+Migration `20270104100000_friend_notifications.sql`.
+
+- Le trigger `friendships_notify` prévient le destinataire d'une demande (`friend_request`), puis l'autre personne quand l'amitié est acceptée (`friend_request_accepted`) : réponse, demande croisée ou lien d'invitation.
+- Au plus une notification de demande par jour et par demandeur : annuler puis renvoyer ne relance pas la personne. Un refus ou une suppression ne prévient personne.
+- Tests : `027_friend_notifications.test.sql`.
