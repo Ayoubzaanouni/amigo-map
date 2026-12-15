@@ -69,6 +69,7 @@ Installer sur un iPhone réel nécessite un compte Apple Developer (build EAS `d
 | `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY`                    | `release.yml`              | Projet Supabase de production (clé publique)    |
 | `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `GOOGLE_IOS_URL_SCHEME` | `build.yml`, `release.yml` | Connexion Google (optionnelle)                  |
 | `EXPO_TOKEN`                                                            | `eas-build.yml`            | Jeton d'accès Expo (expo.dev → Access tokens)   |
+| `EAS_PROJECT_ID`, `GOOGLE_SERVICES_JSON`                                | `build.yml`, `release.yml` | Notifications push (§ 10)                       |
 
 Les clés « publishable » sont publiques par nature (embarquées dans l'app, protégées par la RLS). **Ne jamais** mettre une clé `sb_secret_…` / `service_role` dans les secrets de build mobile.
 
@@ -185,7 +186,7 @@ npx deno@2 test --allow-env
 ## 10. Notifications push
 
 1. **Projet EAS** (gratuit) : `npx eas-cli@latest init`, puis définir `EAS_PROJECT_ID` dans les variables de build (GitHub Secret `EAS_PROJECT_ID` et variables EAS).
-2. **Android** : créer un projet Firebase, télécharger `google-services.json`, puis importer la clé de compte de service FCM V1 dans EAS (`eas credentials` → Android → FCM V1).
+2. **Android** : créer un projet Firebase avec deux applications Android (`com.amigomap.app` et `com.amigomap.app.dev`), télécharger `google-services.json` (il contient les deux), enregistrer son contenu dans le secret GitHub `GOOGLE_SERVICES_JSON` (`gh secret set GOOGLE_SERVICES_JSON < google-services.json`) et, pour EAS, dans une variable de type fichier du même nom, puis importer la clé de compte de service FCM V1 dans EAS (`eas credentials` → Android → FCM V1).
 3. **iOS** : compte Apple Developer requis ; EAS génère la clé APNs (`eas credentials` → iOS → Push Notifications).
 4. **Supabase** (pour chaque projet) :
    ```bash

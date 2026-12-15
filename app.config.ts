@@ -34,6 +34,13 @@ const googleSignInPlugin: [string, { iosUrlScheme: string }][] = GOOGLE_IOS_URL_
   ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }]]
   : [];
 
+/**
+ * Firebase (notifications push Android) : chemin du fichier google-services.json,
+ * écrit par la CI depuis un secret ou fourni par EAS (variable de type fichier).
+ * Sans lui, l'app se compile mais ne reçoit aucun push Android.
+ */
+const GOOGLE_SERVICES_JSON = process.env.GOOGLE_SERVICES_JSON;
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: IS_PROD ? 'Amigo' : 'Amigo Dev',
@@ -62,6 +69,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    ...(GOOGLE_SERVICES_JSON ? { googleServicesFile: GOOGLE_SERVICES_JSON } : {}),
   },
   plugins: [
     'expo-router',
