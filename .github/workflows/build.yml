@@ -74,7 +74,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
       - name: Vérification du découpage par architecture
         run: ls -la android/app/build/outputs/apk/release/app-arm64-v8a-release.apk android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: amigo-dev-android-${{ github.sha }}
           path: android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
@@ -103,7 +103,7 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -n 50
           APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -n 1)
           ditto -c -k --keepParent "$APP" amigo-dev-ios-simulator.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: amigo-dev-ios-simulator-${{ github.sha }}
           path: amigo-dev-ios-simulator.zip
